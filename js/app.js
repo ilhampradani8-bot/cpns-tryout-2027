@@ -2861,8 +2861,22 @@ async function resetMasteredQuestions() {
   alert('Status soal tuntas berhasil direset. Seluruh butir soal kini siap diuji kembali.');
 }
 
+function getEffectiveUserId() {
+  if (userProfile && userProfile.email) return userProfile.email;
+  try {
+    let anonId = localStorage.getItem('cat_anon_device_id');
+    if (!anonId) {
+      anonId = 'anon_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
+      localStorage.setItem('cat_anon_device_id', anonId);
+    }
+    return anonId;
+  } catch (e) {
+    return 'anonymous_user';
+  }
+}
+
 async function syncUserProgressWithBackend() {
-  const userId = userProfile.email || 'anonymous_user';
+  const userId = getEffectiveUserId();
   try {
     const res = await fetch(`/api/cpns?action=user_stats&user_id=${encodeURIComponent(userId)}`);
     if (res.ok) {
@@ -2893,7 +2907,15 @@ async function syncUserProgressWithBackend() {
           updateProfileHeader();
         }
         if (Array.isArray(d.history) && d.history.length > 0) {
-          userProgress.history = d.history;
+          // Merge history safely preventing duplicates
+          const existingIds = new Set((userProgress.history || []).map(h => h.id));
+          d.history.forEach(h => {
+            if (!existingIds.has(h.id)) {
+              userProgress.history.push(h);
+              existingIds.add(h.id);
+            }
+          });
+          userProgress.history.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
         }
         saveLocalProgress();
         updateMasteryDashboardUI();
@@ -2906,7 +2928,7 @@ async function syncUserProgressWithBackend() {
 }
 
 async function saveProgressToBackend() {
-  const userId = userProfile.email || 'anonymous_user';
+  const userId = getEffectiveUserId();
   try {
     await fetch('/api/cpns?action=sync_progress', {
       method: 'POST',
