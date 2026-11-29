@@ -293,6 +293,15 @@ setInterval(() => {
   fetch(`/api/cpns?action=analytics&client_id=${encodeURIComponent(platformClientId)}`).catch(() => {});
 }, 45000);
 
+// Realtime Auto-Sync Papan Peringkat & Riwayat Sesi (Interval 20 detik jika sedang aktif di view-nya)
+setInterval(() => {
+  if (activeLobbyView === 'peringkat') {
+    loadLeaderboard();
+  } else if (activeLobbyView === 'riwayat' && userProfile.isGoogleAuth) {
+    syncUserProgressWithBackend();
+  }
+}, 20000);
+
 // Active Live Polling saat membuka view analitik
 function startAnalyticsRealtimePolling() {
   if (analyticsPollingInterval) clearInterval(analyticsPollingInterval);
@@ -479,12 +488,23 @@ function updateProfileHeader() {
 function logoutGoogleAccount() {
   if (!confirm('Apakah Anda yakin ingin keluar dari akun Google?')) return;
 
+  const previousEmail = userProfile.email;
+
+  // Bersihkan identitas login akun Google
   userProfile.name = 'Calon ASN Hebat';
+  userProfile.displayName = '';
   userProfile.email = '';
   userProfile.avatar = '';
   userProfile.isGoogleAuth = false;
 
   localStorage.setItem('cat_user_profile', JSON.stringify(userProfile));
+
+  // ISOLASI RIWAYAT: Kosongkan riwayat & progres sesi akun yang baru logout dari memori aktif
+  userProgress.history = [];
+  userProgress.seenQuestions = {};
+  userProgress.masteredQuestions = {};
+  userProgress.wrongQuestions = {};
+  saveLocalProgress();
 
   if (window.google && google.accounts && google.accounts.id) {
     google.accounts.id.disableAutoSelect();
@@ -492,6 +512,10 @@ function logoutGoogleAccount() {
 
   updateProfileHeader();
   renderSessionHistory();
+  updateMasteryDashboardUI();
+
+  // Refresh leaderboard agar status user lokal menyesuaikan tamu
+  loadLeaderboard();
 
   const gContainerLobby = document.getElementById('g_id_signin_container');
   const gContainerModal = document.getElementById('modal-google-btn-wrapper');
@@ -517,7 +541,7 @@ function logoutGoogleAccount() {
     }
   }
 
-  alert('Anda berhasil keluar dari akun Google.');
+  alert('Anda telah berhasil keluar dari akun Google. Riwayat akun tersimpan aman di server Cloudflare D1.');
 }
 
 function openProfileModal() {
@@ -677,25 +701,58 @@ function initGoogleAuth() {
   }
 }
 
-function handleGoogleCredentialResponse(response) {
+async function handleGoogleCredentialResponse(response) {
   try {
     const jwt = response.credential;
     const payload = decodeJwtResponse(jwt);
     if (payload) {
-      // Pertahankan nama yang sudah diatur oleh pengguna, jangan timpa jika sudah diatur kustom
-      if (!userProfile.name || userProfile.name === 'Calon ASN Hebat' || userProfile.name === 'Calon ASN') {
-        userProfile.name = payload.name || 'Calon ASN';
-      }
-      userProfile.email = payload.email || '';
+      const email = payload.email || '';
+      userProfile.email = email;
       userProfile.avatar = payload.picture || '';
       userProfile.isGoogleAuth = true;
 
+      // 1. CEK KE DATABASE CLOUDFLARE D1 TERLEBIH DAHULU:
+      // Jika akun sudah pernah terdaftar dan memiliki nama kustom/instansi, GUNAKAN DATA TERDAFTAR (JANGAN TIMPA!)
+      let existingSettings = null;
+      try {
+        const checkRes = await fetch(`/api/cpns?action=user_stats&user_id=${encodeURIComponent(email)}`);
+        if (checkRes.ok) {
+          const checkJson = await checkRes.json();
+          if (checkJson.success && checkJson.data && checkJson.data.settings) {
+            existingSettings = checkJson.data.settings;
+          }
+        }
+      } catch (e) {
+        console.warn('Check existing user settings error:', e);
+      }
+
+      if (existingSettings && (existingSettings.displayName || existingSettings.name)) {
+        // Gunakan nama kustom yang sudah terdaftar di database
+        userProfile.name = existingSettings.displayName || existingSettings.name;
+        userProfile.displayName = userProfile.name;
+        if (existingSettings.instansi) userProfile.instansi = existingSettings.instansi;
+        if (existingSettings.formasi) userProfile.formasi = existingSettings.formasi;
+        if (existingSettings.hideFromLeaderboard !== undefined) {
+          userProfile.hideFromLeaderboard = !!existingSettings.hideFromLeaderboard;
+        }
+      } else {
+        // Jika akun baru pertama kali masuk dan belum punya nama kustom
+        if (!userProfile.name || userProfile.name === 'Calon ASN Hebat' || userProfile.name === 'Calon ASN') {
+          userProfile.name = payload.name || 'Calon ASN';
+        }
+      }
+
       localStorage.setItem('cat_user_profile', JSON.stringify(userProfile));
       updateProfileHeader();
-      alert(`Berhasil masuk dengan akun Google.\nSelamat datang, ${userProfile.name}`);
 
-      // Sync user data with Cloudflare D1
-      syncUserProgressWithBackend();
+      // 2. Tarik riwayat dan progres lengkap milik akun ini dari Cloudflare D1
+      await syncUserProgressWithBackend();
+      
+      // 3. Refresh realtime leaderboard & history view
+      loadLeaderboard();
+      renderSessionHistory();
+
+      alert(`Berhasil masuk dengan akun Google.\nSelamat datang kembali, ${userProfile.name}`);
     }
   } catch (err) {
     console.error('Google decode error:', err);
@@ -2894,11 +2951,17 @@ async function syncUserProgressWithBackend() {
         }
         if (d.settings && Object.keys(d.settings).length > 0) {
           examSettings = { ...examSettings, ...d.settings };
-          if (d.settings.name && (!userProfile.name || userProfile.name === 'Calon ASN' || userProfile.name === 'Calon ASN Hebat')) {
-            userProfile.name = d.settings.name;
+          // Utamakan nama yang sudah tersimpan di database jika ada
+          const registeredName = d.settings.displayName || d.settings.name;
+          if (registeredName) {
+            userProfile.name = registeredName;
+            userProfile.displayName = registeredName;
           }
-          if (d.settings.instansi && !userProfile.instansi) {
+          if (d.settings.instansi) {
             userProfile.instansi = d.settings.instansi;
+          }
+          if (d.settings.formasi) {
+            userProfile.formasi = d.settings.formasi;
           }
           if (d.settings.hideFromLeaderboard !== undefined) {
             userProfile.hideFromLeaderboard = !!d.settings.hideFromLeaderboard;
