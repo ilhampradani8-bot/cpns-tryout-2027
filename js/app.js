@@ -3639,7 +3639,7 @@ async function loadLeaderboard() {
     console.warn('Load leaderboard error:', err);
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" class="py-8 text-center text-slate-400">
+        <td colspan="8" class="py-8 text-center text-slate-400">
           <i class="ph-bold ph-warning-circle text-2xl text-amber-500 mb-1"></i>
           <p class="text-xs">Gagal memuat papan peringkat. Pastikan koneksi aktif.</p>
         </td>
@@ -3690,7 +3690,7 @@ function renderLeaderboard() {
   if (filtered.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" class="py-8 text-center text-slate-400">
+        <td colspan="8" class="py-8 text-center text-slate-400">
           <i class="ph-bold ph-trophy text-2xl text-slate-300 dark:text-slate-600 mb-1"></i>
           <p class="text-xs">Belum ada peserta pada kategori peringkat ini.</p>
         </td>
@@ -3736,22 +3736,19 @@ function renderLeaderboard() {
         <td class="px-4 py-3">
           <div class="flex items-center gap-2.5">
             ${avatarHtml}
-            <div>
-              <div class="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                <span>${escapeHtml(displayName)}</span>
-                ${isCurrent ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold">Anda</span>' : ''}
-              </div>
-              <div class="text-[11px] text-slate-400 flex items-center gap-2">
-                <span>Instansi: ${user.instansi || '-'}</span>
-                <span>•</span>
-                ${formasiTag}
-              </div>
+            <div class="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+              <span>${escapeHtml(displayName)}</span>
+              ${isCurrent ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold">Anda</span>' : ''}
             </div>
           </div>
         </td>
-        <td class="px-4 py-3 text-center text-slate-600 dark:text-slate-300">${user.twkScore || 0}</td>
-        <td class="px-4 py-3 text-center text-slate-600 dark:text-slate-300">${user.tiuScore || 0}</td>
-        <td class="px-4 py-3 text-center text-slate-600 dark:text-slate-300">${user.tkpScore || 0}</td>
+        <td class="px-4 py-3">
+          <div class="text-xs font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(user.instansi || '-')}</div>
+          <div class="mt-0.5">${formasiTag}</div>
+        </td>
+        <td class="px-4 py-3 text-center font-medium text-slate-700 dark:text-slate-300">${user.twkScore || 0}</td>
+        <td class="px-4 py-3 text-center font-medium text-slate-700 dark:text-slate-300">${user.tiuScore || 0}</td>
+        <td class="px-4 py-3 text-center font-medium text-slate-700 dark:text-slate-300">${user.tkpScore || 0}</td>
         <td class="px-4 py-3 text-center">
           <span class="font-black text-blue-600 dark:text-blue-400 text-sm">${user.totalScore || 0}</span>
         </td>
