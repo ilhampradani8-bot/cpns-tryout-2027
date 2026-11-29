@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pustaka Sumber E-Book & PDF Bank Soal CPNS 2027 & 2024-2025 | Standar Resmi BKN</title>
+  
+  <meta name="description" content="Katalog resmi berkas PDF sumber materi dan bank soal CPNS Edisi 2027 HOTS dan Edisi 2024-2025. Baca online atau unduh langsung dokumen PDF asli.">
+  <link rel="canonical" href="https://tryout.ilhampradani.me/sumber">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web@2.0.3"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col antialiased transition-colors duration-200">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Brand & Title -->
+      <a href="/simulasi" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-blue-700 text-white flex items-center justify-center text-xl shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
+          <i class="ph-bold ph-books"></i>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+            Pustaka PDF Sumber CPNS
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300">Resmi</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 font-medium">Bank Materi Edisi 2027 & 2024–2025</p>
+        </div>
+      </a>
+
+      <!-- Navigation & Action -->
+      <div class="flex items-center gap-3">
+        <a href="/simulasi" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition flex items-center gap-1.5 border border-slate-200 dark:border-slate-700">
+          <i class="ph-bold ph-arrow-left"></i>
+          <span>Kembali ke Simulasi CAT</span>
+        </a>
+        <button id="theme-toggle" class="p-2.5 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i class="ph-bold ph-moon text-lg dark:hidden"></i>
+          <i class="ph-bold ph-sun text-lg hidden dark:block text-amber-400"></i>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- HERO BANNER -->
+    <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white shadow-xl relative overflow-hidden">
+      <div class="absolute right-0 top-0 bottom-0 w-1/3 bg-radial from-blue-600/20 to-transparent pointer-events-none"></div>
+      <div class="relative z-10 max-w-2xl space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold border border-blue-400/30">
+          <i class="ph-bold ph-files"></i> Direktori Berkas Sumber Asli (46 PDF)
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Koleksi Lengkap E-Book & PDF Soal CPNS</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Seluruh butir soal yang diujikan pada sistem CAT CPNS 2027 diekstrak langsung dari kumpulan berkas PDF sumber di bawah ini. Anda dapat membaca langsung di peramban atau mengunduhnya secara gratis.
+        </p>
+      </div>
+    </div>
+
+    <!-- STATS OVERVIEW CARDS -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1">
+        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Sumber PDF</span>
+        <div class="text-2xl sm:text-3xl font-black text-blue-600 dark:text-blue-400" id="stat-total-pdf">46 PDF</div>
+        <p class="text-[11px] text-slate-500">13 Edisi 2027 • 33 Edisi 2024–2025</p>
+      </div>
+
+      <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1">
+        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Edisi 2027 (HOTS)</span>
+        <div class="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400">13 Berkas</div>
+        <p class="text-[11px] text-slate-500">324 Soal • Prediksi & Figural</p>
+      </div>
+
+      <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1">
+        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Edisi 2024–2025</span>
+        <div class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">33 Berkas</div>
+        <p class="text-[11px] text-slate-500">1.532 Soal • Standar Resmi BKN</p>
+      </div>
+
+      <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-1">
+        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Akses Langsung</span>
+        <div class="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400">100% Free</div>
+        <p class="text-[11px] text-slate-500">Buka Online & Unduh Cepat</p>
+      </div>
+    </div>
+
+    <!-- CONTROLS: TABS & FILTER -->
+    <div class="space-y-4">
+      
+      <!-- Segmented Tab Edisi (2027 vs 2024-2025) -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-2 bg-slate-200/60 dark:bg-slate-800/60 rounded-2xl">
+        <div class="flex gap-2">
+          <button id="tab-2027" onclick="switchEditionTab('2027')" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm">
+            <i class="ph-bold ph-sparkle"></i>
+            <span>Edisi Prediksi 2027 (13 PDF)</span>
+          </button>
+          <button id="tab-2024" onclick="switchEditionTab('2024')" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900">
+            <i class="ph-bold ph-archive"></i>
+            <span>Edisi 2024–2025 (33 PDF)</span>
+          </button>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative w-full sm:w-72">
+          <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input type="text" id="pdf-search" oninput="applyFilters()" placeholder="Cari judul atau materi..." class="w-full pl-9 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-white">
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-slate-400 font-semibold mr-1">Filter Kategori:</span>
+        <button onclick="setCategoryFilter('ALL')" id="filter-cat-ALL" class="px-3.5 py-1.5 rounded-xl font-bold bg-blue-600 text-white shadow-xs">Semua</button>
+        <button onclick="setCategoryFilter('TWK')" id="filter-cat-TWK" class="px-3.5 py-1.5 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200">TWK</button>
+        <button onclick="setCategoryFilter('TIU')" id="filter-cat-TIU" class="px-3.5 py-1.5 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200">TIU</button>
+        <button onclick="setCategoryFilter('TKP')" id="filter-cat-TKP" class="px-3.5 py-1.5 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200">TKP</button>
+        <button onclick="setCategoryFilter('SIMULASI')" id="filter-cat-SIMULASI" class="px-3.5 py-1.5 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200">Simulasi Lengkap</button>
+        <button onclick="setCategoryFilter('BONUS')" id="filter-cat-BONUS" class="px-3.5 py-1.5 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200">Bonus & Ralat</button>
+      </div>
+
+    </div>
+
+    <!-- PDF CARDS GRID -->
+    <div id="pdf-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Dynamically Rendered Cards -->
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div id="pdf-empty-state" class="hidden text-center py-16 space-y-3">
+      <div class="w-16 h-16 rounded-3xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center text-3xl mx-auto">
+        <i class="ph-bold ph-files"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-700 dark:text-slate-200">Berkas PDF Tidak Ditemukan</h3>
+      <p class="text-xs text-slate-400">Coba ubah kata kunci pencarian atau ganti filter kategori.</p>
+    </div>
+
+  </main>
+
+  <!-- MODAL: EMBEDDED DIRECT PDF READER -->
+  <div id="modal-pdf-reader" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-6">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-5xl w-full h-[92vh] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden animate-scale-in">
+      
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900 shrink-0">
+        <div class="flex items-center gap-3 truncate pr-4">
+          <div class="w-8 h-8 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-base shrink-0">
+            <i class="ph-bold ph-file-pdf"></i>
+          </div>
+          <div class="truncate">
+            <h4 id="reader-title" class="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">Pratinjau PDF</h4>
+            <span id="reader-meta" class="text-[11px] text-slate-400">Memuat berkas...</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="reader-download-btn" href="#" download class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-sm">
+            <i class="ph-bold ph-download-simple"></i>
+            <span class="hidden sm:inline">Unduh</span>
+          </a>
+          <a id="reader-newtab-btn" href="#" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-bold text-xs transition flex items-center gap-1.5 border border-slate-200 dark:border-slate-700">
+            <i class="ph-bold ph-arrow-square-out"></i>
+            <span class="hidden sm:inline">Tab Baru</span>
+          </a>
+          <button onclick="closePdfReader()" class="w-8 h-8 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center">
+            <i class="ph-bold ph-x text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Iframe Viewer Body -->
+      <div class="flex-1 bg-slate-100 dark:bg-slate-950 relative overflow-hidden">
+        <iframe id="pdf-frame" src="" class="w-full h-full border-0" title="PDF Viewer"></iframe>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500 dark:text-slate-400 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center justify-center gap-2">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5JAlrVz9vd9IingQ8dQYX6PHLYSVGVg8qEHiVGSM7IQ&s=10" alt="Garuda" class="w-4 h-4 object-contain">
+        <p class="font-medium">© 2027 Simulasi Mandiri CAT CPNS • Pustaka PDF Sumber Asli</p>
+      </div>
+      <div class="flex items-center gap-4 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+        <span><i class="ph-bold ph-shield-check"></i> Arsip Dokumen Sumber Terverifikasi</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT LOGIC -->
+  <script>
+    let manifestData = { pdf_2027: [], pdf_2024: [] };
+    let currentEdition = '2027';
+    let currentCategory = 'ALL';
+
+    // Theme Toggle
+    const themeBtn = document.getElementById('theme-toggle');
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+    themeBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    async function loadManifest() {
+      try {
+        const res = await fetch('data/pdf_manifest.json?v=' + Date.now());
+        manifestData = await res.json();
+        renderCards();
+      } catch (err) {
+        console.error('Failed to load PDF manifest:', err);
+      }
+    }
+
+    function switchEditionTab(edition) {
+      currentEdition = edition;
+      document.getElementById('tab-2027').className = edition === '2027'
+        ? 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+        : 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900';
+      document.getElementById('tab-2024').className = edition === '2024'
+        ? 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+        : 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900';
+      renderCards();
+    }
+
+    function setCategoryFilter(cat) {
+      currentCategory = cat;
+      ['ALL', 'TWK', 'TIU', 'TKP', 'SIMULASI', 'BONUS'].forEach(c => {
+        const btn = document.getElementById('filter-cat-' + c);
+        if (!btn) return;
+        if (c === cat) {
+          btn.className = 'px-3.5 py-1.5 rounded-xl font-bold bg-blue-600 text-white shadow-xs';
+        } else {
+          btn.className = 'px-3.5 py-1.5 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200';
+        }
+      });
+      renderCards();
+    }
+
+    function applyFilters() {
+      renderCards();
+    }
+
+    function renderCards() {
+      const container = document.getElementById('pdf-cards-container');
+      const emptyState = document.getElementById('pdf-empty-state');
+      const search = (document.getElementById('pdf-search').value || '').toLowerCase().trim();
+
+      const rawList = currentEdition === '2027' ? manifestData.pdf_2027 : manifestData.pdf_2024;
+      
+      const filtered = rawList.filter(item => {
+        const matchSearch = item.title.toLowerCase().includes(search) || item.filename.toLowerCase().includes(search);
+        let matchCat = true;
+        if (currentCategory !== 'ALL') {
+          if (currentCategory === 'BONUS') {
+            matchCat = ['BONUS', 'RALAT', 'PANDUAN'].includes(item.category);
+          } else {
+            matchCat = item.category === currentCategory;
+          }
+        }
+        return matchSearch && matchCat;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.innerHTML = filtered.map((item, idx) => {
+        let catBadgeColor = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+        if (item.category === 'TWK') catBadgeColor = 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300';
+        else if (item.category === 'TIU') catBadgeColor = 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300';
+        else if (item.category === 'TKP') catBadgeColor = 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300';
+        else if (item.category === 'SIMULASI') catBadgeColor = 'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300';
+        else if (item.category === 'BONUS' || item.category === 'RALAT') catBadgeColor = 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300';
+
+        return `
+          <div class="p-5 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-blue-400 dark:hover:border-blue-500/50 transition-all flex flex-col justify-between space-y-4 group">
+            
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg ${catBadgeColor}">
+                  ${item.category}
+                </span>
+                <span class="text-[11px] font-medium text-slate-400 flex items-center gap-1">
+                  <i class="ph-bold ph-file-text"></i> ${item.pages} Hlm
+                </span>
+              </div>
+
+              <div>
+                <h4 class="text-base font-bold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug">
+                  ${item.title}
+                </h4>
+                <p class="text-xs text-slate-400 mt-1 font-mono break-all">${item.filename}</p>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                ${item.size}
+              </span>
+
+              <div class="flex items-center gap-1.5">
+                <button onclick="openPdfReader('${item.url}', '${escapeHtml(item.title)}', '${item.pages} Halaman • ${item.size}')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-600/20 transition flex items-center gap-1.5">
+                  <i class="ph-bold ph-book-open"></i>
+                  <span>Baca</span>
+                </button>
+                <a href="${item.url}" download class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 transition" title="Unduh Berkas PDF">
+                  <i class="ph-bold ph-download-simple text-sm"></i>
+                </a>
+              </div>
+            </div>
+
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPdfReader(url, title, meta) {
+      const modal = document.getElementById('modal-pdf-reader');
+      const frame = document.getElementById('pdf-frame');
+      document.getElementById('reader-title').textContent = title;
+      document.getElementById('reader-meta').textContent = meta;
+      document.getElementById('reader-download-btn').href = url;
+      document.getElementById('reader-newtab-btn').href = url;
+
+      frame.src = url;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePdfReader() {
+      const modal = document.getElementById('modal-pdf-reader');
+      const frame = document.getElementById('pdf-frame');
+      frame.src = '';
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text.replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', loadManifest);
+  </script>
+</body>
+</html>

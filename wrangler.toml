@@ -1,0 +1,8 @@
+name = "cpns-tryout"
+compatibility_date = "2026-11-29"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tryout-cpns-db"
+database_id = "d2d582a9-e0c3-4ea4-9dce-4881c9cfb167"
