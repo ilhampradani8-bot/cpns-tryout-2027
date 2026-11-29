@@ -87,6 +87,7 @@ function saveLocalProgress() {
 
 // 1. INITIALIZATION ON DOM READY
 document.addEventListener('DOMContentLoaded', async () => {
+  checkCacheConsent();
   loadStoredProfile();
   setupThemeAndContrast();
   setupKeyboardNavigation();
@@ -4084,5 +4085,23 @@ function switchAnalyticsSubTab(tab) {
     }
 
     loadPlatformAnalytics(true);
+  }
+}
+
+
+// 24. ONE-TIME PRIVACY & CACHE EVALUATION CONSENT ENGINE
+function checkCacheConsent() {
+  const hasAgreed = localStorage.getItem('cat_privacy_cache_consent');
+  const modal = document.getElementById('modal-cache-consent');
+  if (!hasAgreed && modal) {
+    modal.classList.remove('hidden');
+  }
+}
+
+function acceptCacheConsent() {
+  localStorage.setItem('cat_privacy_cache_consent', 'true');
+  const modal = document.getElementById('modal-cache-consent');
+  if (modal) {
+    modal.classList.add('hidden');
   }
 }

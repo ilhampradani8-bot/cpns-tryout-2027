@@ -2261,6 +2261,41 @@
   </footer>
 
   <!-- Application Engine -->
-  <script src="js/app.js?v=2027_v26"></script>
+  <script src="js/app.js?v=2027_v27"></script>
+
+  <!-- MODAL PERSETUJUAN PRIVASI & CACHE EVALUASI (SETUJUI 1x SELAMANYA) -->
+  <div id="modal-cache-consent" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 transition-all">
+    <div class="relative max-w-lg w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 animate-slide-up">
+      <div class="flex items-start gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 flex items-center justify-center text-2xl shrink-0">
+          <i class="ph-fill ph-shield-check"></i>
+        </div>
+        <div class="space-y-1">
+          <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">Persetujuan Evaluasi & Cache</span>
+          <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">Privasi Belajar & Penyimpanan Sesi</h3>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-600 dark:text-slate-400 space-y-2 leading-relaxed bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-slate-700/60">
+        <p>
+          Platform <strong>CAT CPNS 2027</strong> menggunakan <em>Local Storage</em> dan <em>Edge Telemetry</em> untuk menjaga progres Anda:
+        </p>
+        <ul class="space-y-1.5 list-disc list-inside text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+          <li><strong>Anti-Mati Lampu / Gangguan Jaringan</strong>: Setiap jawaban & sisa waktu tersimpan otomatis di perangkat lokal secara instan.</li>
+          <li><strong>Analitik & Diagnostik Murni</strong>: Data telemetri pengerjaan (durasi per soal, pola jawaban) <strong>hanya digunakan untuk evaluasi personal</strong> (mengukur materi yang perlu dipelajari mendalam) dan tidak diserahkan ke pihak ketiga.</li>
+          <li><strong>Papan Peringkat Fleksibel</strong>: Identitas Anda dapat disamarkan menjadi anonim kapan saja melalui menu Pengaturan.</li>
+        </ul>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center gap-3 pt-1">
+        <button onclick="acceptCacheConsent()" class="w-full sm:flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-2">
+          <i class="ph-bold ph-check-circle text-base"></i>
+          <span>Setujui & Lanjutkan</span>
+        </button>
+      </div>
+      <p class="text-[10px] text-center text-slate-400">Persetujuan ini hanya diminta 1 kali dan diingat selamanya.</p>
+    </div>
+  </div>
+
 </body>
 </html>
