@@ -268,8 +268,27 @@ export async function onRequestGet(context) {
       }
     }
 
-    // 3. Leaderboard Peringkat Nasional (Dengan opsi Hide Profile / Anonim)
+    // 3. Leaderboard Peringkat Nasional (Dengan opsi Hide Profile / Anonim & Smart ETag/Version check)
     if (action === "leaderboard") {
+      // Cek versi timestamp update terakhir secara super ringan
+      const versionRes = await executeD1(
+        env,
+        `SELECT MAX(updated_at) as last_update, COUNT(*) as total_users FROM cpns_user_progress`
+      );
+      const latestTimestamp = versionRes.results?.[0]?.last_update || "none";
+      const totalUsersCount = versionRes.results?.[0]?.total_users || 0;
+      const clientVersion = url.searchParams.get("v");
+
+      // Jika client hanya mengecek versi atau versinya masih sama persis dengan yang ada di client,
+      // return status 304 not modified tanpa memproses seluruh JSON (Super Ringan & 0 Lag!)
+      if (clientVersion && clientVersion === latestTimestamp) {
+        return jsonResponse({
+          success: true,
+          not_modified: true,
+          version: latestTimestamp
+        });
+      }
+
       const allUsers = await executeD1(
         env,
         `SELECT user_id, settings, history, updated_at FROM cpns_user_progress`
@@ -348,6 +367,7 @@ export async function onRequestGet(context) {
 
       return jsonResponse({
         success: true,
+        version: latestTimestamp,
         total_participants: ranked.length,
         leaderboard: ranked.slice(0, 50)
       });

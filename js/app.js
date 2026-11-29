@@ -293,14 +293,13 @@ setInterval(() => {
   fetch(`/api/cpns?action=analytics&client_id=${encodeURIComponent(platformClientId)}`).catch(() => {});
 }, 45000);
 
-// Realtime Auto-Sync Papan Peringkat & Riwayat Sesi (Interval 20 detik jika sedang aktif di view-nya)
+// Smart Database Change Detector: Cek perubahan database secara super ringan (hanya kirim timestamp)
+// Hanya mengecek jika tab peringkat aktif dan browser tidak dalam kondisi idle
 setInterval(() => {
-  if (activeLobbyView === 'peringkat') {
-    loadLeaderboard();
-  } else if (activeLobbyView === 'riwayat' && userProfile.isGoogleAuth) {
-    syncUserProgressWithBackend();
+  if (activeLobbyView === 'peringkat' && !document.hidden) {
+    loadLeaderboard(false);
   }
-}, 20000);
+}, 30000);
 
 // Active Live Polling saat membuka view analitik
 function startAnalyticsRealtimePolling() {
@@ -2366,12 +2365,19 @@ function commitSessionProgress(sessionRecord, questions, correctIds, wrongIds) {
     delete userProgress.masteredQuestions[id];
   });
 
-  userProgress.history.push(sessionRecord);
+  // Urutkan riwayat agar sesi yang baru saja selesai langsung berada paling atas (LIFO / Realtime)
+  userProgress.history.unshift(sessionRecord);
 
+  // Simpan seketika di localStorage
   saveLocalProgress();
-  saveProgressToBackend();
+  // Update dashboard penguasaan dan riwayat seketika itu juga (0 milidetik latency!)
   updateMasteryDashboardUI();
   renderSessionHistory();
+
+  // Sinkronkan ke database Cloudflare D1 di background dan langsung paksa refresh leaderboard
+  saveProgressToBackend().then(() => {
+    loadLeaderboard(true);
+  }).catch(e => console.warn('Background sync error:', e));
 }
 
 function keepPracticeSession() {
@@ -3688,26 +3694,44 @@ function clearAllSessions() {
 let leaderboardData = [];
 let activeLeaderboardFilter = 'ALL';
 
-async function loadLeaderboard() {
+let currentLeaderboardVersion = null;
+
+async function loadLeaderboard(forceRefresh = false) {
   const tbody = document.getElementById('leaderboard-table-body');
   if (!tbody) return;
 
   try {
-    const res = await fetch('/api/cpns?action=leaderboard');
+    const url = (currentLeaderboardVersion && !forceRefresh) 
+      ? `/api/cpns?action=leaderboard&v=${encodeURIComponent(currentLeaderboardVersion)}`
+      : `/api/cpns?action=leaderboard`;
+
+    const res = await fetch(url);
     if (!res.ok) throw new Error('Network response not ok');
     const data = await res.json();
+
+    // Jika database BELUM BERUBAH (not_modified: true), jangan lakukan rendering ulang agar 0% lag!
+    if (data.not_modified) {
+      return;
+    }
+
+    if (data.version) {
+      currentLeaderboardVersion = data.version;
+    }
+
     leaderboardData = Array.isArray(data) ? data : (data.leaderboard || []);
     renderLeaderboard();
   } catch (err) {
     console.warn('Load leaderboard error:', err);
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="8" class="py-8 text-center text-slate-400">
-          <i class="ph-bold ph-warning-circle text-2xl text-amber-500 mb-1"></i>
-          <p class="text-xs">Gagal memuat papan peringkat. Pastikan koneksi aktif.</p>
-        </td>
-      </tr>
-    `;
+    if (!leaderboardData || leaderboardData.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="8" class="py-8 text-center text-slate-400">
+            <i class="ph-bold ph-warning-circle text-2xl text-amber-500 mb-1"></i>
+            <p class="text-xs">Gagal memuat papan peringkat. Pastikan koneksi aktif.</p>
+          </td>
+        </tr>
+      `;
+    }
   }
 }
 
