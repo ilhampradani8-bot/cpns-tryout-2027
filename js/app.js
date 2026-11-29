@@ -4048,3 +4048,41 @@ function renderPersonalAnalytics(forceRefresh = false) {
     `;
   }
 }
+
+
+// 23. ANALYTICS SUB-TAB SWITCHER (PERSONAL vs WEB PLATFORM)
+let activeAnalyticsSubTab = 'personal';
+
+function switchAnalyticsSubTab(tab) {
+  activeAnalyticsSubTab = tab;
+  const contentPersonal = document.getElementById('analytics-content-personal');
+  const contentWeb = document.getElementById('analytics-content-web');
+  const btnPersonal = document.getElementById('tab-analytics-personal');
+  const btnWeb = document.getElementById('tab-analytics-web');
+
+  if (tab === 'personal') {
+    if (contentPersonal) contentPersonal.classList.remove('hidden');
+    if (contentWeb) contentWeb.classList.add('hidden');
+
+    if (btnPersonal) {
+      btnPersonal.className = 'px-4 py-2 rounded-xl transition flex items-center gap-2 bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm';
+    }
+    if (btnWeb) {
+      btnWeb.className = 'px-4 py-2 rounded-xl transition flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+    }
+
+    renderPersonalAnalytics();
+  } else {
+    if (contentPersonal) contentPersonal.classList.add('hidden');
+    if (contentWeb) contentWeb.classList.remove('hidden');
+
+    if (btnWeb) {
+      btnWeb.className = 'px-4 py-2 rounded-xl transition flex items-center gap-2 bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm';
+    }
+    if (btnPersonal) {
+      btnPersonal.className = 'px-4 py-2 rounded-xl transition flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+    }
+
+    loadPlatformAnalytics(true);
+  }
+}

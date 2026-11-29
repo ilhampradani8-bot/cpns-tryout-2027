@@ -1090,6 +1090,20 @@
           </div>
         </div>
 
+        <!-- Sub-Navigation Tabs: Analitik Web vs Personal Diagnostik -->
+        <div class="flex items-center gap-2 bg-slate-200/80 dark:bg-slate-800/80 p-1.5 rounded-2xl border border-slate-300 dark:border-slate-700/80 w-fit text-xs font-bold shadow-xs">
+          <button id="tab-analytics-personal" onclick="switchAnalyticsSubTab('personal')" class="px-4 py-2 rounded-xl transition flex items-center gap-2 bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm">
+            <i class="ph-bold ph-brain text-base"></i>
+            <span>Diagnostik Personal & Perilaku</span>
+          </button>
+          <button id="tab-analytics-web" onclick="switchAnalyticsSubTab('web')" class="px-4 py-2 rounded-xl transition flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            <i class="ph-bold ph-chart-line-up text-base"></i>
+            <span>Telemetri & Analitik Web</span>
+          </button>
+        </div>
+
+        <!-- TAB CONTENT 1: ANALITIK WEB & TELEMETRI PLATFORM -->
+        <div id="analytics-content-web" class="hidden space-y-6">
         <!-- Header Analitik & Badge Debut -->
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1213,6 +1227,10 @@
             </div>
           </div>
         </div>
+        </div><!-- End #analytics-content-web -->
+
+        <!-- TAB CONTENT 2: DIAGNOSTIK PERSONAL & PERILAKU PESERTA -->
+        <div id="analytics-content-personal" class="space-y-6">
         <!-- SECTION 2: ANALITIK PERSONAL & REKOMENDASI BELAJAR (DEEP BEHAVIORAL DIAGNOSTIC) -->
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
@@ -1354,6 +1372,7 @@
           </div>
 
         </div>
+        </div><!-- End #analytics-content-personal -->
       </div><!-- End #view-analitik -->
 
       <!-- VIEW 5: PENGATURAN & INFORMASI AKUN -->
@@ -2242,6 +2261,6 @@
   </footer>
 
   <!-- Application Engine -->
-  <script src="js/app.js?v=2027_v25"></script>
+  <script src="js/app.js?v=2027_v26"></script>
 </body>
 </html>
