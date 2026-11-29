@@ -1,6 +1,6 @@
 {
-  "total": 1940,
-  "count_2027": 399,
+  "total": 1916,
+  "count_2027": 459,
   "count_klasik": 1541,
   "by_category": {
     "TWK": 504,
@@ -37396,7 +37396,1447 @@
       },
       "answer": "C",
       "explanation": "Pola analogi pasangan bangun pembungkus:\n- Kotak 1: Segitiga (sisi 3)\n- Kotak 2: Segitiga berada di dalam, dibungkus segiempat (sisi 4 = 3 + 1)\n- Kotak 3: Lingkaran di dalam\n- Kotak 4: Mengikuti pola sebelumnya, lingkaran berada di dalam, lalu dibungkus oleh segilima di luarnya.\nJadi, gambar yang tepat adalah C.\n▶ Jawaban: C"
+    },
+    {
+      "id": "tiu-figural-spasial-1-1",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pengelompokan Gambar (Odd One Out))",
+      "question": "Perhatikan gambar berikut. Pilihlah satu gambar yang tidak mengikuti pola kelompok gambar lainnya (berbeda pola/karakteristik)!",
+      "image": "/images/questions/figural_tpa_s1_q01.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "C",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 5,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Semua kotak terdiri dari titik dengan jumlah ganjil kecuali kotak C. Titik pada kotak C ber- jumlah 3, pada kotak B berjumlah 7, pada ko- tak C berjumlah 8, pada kotak D berjumlah 9, dan pada kotak E berjumlah 13.\n ▶ Jawaban: C"
+    },
+    {
+      "id": "tiu-figural-spasial-1-2",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pengelompokan Gambar (Odd One Out))",
+      "question": "Perhatikan gambar berikut. Pilihlah satu gambar yang tidak mengikuti pola kelompok gambar lainnya (berbeda pola/karakteristik)!",
+      "image": "/images/questions/figural_tpa_s1_q02.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "E",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 5
+      },
+      "explanation": "Dua gambar pada masing-masing kotak jika digabungkan (antara gambar besar dan ke- cil) akan membentuk trapesium, kecuali ko- tak E. Jadi, jawabannya adalah E.\n ▶ Jawaban: E"
+    },
+    {
+      "id": "tiu-figural-spasial-1-3",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pengelompokan Gambar (Odd One Out))",
+      "question": "Perhatikan gambar berikut. Pilihlah satu gambar yang tidak mengikuti pola kelompok gambar lainnya (berbeda pola/karakteristik)!",
+      "image": "/images/questions/figural_tpa_s1_q03.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "D",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 5,
+        "E": 0
+      },
+      "explanation": "Jumlah sisi pada semua kotak berjumlah ge- nap kecuali pada kotak D. Jumlah sisi pada kotak A berjumlah 6, pada kotak B berjumlah 4, pada kotak C berjumlah 8, pada kotak D berjumlah 5, dan pada kotak E berjumlah 10.\n ▶ Jawaban: D"
+    },
+    {
+      "id": "tiu-figural-spasial-1-4",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pengelompokan Gambar (Odd One Out))",
+      "question": "Perhatikan gambar berikut. Pilihlah satu gambar yang tidak mengikuti pola kelompok gambar lainnya (berbeda pola/karakteristik)!",
+      "image": "/images/questions/figural_tpa_s1_q04.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "B",
+      "points": {
+        "A": 0,
+        "B": 5,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Jumlah segitiga pada semua kotak berjum- lah 2, kecuali kotak B. Jumlah segitiga pada kotak B berjumlah 3.\n ▶ Jawaban: B"
+    },
+    {
+      "id": "tiu-figural-spasial-1-5",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pengelompokan Gambar (Odd One Out))",
+      "question": "Perhatikan gambar berikut. Pilihlah satu gambar yang tidak mengikuti pola kelompok gambar lainnya (berbeda pola/karakteristik)!",
+      "image": "/images/questions/figural_tpa_s1_q05.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "D",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 5,
+        "E": 0
+      },
+      "explanation": "Semua titik pada kotak A, B, C, dan E berada pada pinggir sisi kotak. Sedangkan pada ko- tak D terdapat satu titik yang tidak berada pada pinggir kotak.\n ▶ Jawaban: D"
+    },
+    {
+      "id": "tiu-figural-spasial-1-6",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pengelompokan Gambar (Odd One Out))",
+      "question": "Perhatikan gambar berikut. Pilihlah satu gambar yang tidak mengikuti pola kelompok gambar lainnya (berbeda pola/karakteristik)!",
+      "image": "/images/questions/figural_tpa_s1_q06.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "D",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 5,
+        "E": 0
+      },
+      "explanation": "Pola gambar pada nomor 6 adalah: jumlah garis dengan arah ke kiri lebih banyak (1) daripada garis yang mengarah kanan. Ter- dapat 1 gambar yang tidak memenuhi hal itu, yaitu gambar D (jumlah garis yang men- garah ke kanan= jumlah garis yang menga- rah ke kiri).\n ▶ Jawaban: D"
+    },
+    {
+      "id": "tiu-figural-spasial-1-7",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pengelompokan Gambar (Odd One Out))",
+      "question": "Perhatikan gambar berikut. Pilihlah satu gambar yang tidak mengikuti pola kelompok gambar lainnya (berbeda pola/karakteristik)!",
+      "image": "/images/questions/figural_tpa_s1_q07.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "A",
+      "points": {
+        "A": 5,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Pada gambar B,C,D, dan E, titik berada di dalam persegi, lingkaran, dan segitiga. Se- dangkan, pada kotak A titik hanya berada pada persegi dan segitiga.\n ▶ Jawaban: A"
+    },
+    {
+      "id": "tiu-figural-spasial-1-8",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pengelompokan Gambar (Odd One Out))",
+      "question": "Perhatikan gambar berikut. Pilihlah satu gambar yang tidak mengikuti pola kelompok gambar lainnya (berbeda pola/karakteristik)!",
+      "image": "/images/questions/figural_tpa_s1_q08.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "A",
+      "points": {
+        "A": 5,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Semua gambar pada gambar no.8 dibagi oleh satu garis, kecuali pada gambar A.\n ▶ Jawaban: A"
+    },
+    {
+      "id": "tiu-figural-spasial-1-9",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Sesuai pasangan gambar yang pertama, tentukan pasangan gambar yang kedua yang paling tepat!",
+      "image": "/images/questions/figural_tpa_s1_q09.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "B",
+      "points": {
+        "A": 0,
+        "B": 5,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Gambar pertama dari lingkaran kecil men- jadi lingkaran besar, dengan pola garis yang semula horisontal menjadi vertikal. Jadi, gambar yang kedua dari persegi kecil men- jadi persegi yang lebih besar dengan pola garis vertikal.\n ▶ Jawaban: B"
+    },
+    {
+      "id": "tiu-figural-spasial-1-10",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Sesuai pasangan gambar yang pertama, tentukan pasangan gambar yang kedua yang paling tepat!",
+      "image": "/images/questions/figural_tpa_s1_q10.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "B",
+      "points": {
+        "A": 0,
+        "B": 5,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Pada gambar pertama bintang bercorak garis menjadi bintang berwarna hitam. Se- hingga, gambar kedua gambar anak panah bercorak garis menjadi anak panah berwar- na hitam.\n ▶ Jawaban: B"
+    },
+    {
+      "id": "tiu-figural-spasial-1-11",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Pilihlah gambar yang merupakan kelanjutan logis dari deret gambar sebelumnya!",
+      "image": "/images/questions/figural_tpa_s1_q11.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "C",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 5,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Pada gambar pertama, persegi menjadi 4 buah segitiga. Sehingga, pada gambar ke- dua segi lima akan menjadi 5 buah segitiga. Jadi, jawabannya adalah C.\n ▶ Jawaban: C"
+    },
+    {
+      "id": "tiu-figural-spasial-1-12",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Pilihlah gambar yang merupakan kelanjutan logis dari deret gambar sebelumnya!",
+      "image": "/images/questions/figural_tpa_s1_q12.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "C",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 5,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Pola gambar tersebut adalah: Gambar pertama: segitiga Gambar kedua : segitiga + segiempat Gambar ketiga : segitiga + segiempat + se- gilima KUNCI JAWABAN Gambar keempat: segitiga + segiempat + se- gilima + segienam Jadi, Gambar kelima: segitiga + segiempat + segilima + segienam + segitujuh.\n ▶ Jawaban: C"
+    },
+    {
+      "id": "tiu-figural-spasial-1-13",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Pilihlah gambar yang merupakan kelanjutan logis dari deret gambar sebelumnya!",
+      "image": "/images/questions/figural_tpa_s1_q13.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "A",
+      "points": {
+        "A": 5,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Pola gambar tersebut adalah: Gambar pertama: Pada kotak tersebut K, L, M, dan N Gambar kedua: Huruf K pada gambar digantikan oleh huruf O (huruf setelah huruf N). Gambar ketiga: Selanjutnya, huruf L digantikan oleh huruf P (huruf setelah huruf O). Gambar keempat: Pada gambar keempat huruf N digantikan oleh Q, yang merupakan kelanjutan dari huruf P. Jadi, gambar kelima adalah: Gambar selanjtunya adalah gambar den- gan huruf O, P, Q, dan R. Huruf R didapatkan dari menggantikan huruf M dengan huruf R (setelah huruf Q).\n ▶ Jawaban: A"
+    },
+    {
+      "id": "tiu-figural-spasial-1-14",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Pilihlah potongan gambar yang paling tepat untuk melengkapi bagian pola gambar berikut!",
+      "image": "/images/questions/figural_tpa_s1_q14.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "D",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 5,
+        "E": 0
+      },
+      "explanation": "Gambar yang selanjutnya adalah: - Bentuk : segitiga, karena setiap baris ha- rus ada segitiga, segilima, dan segiem- pat. Sementara pada baris ketiga sudah terdapat segilima, dan segiempat. Jadi, bentuk gambar selanjutnya adalah segi- tiga. - Garis: 3 dan miring ke kiri. Jumlah garis pada baris pertama adalah 1, baris kedua adalah 2, dan pada baris ketiga adalah 3. Garis miring ke ke kiri, karena polanya adalah: Gambar pertama garis miring ke kanan Gambar kedua garis lurus Gambar ketiga garis miring ke kiri. Jadi, jawabannya adalah D.\n ▶ Jawaban: D"
+    },
+    {
+      "id": "tiu-figural-spasial-1-15",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Pilihlah potongan gambar yang paling tepat untuk melengkapi bagian pola gambar berikut!",
+      "image": "/images/questions/figural_tpa_s1_q15.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "D",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 5,
+        "E": 0
+      },
+      "explanation": "Gambar yang paling tepat untuk meleng- kapi gambar no 15 adalah gambar D. Corak gambar D (garis-garis) sama dengan corak pada soal, sedangkan bentuk yang sesuai untuk melengkapi gambar adalah lingkaran.\n ▶ Jawaban: D"
+    },
+    {
+      "id": "tiu-figural-spasial-1-16",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Pilihlah potongan gambar yang paling tepat untuk melengkapi bagian pola gambar berikut!",
+      "image": "/images/questions/figural_tpa_s1_q16.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "E",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 5
+      },
+      "explanation": "Dengan memperhatikan pola gambar yang lain, gambar yang paling tepat untuk me- lengkapi gambar pada soal adalah gambar E.\n ▶ Jawaban: E"
+    },
+    {
+      "id": "tiu-figural-spasial-1-17",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Merancang Bentuk (Jaring-jaring 3D))",
+      "question": "Pilihlah satu bentuk bangun 3 dimensi yang dapat terbentuk secara sempurna dari jaring-jaring 2 dimensi pada gambar!",
+      "image": "/images/questions/figural_tpa_s1_q17.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "D",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 5,
+        "E": 0
+      },
+      "explanation": "Gambar dimensi dua adalah gambar jaring- jaring segi panjang yang alas dan tutup atasnya berupa segitiga sama sisi. Gambar dimensi tiga yang sesuai dengan gambar tersebut adalah gambar D.\n ▶ Jawaban: D"
+    },
+    {
+      "id": "tiu-figural-spasial-1-18",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Merancang Bentuk (Jaring-jaring 3D))",
+      "question": "Pilihlah satu bentuk bangun 3 dimensi yang dapat terbentuk secara sempurna dari jaring-jaring 2 dimensi pada gambar!",
+      "image": "/images/questions/figural_tpa_s1_q18.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "A",
+      "points": {
+        "A": 5,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Gambar dimensi dua adalah gambar jaring- jaring trapesium yang tutup atasnya berupa lingkaran. Gambar tiga dimensi yang sesuai dengan gambar tersebut adalah gambar A.\n ▶ Jawaban: A"
+    },
+    {
+      "id": "tiu-figural-spasial-1-19",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Merancang Bentuk (Jaring-jaring 3D))",
+      "question": "Pilihlah satu bentuk bangun 3 dimensi yang dapat terbentuk secara sempurna dari jaring-jaring 2 dimensi pada gambar!",
+      "image": "/images/questions/figural_tpa_s1_q19.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "A",
+      "points": {
+        "A": 5,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Gambar dimensi dua adalah gambar jaring- jaring prisma segitiga yang alasnya diberi kubus. Gambar tiga dimensi yang sesuai dengan gambar tersebut adalah gambar A.\n ▶ Jawaban: A"
+    },
+    {
+      "id": "tiu-figural-spasial-1-20",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Merancang Bentuk (Jaring-jaring 3D))",
+      "question": "Pilihlah satu bentuk bangun 3 dimensi yang dapat terbentuk secara sempurna dari jaring-jaring 2 dimensi pada gambar!",
+      "image": "/images/questions/figural_tpa_s1_q20.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "B",
+      "points": {
+        "A": 0,
+        "B": 5,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Gambar dimensi dua adalah gambar jaring- jaring limas segiempat. Gambar tiga dimensi yang sesuai dengan gambar tersebut adalah gambar B.\n ▶ Jawaban: B"
+    },
+    {
+      "id": "tiu-figural-spasial-1-21",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Merancang Bentuk (Jaring-jaring 3D))",
+      "question": "Pilihlah satu bentuk bangun 3 dimensi yang dapat terbentuk secara sempurna dari jaring-jaring 2 dimensi pada gambar!",
+      "image": "/images/questions/figural_tpa_s1_q21.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "D",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 5,
+        "E": 0
+      },
+      "explanation": "Gambar dimensi dua adalah gambar jaring- jaring prisma segilima dengan sisi yang di- beri garis arsiran dan tanda persegi hitam. Gambar tiga dimensi yang sesuai dengan gambar tersebut adalah gambar D.\n ▶ Jawaban: D"
+    },
+    {
+      "id": "tiu-figural-spasial-1-22",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Merancang Bentuk (Jaring-jaring 3D))",
+      "question": "Pilihlah satu bentuk bangun 3 dimensi yang dapat terbentuk secara sempurna dari jaring-jaring 2 dimensi pada gambar!",
+      "image": "/images/questions/figural_tpa_s1_q22.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "E",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 5
+      },
+      "explanation": "Gambar dimensi dua adalah gambar jaring- jaring prisma segi empat yang sisi-sisinya berbentuk trapesium. Salah satu sisi trape- sium diberi tanda silang dan salah satu sisi yang lain diberi tambahan persegi panjang hitam. Gambar tiga dimensi yang sesuai dengan gambar tersebut adalah gambar E.\n ▶ Jawaban: E"
+    },
+    {
+      "id": "tiu-figural-spasial-1-23",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Merancang Bentuk (Jaring-jaring 3D))",
+      "question": "Pilihlah satu bentuk bangun 3 dimensi yang dapat terbentuk secara sempurna dari jaring-jaring 2 dimensi pada gambar!",
+      "image": "/images/questions/figural_tpa_s1_q23.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "B",
+      "points": {
+        "A": 0,
+        "B": 5,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Gambar dimensi dua adalah gambar jaring- jaring dua persegi yang sisi-sisnya diberi se- gitiga sama sisi dan salah satu sisi segitigan- ya saling berimpitan. Gambar tiga dimensi yang sesuai dengan gambar tersebut adalah gambar B.\n ▶ Jawaban: B"
+    },
+    {
+      "id": "tiu-figural-spasial-1-24",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Merancang Bentuk (Jaring-jaring 3D))",
+      "question": "Pilihlah satu bentuk bangun 3 dimensi yang dapat terbentuk secara sempurna dari jaring-jaring 2 dimensi pada gambar!",
+      "image": "/images/questions/figural_tpa_s1_q24.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "C",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 5,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Gambar dimensi dua adalah gambar jaring- jaring kubus. Gambar dimensi tiga yang ses- uai dengan gambar tersebut adalah gambar C.\n ▶ Jawaban: C"
+    },
+    {
+      "id": "tiu-figural-spasial-1-25",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pencerminan Gambar (Mirroring))",
+      "question": "Pilihlah satu gambar yang BUKAN merupakan hasil bayangan cermin dari keempat gambar lainnya!",
+      "image": "/images/questions/figural_tpa_s1_q25.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "C",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 5,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Semua gambar berpola sama kecuali pola gambar C yang merupakan bayangan cer- min.\n ▶ Jawaban: C"
+    },
+    {
+      "id": "tiu-figural-spasial-1-26",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pencerminan Gambar (Mirroring))",
+      "question": "Pilihlah satu gambar yang BUKAN merupakan hasil bayangan cermin dari keempat gambar lainnya!",
+      "image": "/images/questions/figural_tpa_s1_q26.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "B",
+      "points": {
+        "A": 0,
+        "B": 5,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Anak panah pada semua gambar berputar searah jarum jam kecuali gambar B yang merupakan bayangan cermin.\n ▶ Jawaban: B"
+    },
+    {
+      "id": "tiu-figural-spasial-1-27",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pencerminan Gambar (Mirroring))",
+      "question": "Pilihlah satu gambar yang BUKAN merupakan hasil bayangan cermin dari keempat gambar lainnya!",
+      "image": "/images/questions/figural_tpa_s1_q27.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "A",
+      "points": {
+        "A": 5,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Semua gambar berpola sama kecuali pola gambar A yang merupakan bayangan cer- min.\n ▶ Jawaban: A"
+    },
+    {
+      "id": "tiu-figural-spasial-1-28",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pencerminan Gambar (Mirroring))",
+      "question": "Pilihlah satu gambar yang BUKAN merupakan hasil bayangan cermin dari keempat gambar lainnya!",
+      "image": "/images/questions/figural_tpa_s1_q28.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "E",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 5
+      },
+      "explanation": "Semua gambar berpola sama kecuali pola gambar E yang merupakan bayangan cer- min.\n ▶ Jawaban: E"
+    },
+    {
+      "id": "tiu-figural-spasial-1-29",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pencerminan Gambar (Mirroring))",
+      "question": "Pilihlah satu gambar yang BUKAN merupakan hasil bayangan cermin dari keempat gambar lainnya!",
+      "image": "/images/questions/figural_tpa_s1_q29.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "E",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 5
+      },
+      "explanation": "Semua gambar berpola sama kecuali pola gambar E yang merupakan bayangan cer- min.\n ▶ Jawaban: E"
+    },
+    {
+      "id": "tiu-figural-spasial-1-30",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pencerminan Gambar (Mirroring))",
+      "question": "Pilihlah satu gambar yang BUKAN merupakan hasil bayangan cermin dari keempat gambar lainnya!",
+      "image": "/images/questions/figural_tpa_s1_q30.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "C",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 5,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Semua gambar berpola sama kecuali pola gambar C yang merupakan bayangan cer- min.\n ▶ Jawaban: C"
+    },
+    {
+      "id": "tiu-figural-spasial-2-1",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pengelompokan Gambar (Odd One Out))",
+      "question": "Perhatikan gambar berikut. Pilihlah satu gambar yang tidak mengikuti pola kelompok gambar lainnya (berbeda pola/karakteristik)!",
+      "image": "/images/questions/figural_tpa_s2_q01.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "C",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 5,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Jawabannya adalah C. Gambar kecil pada kotak A, B, D, dan E merupakan serpihan gambar yang besar, dan jika digabungkan akan membentuk suatu bidang yang utuh. Sedangkan, pada pilihan C tidak.\n ▶ Jawaban: C"
+    },
+    {
+      "id": "tiu-figural-spasial-2-2",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pengelompokan Gambar (Odd One Out))",
+      "question": "Perhatikan gambar berikut. Pilihlah satu gambar yang tidak mengikuti pola kelompok gambar lainnya (berbeda pola/karakteristik)!",
+      "image": "/images/questions/figural_tpa_s2_q02.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "D",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 5,
+        "E": 0
+      },
+      "explanation": "Semua bidang (A,B,C, dan E) memiliki jumlah sisi 6 kecuali pada bidang D yang memiliki 7 sisi.\n ▶ Jawaban: D"
+    },
+    {
+      "id": "tiu-figural-spasial-2-3",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pengelompokan Gambar (Odd One Out))",
+      "question": "Perhatikan gambar berikut. Pilihlah satu gambar yang tidak mengikuti pola kelompok gambar lainnya (berbeda pola/karakteristik)!",
+      "image": "/images/questions/figural_tpa_s2_q03.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "A",
+      "points": {
+        "A": 5,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Anak panah pada B, C, D, E satu di antaranya terletak lebih maju dari pada dua yang lain- nya. Sedangkan pada pilihan A semua anak panah terletak sejajar. Jadi jawabannya adalah A.\n ▶ Jawaban: A"
+    },
+    {
+      "id": "tiu-figural-spasial-2-4",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pengelompokan Gambar (Odd One Out))",
+      "question": "Perhatikan gambar berikut. Pilihlah satu gambar yang tidak mengikuti pola kelompok gambar lainnya (berbeda pola/karakteristik)!",
+      "image": "/images/questions/figural_tpa_s2_q04.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "B",
+      "points": {
+        "A": 0,
+        "B": 5,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Gambar-gambar pada pilihan A, C, D, E dari atas ke bawah semakin besar, sehingga gambar yang paling bawah-lah yang paling besar. Sedangkan, pada gambar B, gambar yang terletak di tengah-lah yang paling be- sar.\n ▶ Jawaban: B"
+    },
+    {
+      "id": "tiu-figural-spasial-2-5",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pengelompokan Gambar (Odd One Out))",
+      "question": "Perhatikan gambar berikut. Pilihlah satu gambar yang tidak mengikuti pola kelompok gambar lainnya (berbeda pola/karakteristik)!",
+      "image": "/images/questions/figural_tpa_s2_q05.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "D",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 5,
+        "E": 0
+      },
+      "explanation": "Gambar-gambar pada pilihan A, B, C, dan G terdiri dari 1 garis lengkung membentuk lingkaran, dan tergabung dengan garis yang lain. Sedangkan pada pilihan D (huruf J), ti- dak ada garis lengkung yang membentuk lingkaran.\n ▶ Jawaban: D"
+    },
+    {
+      "id": "tiu-figural-spasial-2-6",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pengelompokan Gambar (Odd One Out))",
+      "question": "Perhatikan gambar berikut. Pilihlah satu gambar yang tidak mengikuti pola kelompok gambar lainnya (berbeda pola/karakteristik)!",
+      "image": "/images/questions/figural_tpa_s2_q06.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "E",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 5
+      },
+      "explanation": "Gambar-gambar pada pilihan A, B, C, dan D terdiri 1 gambar besar, dan 1 gambar kecil. Berbeda dengan gambar E yang terdiri dari dua gambar yang besarnya sama. Jadi jawa- bannya adalah E.\n ▶ Jawaban: E"
+    },
+    {
+      "id": "tiu-figural-spasial-2-7",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pengelompokan Gambar (Odd One Out))",
+      "question": "Perhatikan gambar berikut. Pilihlah satu gambar yang tidak mengikuti pola kelompok gambar lainnya (berbeda pola/karakteristik)!",
+      "image": "/images/questions/figural_tpa_s2_q07.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "D",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 5,
+        "E": 0
+      },
+      "explanation": "Gambar pada pilihan A, B, C, dan E adalah cerminan satu sama lain. Sedangkan pada gambar D bukan cerminan.\n ▶ Jawaban: D"
+    },
+    {
+      "id": "tiu-figural-spasial-2-8",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Berdasarkan analogi atau deret gambar, tentukan gambar pengganti tanda tanya (?) yang paling tepat!",
+      "image": "/images/questions/figural_tpa_s2_q08.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "A",
+      "points": {
+        "A": 5,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Pola gambar pada nomor 9 adalah 2 gambar (berwarna hitam) dihubungkan dengan 1 gambar berwarna putih, dan bentuk gam- bar berwarna putih berbeda dengan gam- bar yang berwarna hitam. Sedangkan pada pilihan A, gambar yang berwarna hitam, dihubungkan oleh gambar berwarna putih dengan bidang yang sama.\n ▶ Jawaban: A"
+    },
+    {
+      "id": "tiu-figural-spasial-2-9",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Berdasarkan analogi atau deret gambar, tentukan gambar pengganti tanda tanya (?) yang paling tepat!",
+      "image": "/images/questions/figural_tpa_s2_q09.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "A",
+      "points": {
+        "A": 5,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Segi 8 berwarna hitam akan menjadi segi 4 berwarna hitam. Sedangkan segi 6 dengan corak garis miring akan menjadi segi 3 ber- corak garis miring. Jadi, jawabannya adalah A.\n ▶ Jawaban: A"
+    },
+    {
+      "id": "tiu-figural-spasial-2-10",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Berdasarkan analogi atau deret gambar, tentukan gambar pengganti tanda tanya (?) yang paling tepat!",
+      "image": "/images/questions/figural_tpa_s2_q10.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "D",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 5,
+        "E": 0
+      },
+      "explanation": "Gambar selanjutnya adalah: - Gambar bintang, karena setiap baris pasti terdapat 3 gambar yaitu, bintang, gambar berbentuk rumah, dan bulan sabit. Pada baris ketiga sudah ada gam- bar rumah, dan bulan sabit, jadi gambar selanjutnya adalah gambar bintang. - Corak garis-garis miring ke kanan, kare- na pada baris-baris sebelumnya terdapat tiga corak yaitu, polos, garis-garis miring kekanan, dan hitam. Pada baris ketiga corak yang belum ada adalah garis mir- ing ke kanan. Jadi jawabannya adalah D.\n ▶ Jawaban: D"
+    },
+    {
+      "id": "tiu-figural-spasial-2-11",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Berdasarkan analogi atau deret gambar, tentukan gambar pengganti tanda tanya (?) yang paling tepat!",
+      "image": "/images/questions/figural_tpa_s2_q11.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "E",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 5
+      },
+      "explanation": "Pada gambar pertama: - Jumlah titik dari 1 menjadi 2 dengan bingkai yang sama. Pada gambar kedua: - Jumlah titik dari 1 menjadi 2 dengan bingkai yang sama. Jadi, jawabannya adalah E.\n ▶ Jawaban: E"
+    },
+    {
+      "id": "tiu-figural-spasial-2-12",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Pilihlah satu jawaban yang merupakan kelanjutan atau pasangan pola gambar yang tepat!",
+      "image": "/images/questions/figural_tpa_s2_q12.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "D",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 5,
+        "E": 0
+      },
+      "explanation": "Jawabannya adalah D, yaitu bentuk elips berwarna hitam pada suatu bidang. Berben- tuk elips karena merupakan gabungan dari gambar yang sebelumnya.\n ▶ Jawaban: D"
+    },
+    {
+      "id": "tiu-figural-spasial-2-13",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Pilihlah satu jawaban yang merupakan kelanjutan atau pasangan pola gambar yang tepat!",
+      "image": "/images/questions/figural_tpa_s2_q13.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "B",
+      "points": {
+        "A": 0,
+        "B": 5,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Persegi menjadi kubus, sehingga segitiga menjadi limas. Jadi jawabannya adalah E.\n ▶ Jawaban: B"
+    },
+    {
+      "id": "tiu-figural-spasial-2-14",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Pilihlah satu jawaban yang merupakan kelanjutan atau pasangan pola gambar yang tepat!",
+      "image": "/images/questions/figural_tpa_s2_q14.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "A",
+      "points": {
+        "A": 5,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Dua segitiga putih dan hitam menjadi segi- tiga besar. Sehingga dua persegi putih dan hitam menjadi persegi yang lebis besar. Jadi jawabannya adalah A.\n ▶ Jawaban: A"
+    },
+    {
+      "id": "tiu-figural-spasial-2-15",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Pilihlah satu jawaban yang merupakan kelanjutan atau pasangan pola gambar yang tepat!",
+      "image": "/images/questions/figural_tpa_s2_q15.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "C",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 5,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Pola setiap baris: gambar pertama disam- bung gambar kedua menjadi gambar keti- ga. Jadi gambar selanjutnya adalah gambar C (gabungan gambar pertama dan kedua pada baris ketiga).\n ▶ Jawaban: C"
+    },
+    {
+      "id": "tiu-figural-spasial-2-16",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Serial & Analogi Spasial)",
+      "question": "Pilihlah satu jawaban yang merupakan kelanjutan atau pasangan pola gambar yang tepat!",
+      "image": "/images/questions/figural_tpa_s2_q16.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "C",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 5,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Gambar selanjutnya adalah gambar C (ling- karan dengan anak panah mengarah ke kiri. Karena, pola gambar-gambar tersebut adalah kebalikan dari gambar sebelumnya.\n ▶ Jawaban: C"
+    },
+    {
+      "id": "tiu-figural-spasial-2-17",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Merancang Bentuk (Jaring-jaring 3D))",
+      "question": "Pilihlah bentuk bangun 3 dimensi yang terbentuk dari jaring-jaring dua dimensi yang disajikan!",
+      "image": "/images/questions/figural_tpa_s2_q17.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "D",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 5,
+        "E": 0
+      },
+      "explanation": "Gambar dimensi dua adalah gambar jaring- jaring balok yang alasnya diberi jaring-jaring trapesium. Gambar tiga dimensi yang sesuai dengan gambar tersebut adalah gambar D.\n ▶ Jawaban: D"
+    },
+    {
+      "id": "tiu-figural-spasial-2-18",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Merancang Bentuk (Jaring-jaring 3D))",
+      "question": "Pilihlah bentuk bangun 3 dimensi yang terbentuk dari jaring-jaring dua dimensi yang disajikan!",
+      "image": "/images/questions/figural_tpa_s2_q18.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "A",
+      "points": {
+        "A": 5,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Gambar dimensi dua adalah gambar jaring- jaring balok yang sisinya dipotong lancip. Gambar tiga dimensi yang sesuai dengan gambar tersebut adalah gambar A.\n ▶ Jawaban: A"
+    },
+    {
+      "id": "tiu-figural-spasial-2-19",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Merancang Bentuk (Jaring-jaring 3D))",
+      "question": "Pilihlah bentuk bangun 3 dimensi yang terbentuk dari jaring-jaring dua dimensi yang disajikan!",
+      "image": "/images/questions/figural_tpa_s2_q19.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "D",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 5,
+        "E": 0
+      },
+      "explanation": "Gambar dimensi dua adalah gambar jaring- jaring balok yang sisinya diberi segitiga sama sisi. Gambar tiga dimensi yang sesuai dengan gambar tersebut adalah gambar D.\n ▶ Jawaban: D"
+    },
+    {
+      "id": "tiu-figural-spasial-2-20",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Merancang Bentuk (Jaring-jaring 3D))",
+      "question": "Pilihlah bentuk bangun 3 dimensi yang terbentuk dari jaring-jaring dua dimensi yang disajikan!",
+      "image": "/images/questions/figural_tpa_s2_q20.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "B",
+      "points": {
+        "A": 0,
+        "B": 5,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Gambar dimensi dua adalah gambar jaring- jaring kubus. Pada sisinya diberi tanda strip dan sisi lainnya diberi arsiran. Gambar tiga dimensi yang sesuai dengan gambar terse- but adalah gambar B.\n ▶ Jawaban: B"
+    },
+    {
+      "id": "tiu-figural-spasial-2-21",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Merancang Bentuk (Jaring-jaring 3D))",
+      "question": "Pilihlah bentuk bangun 3 dimensi yang terbentuk dari jaring-jaring dua dimensi yang disajikan!",
+      "image": "/images/questions/figural_tpa_s2_q21.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "A",
+      "points": {
+        "A": 5,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Gambar dimensi dua adalah gambar balok yang salah satu sisi persegi panjang diberi tanda silang dan salah satu sisi perseginya diberi tanda strip. Gambar tiga dimensi yang sesuai dengan gambar tersebut adalah gam- bar A.\n ▶ Jawaban: A"
+    },
+    {
+      "id": "tiu-figural-spasial-2-22",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Merancang Bentuk (Jaring-jaring 3D))",
+      "question": "Pilihlah bentuk bangun 3 dimensi yang terbentuk dari jaring-jaring dua dimensi yang disajikan!",
+      "image": "/images/questions/figural_tpa_s2_q22.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "A",
+      "points": {
+        "A": 5,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Gambar dimensi dua adalah gambar jaring- jaring limas segitiga dengan sisinya berwar- na selang-seling hitam putih. Gambar tiga dimensi yang sesuai dengan gambar terse- but adalah gambar A.\n ▶ Jawaban: A"
+    },
+    {
+      "id": "tiu-figural-spasial-2-23",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Merancang Bentuk (Jaring-jaring 3D))",
+      "question": "Pilihlah bentuk bangun 3 dimensi yang terbentuk dari jaring-jaring dua dimensi yang disajikan!",
+      "image": "/images/questions/figural_tpa_s2_q23.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "C",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 5,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Gambar dimensi dua adalah gambar jaring- jaring kubus yang salah satu sisinya diberi arsiran dan salah satu sisi lainnya diberi tan- da silang. Gambar tiga dimensi yang sesuai dengan gambar tersebut adalah gambar C.\n ▶ Jawaban: C"
+    },
+    {
+      "id": "tiu-figural-spasial-2-24",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pencerminan Gambar (Mirroring))",
+      "question": "Pilihlah satu gambar yang BUKAN merupakan hasil pencerminan dari gambar lainnya!",
+      "image": "/images/questions/figural_tpa_s2_q24.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "A",
+      "points": {
+        "A": 5,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Semua gambar berpola sama yaitu searah jarum jam kecuali gambar A yang merupa- kan bayangan cermin.\n ▶ Jawaban: A"
+    },
+    {
+      "id": "tiu-figural-spasial-2-25",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pencerminan Gambar (Mirroring))",
+      "question": "Pilihlah satu gambar yang BUKAN merupakan hasil pencerminan dari gambar lainnya!",
+      "image": "/images/questions/figural_tpa_s2_q25.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "B",
+      "points": {
+        "A": 0,
+        "B": 5,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Semua gambar berpola sama kecuali gam- bar B yang merupakan bayangan cermin.\n ▶ Jawaban: B"
+    },
+    {
+      "id": "tiu-figural-spasial-2-26",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pencerminan Gambar (Mirroring))",
+      "question": "Pilihlah satu gambar yang BUKAN merupakan hasil pencerminan dari gambar lainnya!",
+      "image": "/images/questions/figural_tpa_s2_q26.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "C",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 5,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Semua gambar berpola sama kecuali gam- bar C yang merupakan bayangan cermin.\n ▶ Jawaban: C"
+    },
+    {
+      "id": "tiu-figural-spasial-2-27",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pencerminan Gambar (Mirroring))",
+      "question": "Pilihlah satu gambar yang BUKAN merupakan hasil pencerminan dari gambar lainnya!",
+      "image": "/images/questions/figural_tpa_s2_q27.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "C",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 5,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Semua gambar berpola sama kecuali gam- bar C yang merupakan bayangan cermin.\n ▶ Jawaban: C"
+    },
+    {
+      "id": "tiu-figural-spasial-2-28",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pencerminan Gambar (Mirroring))",
+      "question": "Pilihlah satu gambar yang BUKAN merupakan hasil pencerminan dari gambar lainnya!",
+      "image": "/images/questions/figural_tpa_s2_q28.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "D",
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 5,
+        "E": 0
+      },
+      "explanation": "Semua gambar berpola sama kecuali gam- bar D yang merupakan bayangan cermin.\n ▶ Jawaban: D"
+    },
+    {
+      "id": "tiu-figural-spasial-2-29",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pencerminan Gambar (Mirroring))",
+      "question": "Pilihlah satu gambar yang BUKAN merupakan hasil pencerminan dari gambar lainnya!",
+      "image": "/images/questions/figural_tpa_s2_q29.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "B",
+      "points": {
+        "A": 0,
+        "B": 5,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Semua gambar berpola sama kecuali gam- bar B yang merupakan bayangan cermin.\n ▶ Jawaban: B"
+    },
+    {
+      "id": "tiu-figural-spasial-2-30",
+      "edition": "2027",
+      "category": "TIU",
+      "subtest": "Tes Intelegensia Umum - Figural (Pencerminan Gambar (Mirroring))",
+      "question": "Pilihlah satu gambar yang BUKAN merupakan hasil pencerminan dari gambar lainnya!",
+      "image": "/images/questions/figural_tpa_s2_q30.png",
+      "options": {
+        "A": "Pilihan A",
+        "B": "Pilihan B",
+        "C": "Pilihan C",
+        "D": "Pilihan D",
+        "E": "Pilihan E"
+      },
+      "answer": "B",
+      "points": {
+        "A": 0,
+        "B": 5,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "explanation": "Semua gambar berpola sama kecuali gam- bar B yang merupakan bayangan cermin.\n ▶ Jawaban: B"
     }
   ],
-  "total_questions": 1856
+  "total_questions": 1916
 }

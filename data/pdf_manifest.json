@@ -371,6 +371,42 @@
       "category": "TWK",
       "pages": 10,
       "size": "20.3 MB"
+    },
+    {
+      "title": "E-BOOK CPNS 2024",
+      "filename": "E-BOOK_CPNS_2024.pdf",
+      "path": "pdf/2024-2025/E-BOOK_CPNS_2024.pdf",
+      "size": "12.19 MB",
+      "category": "Lengkap",
+      "edition": "2024-2025",
+      "description": "Modul resmi persiapan CPNS 2024/2025 (E-BOOK CPNS 2024)"
+    },
+    {
+      "title": "FIGURAL Privat Al Faiz 2024",
+      "filename": "FIGURAL_Privat_Al_Faiz_2024.pdf",
+      "path": "pdf/2024-2025/FIGURAL_Privat_Al_Faiz_2024.pdf",
+      "size": "9.02 MB",
+      "category": "TIU",
+      "edition": "2024-2025",
+      "description": "Modul resmi persiapan CPNS 2024/2025 (FIGURAL Privat Al Faiz 2024)"
+    },
+    {
+      "title": "TIU Analogi SANG TUTOR",
+      "filename": "TIU_Analogi_SANG_TUTOR.pdf",
+      "path": "pdf/2024-2025/TIU_Analogi_SANG_TUTOR.pdf",
+      "size": "5.82 MB",
+      "category": "TIU",
+      "edition": "2024-2025",
+      "description": "Modul resmi persiapan CPNS 2024/2025 (TIU Analogi SANG TUTOR)"
+    },
+    {
+      "title": "TIU SKD CPNS Lengkap",
+      "filename": "TIU_SKD_CPNS_Lengkap.pdf",
+      "path": "pdf/2024-2025/TIU_SKD_CPNS_Lengkap.pdf",
+      "size": "2.52 MB",
+      "category": "TIU",
+      "edition": "2024-2025",
+      "description": "Modul resmi persiapan CPNS 2024/2025 (TIU SKD CPNS Lengkap)"
     }
   ]
 }
