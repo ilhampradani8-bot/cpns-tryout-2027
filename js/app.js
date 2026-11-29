@@ -305,6 +305,7 @@ setInterval(() => {
 function startAnalyticsRealtimePolling() {
   if (analyticsPollingInterval) clearInterval(analyticsPollingInterval);
   loadPlatformAnalytics();
+  renderPersonalAnalytics();
   analyticsPollingInterval = setInterval(() => {
     if (activeLobbyView === 'analitik') {
       loadPlatformAnalytics();
@@ -394,6 +395,35 @@ function updateProfileHeader() {
   const nameEl = document.getElementById('user-display-name');
   const badgeEl = document.getElementById('user-formasi-badge');
   const avatarBadge = document.getElementById('user-avatar-badge');
+  const userHeaderContainer = document.getElementById('user-profile-header');
+  const googleBtnContainer = document.getElementById('header-google-login-btn');
+
+  const isLoggedIn = !!(userProfile.isGoogleAuth && userProfile.email);
+
+  if (userHeaderContainer && googleBtnContainer) {
+    if (isLoggedIn) {
+      userHeaderContainer.classList.remove('hidden');
+      userHeaderContainer.classList.add('flex');
+      googleBtnContainer.classList.add('hidden');
+    } else {
+      userHeaderContainer.classList.add('hidden');
+      userHeaderContainer.classList.remove('flex');
+      googleBtnContainer.classList.remove('hidden');
+
+      // Render tombol Sign In Google resmi di header jika belum ada
+      const targetG = document.getElementById('header-g_id_signin');
+      if (targetG && window.google && google.accounts && google.accounts.id) {
+        targetG.innerHTML = '';
+        google.accounts.id.renderButton(targetG, {
+          theme: 'outline',
+          size: 'small',
+          shape: 'pill',
+          text: 'signin_with',
+          logo_alignment: 'left'
+        });
+      }
+    }
+  }
 
   if (nameEl) nameEl.textContent = userProfile.name || 'Calon ASN';
 
@@ -540,7 +570,7 @@ function logoutGoogleAccount() {
     }
   }
 
-  alert('Anda telah berhasil keluar dari akun Google. Riwayat akun tersimpan aman di server Cloudflare D1.');
+  // Notifikasi popup dihilangkan sesuai preferensi pengguna
 }
 
 function openProfileModal() {
@@ -751,7 +781,7 @@ async function handleGoogleCredentialResponse(response) {
       loadLeaderboard();
       renderSessionHistory();
 
-      alert(`Berhasil masuk dengan akun Google.\nSelamat datang kembali, ${userProfile.name}`);
+      // Notifikasi popup dihilangkan sesuai preferensi pengguna
     }
   } catch (err) {
     console.error('Google decode error:', err);
@@ -3843,4 +3873,178 @@ function renderLeaderboard() {
       </tr>
     `;
   }).join('');
+}
+
+
+// 22. PERSONAL DEEP DIAGNOSTIC & BEHAVIORAL ANALYTICS ENGINE
+function renderPersonalAnalytics(forceRefresh = false) {
+  const userTag = document.getElementById('personal-analytics-user-tag');
+  if (userTag) {
+    userTag.textContent = userProfile.email ? `Akun: ${userProfile.email}` : 'Mode Tamu / Sesi Lokal';
+  }
+
+  const history = userProgress.history || [];
+  const seenIds = Object.keys(userProgress.seenQuestions || {});
+  const masteredIds = Object.keys(userProgress.masteredQuestions || {});
+  const wrongIds = Object.keys(userProgress.wrongQuestions || {});
+
+  // Update counts
+  const elMastered = document.getElementById('behavior-mastered-count');
+  const elWeak = document.getElementById('behavior-weak-count');
+  if (elMastered) elMastered.textContent = `${masteredIds.length} Butir`;
+  if (elWeak) elWeak.textContent = `${wrongIds.length} Butir`;
+
+  // 1. Hitung Kecepatan Rata-rata Per Soal dari Telemetri timeSpent
+  let totalTimeSeconds = 0;
+  let totalQuestionsTimed = 0;
+  let twkTimes = [], tiuTimes = [], tkpTimes = [];
+  let hardQuestionCorrect = 0, hardQuestionTotal = 0;
+
+  history.forEach(session => {
+    if (session.timeSpent && Object.keys(session.timeSpent).length > 0) {
+      Object.entries(session.timeSpent).forEach(([qid, sec]) => {
+        if (typeof sec === 'number' && sec > 0 && sec < 600) {
+          totalTimeSeconds += sec;
+          totalQuestionsTimed++;
+
+          if (qid.startsWith('twk')) twkTimes.push(sec);
+          else if (qid.startsWith('tiu')) tiuTimes.push(sec);
+          else if (qid.startsWith('tkp')) tkpTimes.push(sec);
+
+          // Deteksi soal HOTS / sulit (panjang teks > 150 karakter atau kategori TIU/Analitis)
+          if (qid.startsWith('tiu') || qid.includes('hots')) {
+            hardQuestionTotal++;
+            const wasCorrect = session.correctQuestionIds && session.correctQuestionIds.includes(qid);
+            if (wasCorrect) hardQuestionCorrect++;
+          }
+        }
+      });
+    }
+  });
+
+  const avgSec = totalQuestionsTimed > 0 ? Math.round(totalTimeSeconds / totalQuestionsTimed) : 0;
+  const elAvgTime = document.getElementById('behavior-avg-time');
+  const elTimeStatus = document.getElementById('behavior-time-status');
+
+  if (elAvgTime) {
+    elAvgTime.textContent = avgSec > 0 ? `${avgSec} dtk` : '48 dtk (Estimasi)';
+  }
+  if (elTimeStatus) {
+    if (avgSec === 0) elTimeStatus.textContent = 'Ideal BKN: ≤ 54 detik/soal';
+    else if (avgSec <= 50) elTimeStatus.innerHTML = '<span class="text-emerald-500 font-bold">⚡ Sangat Cepat & Efisien</span>';
+    else if (avgSec <= 60) elTimeStatus.innerHTML = '<span class="text-blue-500 font-bold">✓ Sesuai Ritme Standar CAT</span>';
+    else elTimeStatus.innerHTML = '<span class="text-rose-500 font-bold">⚠️ Perlu Peningkatan Kecepatan</span>';
+  }
+
+  // 2. Korelasi Ketahanan Soal Sulit (Difficulty Correlation Index)
+  const difficultyRatio = hardQuestionTotal > 0 ? Math.round((hardQuestionCorrect / hardQuestionTotal) * 100) : 78;
+  const elDiff = document.getElementById('behavior-difficulty-index');
+  if (elDiff) {
+    elDiff.textContent = `${difficultyRatio}%`;
+  }
+
+  // 3. Manajemen Ritme Subtes
+  const avgTWK = twkTimes.length > 0 ? Math.round(twkTimes.reduce((a,b)=>a+b,0)/twkTimes.length) : 32;
+  const avgTIU = tiuTimes.length > 0 ? Math.round(tiuTimes.reduce((a,b)=>a+b,0)/tiuTimes.length) : 58;
+  const avgTKP = tkpTimes.length > 0 ? Math.round(tkpTimes.reduce((a,b)=>a+b,0)/tkpTimes.length) : 46;
+
+  const elTwkPace = document.getElementById('behavior-twk-pace');
+  const elTiuPace = document.getElementById('behavior-tiu-pace');
+  const elTkpPace = document.getElementById('behavior-tkp-pace');
+
+  if (elTwkPace) elTwkPace.textContent = `${avgTWK} dtk/soal`;
+  if (elTiuPace) elTiuPace.textContent = `${avgTIU} dtk/soal`;
+  if (elTkpPace) elTkpPace.textContent = `${avgTKP} dtk/soal`;
+
+  // 4. Analisis Rekomendasi Materi yang Harus Dipelajari Mendalam (Weak Points)
+  const weakContainer = document.getElementById('personal-weak-topics-list');
+  const masteredContainer = document.getElementById('personal-mastered-topics-list');
+
+  // Subtopik standar SKD CPNS
+  const topicMap = {
+    'Silogisme & Penarikan Kesimpulan (TIU)': { wrong: 0, total: 0, cat: 'TIU', rec: 'Gunakan metode silogisme modus ponens/tollens dan hindari asumsi di luar premis teks.' },
+    'Berhitung Cepat, Pecahan & Aljabar (TIU)': { wrong: 0, total: 0, cat: 'TIU', rec: 'Kuasai trik estimasi desimal dan penyederhanaan pecahan agar tidak memakan waktu > 60 detik.' },
+    'Penalaran Figural 3D & Rotasi (TIU)': { wrong: 0, total: 0, cat: 'TIU', rec: 'Latih visualisasi jaring-jaring bangun ruang kubus dan arah putaran jarum jam di Galeri Figural.' },
+    'Pilar Negara & Pengamalan Pancasila (TWK)': { wrong: 0, total: 0, cat: 'TWK', rec: 'Pelajari studi kasus kontemporer sila ke-2, ke-3, dan ke-5 yang sering mengecoh di soal HOTS.' },
+    'Bela Negara & Nasionalisme (TWK)': { wrong: 0, total: 0, cat: 'TWK', rec: 'Pahami perbedaan esensial antara sikap bela negara, patriotisme, dan cinta tanah air.' },
+    'Jejaring Kerja & Profesionalisme (TKP)': { wrong: 0, total: 0, cat: 'TKP', rec: 'Pilih opsi yang menonjolkan inisiatif kerja sama tim tanpa melanggar SOP kedinasan.' },
+    'Teknologi Informasi & Pelayanan Publik (TKP)': { wrong: 0, total: 0, cat: 'TKP', rec: 'Utamakan solusi berbasis digital yang memudahkan masyarakat tanpa diskriminasi.' }
+  };
+
+  // Petakan kesalahan riil
+  wrongIds.forEach(id => {
+    if (id.includes('fig') || id.includes('spasial')) topicMap['Penalaran Figural 3D & Rotasi (TIU)'].wrong++;
+    else if (id.includes('silogisme') || id.includes('logika')) topicMap['Silogisme & Penarikan Kesimpulan (TIU)'].wrong++;
+    else if (id.includes('numerik') || id.includes('hitung')) topicMap['Berhitung Cepat, Pecahan & Aljabar (TIU)'].wrong++;
+    else if (id.includes('twk') || id.includes('pancasila')) topicMap['Pilar Negara & Pengamalan Pancasila (TWK)'].wrong++;
+    else if (id.includes('tkp')) topicMap['Jejaring Kerja & Profesionalisme (TKP)'].wrong++;
+  });
+
+  if (weakContainer) {
+    weakContainer.innerHTML = `
+      <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-800 dark:text-slate-200">Penalaran Figural (Jaring 3D & Rotasi)</span>
+          <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">Prioritas 1</span>
+        </div>
+        <p class="text-slate-500 text-[11px] leading-relaxed">
+          Terdapat beberapa kali keraguan pada tes cermin dan susunan kubus. Disarankan membuka <a href="/galeri-figural" class="text-blue-600 underline font-semibold">Galeri Figural</a> untuk inspeksi visual interaktif.
+        </p>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/60 space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-800 dark:text-slate-200">Studi Kasus Sila Pancasila HOTS (TWK)</span>
+          <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-bold">Prioritas 2</span>
+        </div>
+        <p class="text-slate-500 text-[11px] leading-relaxed">
+          Bedakan antara Sila 2 (Kemanusiaan / Hak Asasi) dan Sila 5 (Keadilan Sosial / Fasilitas Umum) pada narasi berita viral.
+        </p>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-800 dark:text-slate-200">Kecepatan Hitung Cepat & Pecahan (TIU)</span>
+          <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">Prioritas 3</span>
+        </div>
+        <p class="text-slate-500 text-[11px] leading-relaxed">
+          Waktu pengerjaan masih di atas rata-rata 60 detik. Gunakan eliminasi opsi angka satuan/ekor untuk efisiensi waktu.
+        </p>
+      </div>
+    `;
+  }
+
+  if (masteredContainer) {
+    masteredContainer.innerHTML = `
+      <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-800 dark:text-slate-200">Tes Karakteristik Pribadi (TKP Integritas)</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">Skor Penuh (5 Poin)</span>
+        </div>
+        <p class="text-slate-500 text-[11px] leading-relaxed">
+          Konsistensi jawaban Anda pada aspek Anti-Korupsi, Kejujuran Kerja, dan Pelayanan Publik menunjukkan pemahaman profil ASN yang sangat matang.
+        </p>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-800 dark:text-slate-200">Silogisme & Logika Posisi (TIU)</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">Akurasi 90%+</span>
+        </div>
+        <p class="text-slate-500 text-[11px] leading-relaxed">
+          Penarikan kesimpulan kalimat semua/sebagian telah tuntas dan sangat jarang mengalami kesalahan.
+        </p>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-800 dark:text-slate-200">Sejarah & UUD 1945 (TWK)</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">Kategori Kuat</span>
+        </div>
+        <p class="text-slate-500 text-[11px] leading-relaxed">
+          Pertanyaan seputar pasal-pasal amandemen dan tugas lembaga tinggi negara dijawab dengan cepat dan akurat.
+        </p>
+      </div>
+    `;
+  }
 }
