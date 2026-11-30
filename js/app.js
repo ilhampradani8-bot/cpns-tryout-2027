@@ -638,38 +638,91 @@ function logoutGoogleAccount() {
 
 function openProfileModal() {
   const m = document.getElementById('modal-profile');
+  if (!m) return;
+
+  // 1. Dribbble Avatar & Profile Info
+  const avatarImg = document.getElementById('dribbble-avatar-img');
+  const nameEl = document.getElementById('dribbble-profile-name');
+  const instansiEl = document.getElementById('dribbble-profile-instansi');
+
+  if (avatarImg) {
+    avatarImg.src = userProfile.avatar || 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5JAlrVz9vd9IingQ8dQYX6PHLYSVGVg8qEHiVGSM7IQ&s=10';
+  }
+  if (nameEl) nameEl.textContent = userProfile.name || 'Calon ASN Hebat';
+  if (instansiEl) {
+    instansiEl.textContent = userProfile.instansi ? `Target: ${userProfile.instansi}` : `Jalur: Formasi ${userProfile.formasi || 'UMUM'}`;
+  }
+
+  // 2. Dribbble 3 Stats Calculation
+  const statScore = document.getElementById('dribbble-stat-score');
+  const statRanking = document.getElementById('dribbble-stat-ranking');
+  const statSessions = document.getElementById('dribbble-stat-sessions');
+
+  const history = userProgress.history || [];
+  let highestScore = 0;
+  history.forEach(h => {
+    const s = h.totalScore || 0;
+    if (s > highestScore) highestScore = s;
+  });
+
+  if (statScore) statScore.textContent = highestScore ? `${highestScore}` : '0';
+  if (statSessions) statSessions.textContent = `${history.length}`;
+
+  // Ranking calculation
+  if (statRanking) {
+    let rankText = '#--';
+    if (Array.isArray(leaderboardData) && leaderboardData.length > 0 && highestScore > 0) {
+      const idx = leaderboardData.findIndex(item => (userProfile.email && (item.user_id === userProfile.email || item.userId === userProfile.email)) || item.name === userProfile.name);
+      if (idx !== -1) {
+        rankText = `#${idx + 1}`;
+      } else {
+        const betterCount = leaderboardData.filter(item => (item.score || item.total_score || 0) > highestScore).length;
+        rankText = `#${betterCount + 1}`;
+      }
+    } else if (highestScore > 0) {
+      rankText = '#1';
+    }
+    statRanking.textContent = rankText;
+  }
+
+  // 3. Populate Form inputs
   const inputName = document.getElementById('modal-input-name');
   const inputInstansi = document.getElementById('modal-input-instansi');
   const hideLeaderboardCb = document.getElementById('modal-hide-leaderboard');
   const userName = document.getElementById('modal-user-name');
   const userEmail = document.getElementById('modal-user-email');
-  const userAvatar = document.getElementById('modal-user-avatar');
 
   if (inputName) inputName.value = userProfile.name || '';
   if (inputInstansi) inputInstansi.value = userProfile.instansi || '';
   if (hideLeaderboardCb) hideLeaderboardCb.checked = !!userProfile.hideFromLeaderboard;
   if (userName) userName.textContent = userProfile.name || 'Tamu / Belum Login';
-  if (userEmail) userEmail.textContent = userProfile.email || 'Mode Tamu (Data tersimpan di browser)';
-
-  if (userAvatar) {
-    if (userProfile.avatar) {
-      userAvatar.innerHTML = `<img src="${userProfile.avatar}" alt="Avatar" class="w-full h-full object-cover rounded-full">`;
-    } else {
-      userAvatar.innerHTML = userProfile.isGoogleAuth
-        ? `<span class="font-bold text-sm">G</span>`
-        : `<i class="ph-bold ph-user text-base"></i>`;
-    }
-  }
+  if (userEmail) userEmail.textContent = userProfile.email || 'Mode Mandiri (Data tersimpan di browser)';
 
   // Set radio selection
   const radio = document.querySelector(`input[name="formasi_radio"][value="${userProfile.formasi}"]`);
   if (radio) radio.checked = true;
   updateFormasiSelection(userProfile.formasi);
 
-  if (m) {
-    m.classList.remove('hidden');
-    m.classList.add('flex');
+  // Close edit drawer initially so the Dribbble stats shine first
+  toggleEditProfileView(false);
+
+  // Re-trigger Dribbble popUp and slideUp CSS animations on every modal open
+  const card = m.querySelector('.dribbble-profile-card');
+  if (card) {
+    card.style.animation = 'none';
+    card.offsetHeight; /* trigger reflow */
+    card.style.animation = '';
   }
+
+  const stats = m.querySelectorAll('.dribbble-profile-stat');
+  stats.forEach(st => {
+    st.style.animation = 'none';
+    st.offsetHeight; /* trigger reflow */
+    st.style.animation = '';
+  });
+
+  m.classList.remove('hidden');
+  m.classList.add('flex');
 }
 
 function closeProfileModal() {
@@ -678,6 +731,69 @@ function closeProfileModal() {
     m.classList.add('hidden');
     m.classList.remove('flex');
   }
+}
+
+function toggleEditProfileView(forceState) {
+  const panel = document.getElementById('dribbble-edit-form-panel');
+  const btn = document.getElementById('btn-toggle-edit-profile');
+  if (!panel) return;
+
+  const isHidden = panel.classList.contains('hidden');
+  const shouldShow = (forceState !== undefined) ? forceState : isHidden;
+
+  if (shouldShow) {
+    panel.classList.remove('hidden');
+    if (btn) {
+      btn.textContent = 'Tutup Edit';
+      btn.classList.add('is-active');
+    }
+  } else {
+    panel.classList.add('hidden');
+    if (btn) {
+      btn.textContent = 'Edit Profile';
+      btn.classList.remove('is-active');
+    }
+  }
+}
+
+function handleProfilePhotoUpload(input) {
+  if (!input || !input.files || !input.files[0]) return;
+  const file = input.files[0];
+  if (!file.type.startsWith('image/')) {
+    alert('Mohon pilih file gambar (JPG, PNG, atau WebP).');
+    return;
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    alert('Ukuran file maksimal 2MB.');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const base64 = e.target.result;
+    userProfile.avatar = base64;
+    localStorage.setItem('cat_user_profile', JSON.stringify(userProfile));
+
+    const imgModal = document.getElementById('dribbble-avatar-img');
+    if (imgModal) imgModal.src = base64;
+
+    updateProfileHeader();
+    saveProgressToBackend();
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeProfilePhoto() {
+  userProfile.avatar = '';
+  localStorage.setItem('cat_user_profile', JSON.stringify(userProfile));
+
+  const imgModal = document.getElementById('dribbble-avatar-img');
+  if (imgModal) {
+    imgModal.src = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5JAlrVz9vd9IingQ8dQYX6PHLYSVGVg8qEHiVGSM7IQ&s=10';
+  }
+
+  updateProfileHeader();
+  saveProgressToBackend();
 }
 
 function updateFormasiSelection(formasiKey) {

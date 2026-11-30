@@ -1178,6 +1178,171 @@
         transform: scale(0.3);
       }
     }
+    /* ===== DRIBBBLE PROFILE STATS POPUP (Based on: dribbble.com/shots/4883028-Profile-Stats) ===== */
+    @keyframes dribbblePopUp {
+      from {
+        transform: scale(0.6);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes dribbbleSlideUp {
+      from {
+        transform: translateY(8px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0px);
+        opacity: 1;
+      }
+    }
+
+    .dribbble-profile-card {
+      animation: dribbblePopUp 350ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .dribbble-profile-picture {
+      background: #ffffff;
+      border-radius: 9999px;
+      border: 6px solid #ffffff;
+      height: 110px;
+      width: 110px;
+      position: absolute;
+      top: -45px;
+      left: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+      z-index: 10;
+    }
+
+    .dark .dribbble-profile-picture {
+      background: #0f172a;
+      border-color: #0f172a;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .dribbble-profile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-left: 125px; /* space for the floating picture */
+      min-height: 48px;
+    }
+
+    @media (max-width: 480px) {
+      .dribbble-profile-picture {
+        height: 90px;
+        width: 90px;
+        top: -38px;
+        left: 20px;
+      }
+      .dribbble-profile-header {
+        padding-left: 100px;
+      }
+    }
+
+    .dribbble-profile-button {
+      border-radius: 50px;
+      border: 1px solid #0f172a;
+      color: #0f172a;
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 16px;
+      text-align: center;
+      text-decoration: none;
+      transition: all 250ms ease-in-out;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .dark .dribbble-profile-button {
+      border-color: #cbd5e1;
+      color: #f1f5f9;
+    }
+
+    .dribbble-profile-button:hover,
+    .dribbble-profile-button.is-active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .dark .dribbble-profile-button:hover,
+    .dark .dribbble-profile-button.is-active {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .dribbble-profile-stats {
+      display: flex;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 16px;
+      margin-top: 8px;
+    }
+
+    .dark .dribbble-profile-stats {
+      border-top-color: #1e293b;
+    }
+
+    .dribbble-profile-stat {
+      animation: dribbbleSlideUp 350ms ease-in-out forwards;
+      border-right: 1px solid #e2e8f0;
+      display: flex;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      opacity: 0;
+      padding: 8px 4px;
+    }
+
+    .dark .dribbble-profile-stat {
+      border-right-color: #1e293b;
+    }
+
+    .dribbble-profile-stat:last-of-type {
+      border-right: none;
+    }
+
+    .dribbble-profile-stat:nth-child(1) { animation-delay: 200ms; }
+    .dribbble-profile-stat:nth-child(2) { animation-delay: 350ms; }
+    .dribbble-profile-stat:nth-child(3) { animation-delay: 500ms; }
+
+    .dribbble-profile-icon {
+      font-size: 1.4em;
+      flex: none;
+    }
+
+    .dribbble-profile-icon--gold { color: #eab100; }
+    .dribbble-profile-icon--blue { color: #3b82f6; }
+    .dribbble-profile-icon--pink { color: #ff86af; }
+
+    .dribbble-profile-value {
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.1;
+      color: #0f172a;
+    }
+
+    .dark .dribbble-profile-value {
+      color: #f8fafc;
+    }
+
+    .dribbble-profile-key {
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
     html, body {
       overflow-x: hidden;
       max-width: 100vw;
@@ -1280,10 +1445,10 @@
 
         <div id="header-divider-right" class="h-6 w-[1px] bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:block"></div>
 
-        <!-- PROFILE: BULATAN & DROPDOWN AJA (INFO TULISAN DI-HIDE) -->
+        <!-- PROFILE: BULATAN (KLIK UNTUK POPUP PROFILE STATS) -->
         <div class="relative" id="profile-dropdown-wrapper">
-          <button id="btn-profile-avatar" onclick="toggleProfileDropdown(event)" type="button"
-            title="Menu Akun & Profil"
+          <button id="btn-profile-avatar" onclick="openProfileModal()" type="button"
+            title="Profil & Pengaturan Akun"
             class="relative flex items-center justify-center rounded-full p-0.5 hover:ring-2 hover:ring-blue-500/40 focus:outline-hidden transition active:scale-95">
             <div id="user-avatar-badge"
               class="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold flex items-center justify-center text-xs overflow-hidden border border-blue-300 dark:border-blue-700 shadow-xs transition-all duration-300">
@@ -4087,149 +4252,217 @@
 
   </main>
 
-  <!-- MODAL 1: ATUR PROFIL & PILIH JALUR FORMASI (UMUM VS DISABILITAS) -->
+  <!-- MODAL 1: DRIBBBLE ANIMATED PROFILE STATS & EDIT PROFILE POPUP (dribbble.com/shots/4883028-Profile-Stats) -->
   <div id="modal-profile"
-    class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md hidden items-center justify-center p-4 overflow-y-auto"
+    onclick="if(event.target === this) closeProfileModal()">
+
+    <!-- Dribbble Card Container (.profile with popUp animation) -->
     <div
-      class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-6 animate-scale-in max-h-[90vh] overflow-y-auto">
+      class="dribbble-profile-card relative w-full max-w-[500px] my-auto bg-white dark:bg-slate-900 rounded-[28px] p-6 sm:p-8 pt-12 sm:pt-14 shadow-2xl border border-slate-100 dark:border-slate-800 text-slate-800 dark:text-slate-100 transition-all max-h-[92vh] overflow-y-auto">
 
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <div class="flex items-center gap-2.5">
-          <div
-            class="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-600 flex items-center justify-center text-lg">
-            <i class="ph-bold ph-user"></i>
+      <!-- Close Button (Top-Right) -->
+      <button onclick="closeProfileModal()" type="button" title="Tutup"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center text-sm transition z-20">
+        <i class="ph-bold ph-x"></i>
+      </button>
+
+      <!-- Floating Picture (.profile__picture) with Photo Upload & Camera Hover -->
+      <div class="dribbble-profile-picture group">
+        <img id="dribbble-avatar-img"
+          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5JAlrVz9vd9IingQ8dQYX6PHLYSVGVg8qEHiVGSM7IQ&s=10"
+          alt="Avatar" class="w-full h-full object-cover rounded-full" />
+
+        <!-- Camera Hover Action to Upload Photo -->
+        <label for="profile-photo-upload"
+          class="absolute inset-0 rounded-full bg-slate-950/60 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity duration-200">
+          <i class="ph-bold ph-camera text-2xl"></i>
+          <span class="text-[9px] font-bold mt-0.5">Ubah Foto</span>
+        </label>
+        <input type="file" id="profile-photo-upload" accept="image/*" class="hidden"
+          onchange="handleProfilePhotoUpload(this)">
+      </div>
+
+      <!-- Header: Account Username on Left & Edit Profile Button on Right (.profile__header) -->
+      <div class="dribbble-profile-header">
+        <div class="dribbble-profile-account text-left sm:text-right pr-2">
+          <h4 id="dribbble-profile-name"
+            class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-slate-100 leading-tight truncate max-w-[190px]">
+            Calon ASN Hebat
+          </h4>
+          <span id="dribbble-profile-instansi" class="text-xs text-slate-400 block truncate max-w-[190px]">
+            Target: Kemenkumham RI
+          </span>
+        </div>
+
+        <div class="dribbble-profile-edit shrink-0">
+          <button type="button" id="btn-toggle-edit-profile" onclick="toggleEditProfileView()"
+            class="dribbble-profile-button">
+            Edit Profile
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Animated Stats Cards (.profile__stats with slideUp animation) -->
+      <div class="dribbble-profile-stats">
+
+        <!-- Stat 1: Skor Top (Gold) -->
+        <div class="dribbble-profile-stat">
+          <div class="dribbble-profile-icon dribbble-profile-icon--gold">
+            <i class="ph-fill ph-trophy"></i>
           </div>
           <div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">Profil & Jalur Formasi Peserta</h3>
-            <span class="text-xs text-slate-400">Penyesuaian waktu dan passing grade resmi BKN</span>
+            <div id="dribbble-stat-score" class="dribbble-profile-value">0</div>
+            <div class="dribbble-profile-key">Skor Top</div>
           </div>
         </div>
-        <button onclick="closeProfileModal()" class="p-2 text-slate-400 hover:text-slate-700 text-lg">
-          <i class="ph-bold ph-x"></i>
-        </button>
-      </div>
 
-      <!-- Google Sign In Quick Status -->
-      <div id="modal-google-auth-box"
-        class="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div id="modal-user-avatar"
-            class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm overflow-hidden">
-            G
+        <!-- Stat 2: Ranking (Blue) -->
+        <div class="dribbble-profile-stat">
+          <div class="dribbble-profile-icon dribbble-profile-icon--blue">
+            <i class="ph-fill ph-chart-line-up"></i>
           </div>
           <div>
-            <div id="modal-user-name" class="font-bold text-sm text-slate-800 dark:text-slate-200">Tamu / Belum Login
-            </div>
-            <div id="modal-user-email" class="text-xs text-slate-500">Masuk untuk simpan riwayat tryout</div>
+            <div id="dribbble-stat-ranking" class="dribbble-profile-value">#--</div>
+            <div class="dribbble-profile-key">Ranking</div>
           </div>
         </div>
-        <div id="modal-google-btn-wrapper"></div>
-      </div>
 
-      <!-- Form: Nama Peserta -->
-      <div class="space-y-1.5">
-        <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Nama Lengkap Peserta</label>
-        <input type="text" id="modal-input-name" placeholder="Nama Anda..."
-          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600">
-      </div>
-
-      <!-- Form: Target Instansi -->
-      <div class="space-y-1.5">
-        <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Target Instansi / Kementerian /
-          Pemda</label>
-        <input type="text" id="modal-input-instansi" placeholder="Misal: Kemenkumham, BPK, Kejaksaan RI, Pemprov, dll"
-          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600">
-      </div>
-
-      <!-- Pengaturan Privasi Papan Peringkat -->
-      <div
-        class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-1">
-        <label class="flex items-start gap-2.5 cursor-pointer select-none">
-          <input type="checkbox" id="modal-hide-leaderboard"
-            class="mt-0.5 w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300 dark:border-slate-700">
-          <div>
-            <span class="font-bold text-xs text-slate-800 dark:text-slate-200 block">Sembunyikan Profil di Papan
-              Peringkat (Anonim)</span>
-            <span class="text-[11px] text-slate-500 dark:text-slate-400">Jika dicentang, nama Anda akan disamarkan
-              sebagai "Peserta Anonim" di Papan Peringkat Nasional demi menjaga privasi.</span>
+        <!-- Stat 3: Sesi Ujian (Pink) -->
+        <div class="dribbble-profile-stat">
+          <div class="dribbble-profile-icon dribbble-profile-icon--pink">
+            <i class="ph-fill ph-fire"></i>
           </div>
-        </label>
+          <div>
+            <div id="dribbble-stat-sessions" class="dribbble-profile-value">0</div>
+            <div class="dribbble-profile-key">Sesi Ujian</div>
+          </div>
+        </div>
+
       </div>
 
-      <!-- Form: Pilihan Jalur Formasi (PermenPAN-RB Standar) -->
-      <div class="space-y-2">
-        <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Pilih Kategori Jalur Formasi Anda:</label>
+      <!-- EDIT PROFILE DRAWER FORM (Bisa edit nama, instansi, formasi, dan foto) -->
+      <div id="dribbble-edit-form-panel"
+        class="hidden mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-4 text-xs animate-slide-up">
 
-        <!-- Opsi 1: Formasi Umum -->
-        <label
-          class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-blue-600 bg-blue-50/50 dark:bg-blue-950/30 cursor-pointer transition formasi-radio-option"
-          id="label-formasi-umum">
-          <input type="radio" name="formasi_radio" value="UMUM" checked onchange="updateFormasiSelection('UMUM')"
-            class="mt-1 text-blue-600">
-          <div>
-            <span class="font-bold text-sm text-slate-900 dark:text-slate-100 block">Jalur Formasi Umum</span>
-            <span class="text-xs text-slate-500 block mt-0.5">Waktu: <strong>100 Menit</strong> • Passing Grade: TWK 65,
-              TIU 80, TKP 166 (Total Ambang 311).</span>
-          </div>
-        </label>
-
-        <!-- Opsi 2: Penyandang Disabilitas (Aturan Resmi Waktu 130 Menit) -->
-        <label
-          class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 hover:border-emerald-500 cursor-pointer transition formasi-radio-option"
-          id="label-formasi-disabilitas">
-          <input type="radio" name="formasi_radio" value="DISABILITAS" onchange="updateFormasiSelection('DISABILITAS')"
-            class="mt-1 text-emerald-600">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-sm text-emerald-700 dark:text-emerald-400 block">Penyandang Disabilitas (Netra
-                / Fisik)</span>
-              <span
-                class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900">Perpanjangan
-                Waktu</span>
+        <!-- Photo Actions (Upload File / Reset) -->
+        <div
+          class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+          <div class="flex items-center gap-2.5">
+            <i class="ph-bold ph-image text-blue-600 text-lg"></i>
+            <div>
+              <span class="font-bold text-slate-800 dark:text-slate-200 block text-xs">Ubah Foto Profil</span>
+              <span class="text-[10px] text-slate-400">Format JPG/PNG/WebP maks 2MB</span>
             </div>
-            <span class="text-xs text-slate-500 block mt-0.5">Waktu: <strong>130 Menit</strong> (Tambahan 30 menit resmi
-              BKN) • Passing Grade: Total Kumulatif ≥ 286 & TIU ≥ 60. Termasuk fitur audio screen reader TTS.</span>
           </div>
-        </label>
+          <div class="flex items-center gap-1.5">
+            <label for="profile-photo-upload"
+              class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] cursor-pointer transition shadow-xs">
+              Pilih Foto
+            </label>
+            <button type="button" onclick="removeProfilePhoto()" title="Hapus Foto Kustom"
+              class="p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-rose-50 hover:text-rose-600 text-slate-400 text-sm transition">
+              <i class="ph-bold ph-trash"></i>
+            </button>
+          </div>
+        </div>
 
-        <!-- Opsi 3: Cumlaude (Lulusan Terbaik) -->
+        <!-- Form: Nama Peserta -->
+        <div class="space-y-1 text-left">
+          <label class="font-bold text-slate-700 dark:text-slate-300">Nama Lengkap Peserta</label>
+          <input type="text" id="modal-input-name" placeholder="Nama Anda..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold text-slate-800 dark:text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+        </div>
+
+        <!-- Form: Target Instansi -->
+        <div class="space-y-1 text-left">
+          <label class="font-bold text-slate-700 dark:text-slate-300">Target Instansi / Kementerian / Pemda</label>
+          <input type="text" id="modal-input-instansi" placeholder="Misal: Kemenkumham, BPK, Kejaksaan RI, Pemprov, dll"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold text-slate-800 dark:text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+        </div>
+
+        <!-- Form: Jalur Formasi BKN -->
+        <div class="space-y-1.5 text-left">
+          <label class="font-bold text-slate-700 dark:text-slate-300">Kategori Jalur Formasi (BKN):</label>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label
+              class="flex items-center gap-2 p-2.5 rounded-xl border-2 cursor-pointer transition formasi-radio-option"
+              id="label-formasi-umum">
+              <input type="radio" name="formasi_radio" value="UMUM" checked onchange="updateFormasiSelection('UMUM')"
+                class="text-blue-600">
+              <div>
+                <span class="font-bold block text-slate-800 dark:text-slate-200">Umum</span>
+                <span class="text-[10px] text-slate-400">100 Menit</span>
+              </div>
+            </label>
+            <label
+              class="flex items-center gap-2 p-2.5 rounded-xl border-2 cursor-pointer transition formasi-radio-option"
+              id="label-formasi-disabilitas">
+              <input type="radio" name="formasi_radio" value="DISABILITAS"
+                onchange="updateFormasiSelection('DISABILITAS')" class="text-emerald-600">
+              <div>
+                <span class="font-bold block text-emerald-600 dark:text-emerald-400">Disabilitas</span>
+                <span class="text-[10px] text-emerald-500 font-bold">130m + TTS</span>
+              </div>
+            </label>
+            <label
+              class="flex items-center gap-2 p-2.5 rounded-xl border-2 cursor-pointer transition formasi-radio-option"
+              id="label-formasi-cumlaude">
+              <input type="radio" name="formasi_radio" value="CUMLAUDE" onchange="updateFormasiSelection('CUMLAUDE')"
+                class="text-indigo-600">
+              <div>
+                <span class="font-bold block text-slate-800 dark:text-slate-200">Cumlaude</span>
+                <span class="text-[10px] text-slate-400">100 Menit</span>
+              </div>
+            </label>
+            <label
+              class="flex items-center gap-2 p-2.5 rounded-xl border-2 cursor-pointer transition formasi-radio-option"
+              id="label-formasi-papua">
+              <input type="radio" name="formasi_radio" value="PAPUA_3T" onchange="updateFormasiSelection('PAPUA_3T')"
+                class="text-amber-600">
+              <div>
+                <span class="font-bold block text-slate-800 dark:text-slate-200">Papua / 3T</span>
+                <span class="text-[10px] text-slate-400">100 Menit</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Pengaturan Privasi Papan Peringkat -->
         <label
-          class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-500 cursor-pointer transition formasi-radio-option"
-          id="label-formasi-cumlaude">
-          <input type="radio" name="formasi_radio" value="CUMLAUDE" onchange="updateFormasiSelection('CUMLAUDE')"
-            class="mt-1 text-indigo-600">
+          class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/80 cursor-pointer text-left">
+          <input type="checkbox" id="modal-hide-leaderboard" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
           <div>
-            <span class="font-bold text-sm text-slate-900 dark:text-slate-100 block">Cumlaude / Lulusan Terbaik</span>
-            <span class="text-xs text-slate-500 block mt-0.5">Waktu: <strong>100 Menit</strong> • Passing Grade: Total
-              Kumulatif ≥ 311 & TIU ≥ 85.</span>
+            <span class="font-bold text-xs text-slate-800 dark:text-slate-200 block">Samarkan Nama di Papan Peringkat
+              (Anonim)</span>
+            <span class="text-[10px] text-slate-400">Menjaga privasi nilai ujian Anda dari publik</span>
           </div>
         </label>
 
-        <!-- Opsi 4: Putra/Putri Papua & 3T -->
-        <label
-          class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 hover:border-amber-500 cursor-pointer transition formasi-radio-option"
-          id="label-formasi-papua">
-          <input type="radio" name="formasi_radio" value="PAPUA_3T" onchange="updateFormasiSelection('PAPUA_3T')"
-            class="mt-1 text-amber-600">
-          <div>
-            <span class="font-bold text-sm text-slate-900 dark:text-slate-100 block">Putra/Putri Papua & Daerah
-              3T</span>
-            <span class="text-xs text-slate-500 block mt-0.5">Waktu: <strong>100 Menit</strong> • Passing Grade: Total
-              Kumulatif ≥ 286 & TIU ≥ 60.</span>
+        <!-- Google Sign-in status box -->
+        <div id="modal-google-auth-box"
+          class="p-3 rounded-xl bg-blue-50/60 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-900/50 flex items-center justify-between gap-2">
+          <div class="text-left">
+            <div id="modal-user-name" class="font-bold text-xs text-slate-800 dark:text-slate-200">Akun Google</div>
+            <div id="modal-user-email" class="text-[10px] text-slate-500">Sinkron nilai tryout multi-perangkat</div>
           </div>
-        </label>
-      </div>
+          <div id="modal-google-btn-wrapper"></div>
+          <div id="modal-user-avatar" class="hidden"></div>
+        </div>
 
-      <!-- Action Buttons -->
-      <div class="flex gap-3 pt-2">
-        <button onclick="closeProfileModal()"
-          class="flex-1 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          Tutup
-        </button>
-        <button onclick="saveProfileModal()"
-          class="flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-lg shadow-blue-600/30 transition">
-          Simpan Pengaturan
-        </button>
+        <!-- Action Buttons -->
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="toggleEditProfileView(false)"
+            class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Batal
+          </button>
+          <button type="button" onclick="saveProfileModal()"
+            class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow-md shadow-blue-600/30 transition flex items-center justify-center gap-1.5 active:scale-95">
+            <i class="ph-bold ph-check"></i>
+            <span>Simpan Perubahan</span>
+          </button>
+        </div>
+
       </div>
 
     </div>
@@ -4432,7 +4665,7 @@
   </div>
 
   <!-- Application Engine -->
-  <script src="js/app.js?v=2027_v60"></script>
+  <script src="js/app.js?v=2027_v61"></script>
 
   <!-- MODAL PERSETUJUAN PRIVASI & CACHE EVALUASI (SETUJUI 1x SELAMANYA) -->
   <div id="modal-cache-consent"
