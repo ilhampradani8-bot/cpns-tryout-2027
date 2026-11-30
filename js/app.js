@@ -640,6 +640,23 @@ function openProfileModal() {
   const m = document.getElementById('modal-profile');
   if (!m) return;
 
+  // Reset View Mode element states (Tampilkan fitur edit & upload untuk profil sendiri)
+  const photoUploadLabel = document.getElementById('profile-photo-upload-label');
+  if (photoUploadLabel) photoUploadLabel.classList.remove('hidden');
+
+  const actionContainer = document.getElementById('dribbble-profile-action-container');
+  if (actionContainer) {
+    actionContainer.innerHTML = `
+      <button type="button" id="btn-toggle-edit-profile" onclick="toggleEditProfileView()"
+        class="dribbble-profile-button">
+        Edit Profile
+      </button>
+    `;
+  }
+
+  const subtestContainer = document.getElementById('dribbble-candidate-subtests');
+  if (subtestContainer) subtestContainer.classList.add('hidden');
+
   // 1. Dribbble Avatar & Profile Info
   const avatarImg = document.getElementById('dribbble-avatar-img');
   const nameEl = document.getElementById('dribbble-profile-name');
@@ -718,6 +735,112 @@ function openProfileModal() {
   stats.forEach(st => {
     st.style.animation = 'none';
     st.offsetHeight; /* trigger reflow */
+    st.style.animation = '';
+  });
+
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+
+// Buka Profile Kandidat Lain dari Papan Peringkat (Mode View Only)
+function viewCandidateProfile(idx) {
+  const filtered = leaderboardData.filter(u => {
+    if (activeLeaderboardFilter === 'ALL') return true;
+    if (activeLeaderboardFilter === 'UMUM') return !u.formasi || u.formasi === 'UMUM';
+    if (activeLeaderboardFilter === 'DISABILITAS') return u.formasi === 'DISABILITAS';
+    return true;
+  });
+
+  const candidate = filtered[idx];
+  if (!candidate) return;
+
+  const isCurrent = (userProfile.email && (candidate.userId === userProfile.email || candidate.user_id === userProfile.email || (candidate.user_id && userProfile.email && (candidate.user_id === userProfile.email.split('@')[0].substring(0, 3) + '***' + userProfile.email.split('@')[0].slice(-1) || candidate.user_id.startsWith(userProfile.email.substring(0, 3)))))) ||
+    (!userProfile.email && candidate.name === userProfile.name);
+
+  if (isCurrent) {
+    openProfileModal();
+    return;
+  }
+
+  openCandidateViewModal(candidate, idx + 1);
+}
+
+function openCandidateViewModal(candidate, rankNum) {
+  const m = document.getElementById('modal-profile');
+  if (!m) return;
+
+  const avatarImg = document.getElementById('dribbble-avatar-img');
+  const nameEl = document.getElementById('dribbble-profile-name');
+  const instansiEl = document.getElementById('dribbble-profile-instansi');
+  const photoUploadLabel = document.getElementById('profile-photo-upload-label');
+  const actionContainer = document.getElementById('dribbble-profile-action-container');
+  const subtestContainer = document.getElementById('dribbble-candidate-subtests');
+
+  let displayName = candidate.name;
+  if (candidate.isAnonymous) {
+    displayName = 'Peserta Anonim (Disamarkan)';
+  } else if (displayName && displayName.includes('@')) {
+    displayName = displayName.split('@')[0].substring(0, 3) + '***';
+  }
+
+  if (avatarImg) {
+    avatarImg.src = candidate.avatar || 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5JAlrVz9vd9IingQ8dQYX6PHLYSVGVg8qEHiVGSM7IQ&s=10';
+  }
+  if (nameEl) nameEl.textContent = displayName || 'Calon Peserta';
+  if (instansiEl) {
+    instansiEl.textContent = candidate.instansi ? `Target: ${candidate.instansi}` : `Jalur: Formasi ${candidate.formasi || 'UMUM'}`;
+  }
+
+  // Sembunyikan hover ubah foto pada profil orang lain
+  if (photoUploadLabel) {
+    photoUploadLabel.classList.add('hidden');
+  }
+
+  // Tampilkan badge kandidat
+  if (actionContainer) {
+    actionContainer.innerHTML = `
+      <span class="px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold text-xs inline-flex items-center gap-1.5 shadow-xs">
+        <i class="ph-bold ph-seal-check text-blue-600"></i>
+        <span>Kandidat #${rankNum}</span>
+      </span>
+    `;
+  }
+
+  // Tampilkan 3 Statistik Dribbble Kandidat
+  const statScore = document.getElementById('dribbble-stat-score');
+  const statRanking = document.getElementById('dribbble-stat-ranking');
+  const statSessions = document.getElementById('dribbble-stat-sessions');
+
+  if (statScore) statScore.textContent = `${candidate.totalScore || 0}`;
+  if (statRanking) statRanking.textContent = `#${rankNum}`;
+  if (statSessions) statSessions.textContent = `${candidate.totalExams || 1}`;
+
+  // Tampilkan detail subtes TWK, TIU, TKP kandidat
+  if (subtestContainer) {
+    subtestContainer.classList.remove('hidden');
+    const twkEl = document.getElementById('dribbble-subtest-twk');
+    const tiuEl = document.getElementById('dribbble-subtest-tiu');
+    const tkpEl = document.getElementById('dribbble-subtest-tkp');
+    if (twkEl) twkEl.textContent = `${candidate.twkScore || 0}`;
+    if (tiuEl) tiuEl.textContent = `${candidate.tiuScore || 0}`;
+    if (tkpEl) tkpEl.textContent = `${candidate.tkpScore || 0}`;
+  }
+
+  // Pastikan form edit tersembunyi
+  toggleEditProfileView(false);
+
+  // Trigger animasi Dribbble
+  const card = m.querySelector('.dribbble-profile-card');
+  if (card) {
+    card.style.animation = 'none';
+    card.offsetHeight;
+    card.style.animation = '';
+  }
+
+  const stats = m.querySelectorAll('.dribbble-profile-stat');
+  stats.forEach(st => {
+    st.style.animation = 'none';
+    st.offsetHeight;
     st.style.animation = '';
   });
 
@@ -4647,15 +4770,18 @@ function renderLeaderboard() {
       <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition ${isCurrent ? 'bg-blue-50/50 dark:bg-blue-950/20 font-semibold' : ''}">
         <td class="px-4 py-3 text-center">${rankBadge}</td>
         <td class="px-4 py-3">
-          <div class="flex items-center gap-2.5">
-            ${avatarHtml}
-            <div class="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-              <span>${escapeHtml(displayName)}</span>
+          <div class="flex items-center gap-2.5 cursor-pointer group" onclick="viewCandidateProfile(${idx})" title="Klik untuk lihat profil kandidat">
+            <div class="relative group-hover:scale-110 transition-transform shrink-0">
+              ${avatarHtml}
+            </div>
+            <div class="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              <span class="hover:underline">${escapeHtml(displayName)}</span>
               ${isCurrent ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold">Anda</span>' : ''}
+              <i class="ph-bold ph-arrow-up-right text-xs opacity-0 group-hover:opacity-100 transition-opacity text-blue-500"></i>
             </div>
           </div>
         </td>
-        <td class="px-4 py-3">
+        <td class="px-4 py-3 cursor-pointer" onclick="viewCandidateProfile(${idx})">
           <div class="text-xs font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(user.instansi || '-')}</div>
           <div class="mt-0.5">${formasiTag}</div>
         </td>

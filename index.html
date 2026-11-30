@@ -1224,25 +1224,39 @@
 
     .dribbble-profile-card {
       animation: dribbblePopUp 350ms cubic-bezier(0.23, 1, 0.32, 1);
+      overflow: visible !important;
     }
 
     .dribbble-profile-picture {
       background: #ffffff;
       border-radius: 9999px;
-      border: 6px solid #ffffff;
-      height: 110px;
-      width: 110px;
+      border: 8px solid #ffffff;
+      height: 118px;
+      width: 118px;
       position: absolute;
-      top: -45px;
+      top: -55px;
       left: 28px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
-      z-index: 10;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+      z-index: 20;
+    }
+
+    .dribbble-profile-picture:before {
+      border-radius: 9999px;
+      box-shadow: 0 0 35px 0px rgba(0, 0, 0, 0.18);
+      content: "";
+      height: calc(100% + 16px);
+      left: -8px;
+      position: absolute;
+      top: -8px;
+      width: calc(100% + 16px);
+      z-index: -1;
+      pointer-events: none;
     }
 
     .dark .dribbble-profile-picture {
       background: #0f172a;
       border-color: #0f172a;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
     }
 
     .dribbble-profile-header {
@@ -1250,19 +1264,20 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 20px;
-      padding-left: 125px; /* space for the floating picture */
+      padding-left: 130px; /* space for the floating picture */
       min-height: 48px;
     }
 
     @media (max-width: 480px) {
       .dribbble-profile-picture {
-        height: 90px;
-        width: 90px;
-        top: -38px;
+        height: 96px;
+        width: 96px;
+        top: -46px;
         left: 20px;
+        border-width: 6px;
       }
       .dribbble-profile-header {
-        padding-left: 100px;
+        padding-left: 104px;
       }
     }
 
@@ -4256,12 +4271,12 @@
 
   <!-- MODAL 1: DRIBBBLE ANIMATED PROFILE STATS & EDIT PROFILE POPUP (dribbble.com/shots/4883028-Profile-Stats) -->
   <div id="modal-profile"
-    class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md hidden items-center justify-center p-4 overflow-y-auto"
+    class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md hidden items-center justify-center p-4 pt-16 pb-12 overflow-y-auto"
     onclick="if(event.target === this) closeProfileModal()">
 
-    <!-- Dribbble Card Container (.profile with popUp animation) -->
+    <!-- Dribbble Card Container (.profile with popUp animation & overflow-visible) -->
     <div
-      class="dribbble-profile-card relative w-full max-w-[500px] my-auto bg-white dark:bg-slate-900 rounded-[28px] p-6 sm:p-8 pt-12 sm:pt-14 shadow-2xl border border-slate-100 dark:border-slate-800 text-slate-800 dark:text-slate-100 transition-all max-h-[92vh] overflow-y-auto">
+      class="dribbble-profile-card relative w-full max-w-[500px] my-auto mt-14 sm:mt-16 bg-white dark:bg-slate-900 rounded-[28px] p-6 sm:p-8 pt-8 sm:pt-10 shadow-2xl border border-slate-100 dark:border-slate-800 text-slate-800 dark:text-slate-100 transition-all overflow-visible">
 
       <!-- Close Button (Top-Right) -->
       <button onclick="closeProfileModal()" type="button" title="Tutup"
@@ -4276,7 +4291,7 @@
           alt="Avatar" class="w-full h-full object-cover rounded-full" />
 
         <!-- Camera Hover Action to Upload Photo -->
-        <label for="profile-photo-upload"
+        <label for="profile-photo-upload" id="profile-photo-upload-label"
           class="absolute inset-0 rounded-full bg-slate-950/60 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity duration-200">
           <i class="ph-bold ph-camera text-2xl"></i>
           <span class="text-[9px] font-bold mt-0.5">Ubah Foto</span>
@@ -4297,7 +4312,7 @@
           </span>
         </div>
 
-        <div class="dribbble-profile-edit shrink-0">
+        <div class="dribbble-profile-edit shrink-0" id="dribbble-profile-action-container">
           <button type="button" id="btn-toggle-edit-profile" onclick="toggleEditProfileView()"
             class="dribbble-profile-button">
             Edit Profile
@@ -4343,9 +4358,29 @@
 
       </div>
 
+      <!-- Candidate Subtests Score Bar (View Mode Extra) -->
+      <div id="dribbble-candidate-subtests" class="hidden mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+        <div class="flex items-center justify-around text-center py-2 px-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60">
+          <div>
+            <span class="text-[10px] text-slate-400 uppercase font-bold block">TWK</span>
+            <span id="dribbble-subtest-twk" class="font-extrabold text-blue-600 dark:text-blue-400 text-sm">0</span>
+          </div>
+          <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
+          <div>
+            <span class="text-[10px] text-slate-400 uppercase font-bold block">TIU</span>
+            <span id="dribbble-subtest-tiu" class="font-extrabold text-indigo-600 dark:text-indigo-400 text-sm">0</span>
+          </div>
+          <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
+          <div>
+            <span class="text-[10px] text-slate-400 uppercase font-bold block">TKP</span>
+            <span id="dribbble-subtest-tkp" class="font-extrabold text-emerald-600 dark:text-emerald-400 text-sm">0</span>
+          </div>
+        </div>
+      </div>
+
       <!-- EDIT PROFILE DRAWER FORM (Bisa edit nama, instansi, formasi, dan foto) -->
       <div id="dribbble-edit-form-panel"
-        class="hidden mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-4 text-xs animate-slide-up">
+        class="hidden mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-4 text-xs animate-slide-up max-h-[60vh] overflow-y-auto pr-1">
 
         <!-- Photo Actions (Upload File / Reset) -->
         <div
@@ -4667,7 +4702,7 @@
   </div>
 
   <!-- Application Engine -->
-  <script src="js/app.js?v=2027_v62"></script>
+  <script src="js/app.js?v=2027_v63"></script>
 
   <!-- MODAL PERSETUJUAN PRIVASI & CACHE EVALUASI (SETUJUI 1x SELAMANYA) -->
   <div id="modal-cache-consent"
