@@ -125,4 +125,39 @@ Untuk menjamin tidak ada jawaban pengguna yang hilang saat browser tertutup, rel
 
 ---
 
+## 7. Riset Framework Open Source: Bedah Soal Naratif, Cerita Kontekstual & RAG Berbasis Buku
+
+Menjawab kendala psikologis peserta: *"Penjelasan AI biasa terasa kering, kaku, dan sekadar menyajikan fakta cepat tanpa konteks cerita yang menempel di ingatan (mudah lupa)"*.
+
+Berikut adalah hasil riset framework open-source, arsitektur kognitif, dan metodologi prompt engineering yang dirancang untuk merombak pembahasan ujian menjadi **cerita mendalam, kontekstual, berakar pada literatur resmi, dan mudah dipahami**:
+
+### A. Framework Open-Source Relevan (Open Science & Open Source AI)
+
+1. **Pedagogical Chain-of-Thought (PedCoT / P-CoT)**:
+   - *Paradigma*: Bukan sekadar penalaran step-by-step teknis, melainkan menyematkan teori pendidikan kognitif (taksonomi Bloom & scaffolding Vygotsky).
+   - *Cara Kerja*: AI mengurai soal melalui 4 lapis:
+     1. **Latar Belakang Cerita/Konteks Sejarah (Narrative Epistemology)**: Mengapa aturan, pasal, atau rumus ini pertama kali lahir di dunia nyata.
+     2. **Kutipan Literatur / Dasar Yuridis Resmi**: Menyebutkan buku referensi, UU, atau riset akademis yang mendasarinya (misal: Notonagoro untuk Pancasila, Riset Perilaku BKN untuk TKP).
+     3. **Analogi Kehidupan Sehari-hari (Feynman Narrative Technique)**: Menerjemahkan konsep rumit ke bahasa awam yang emosional dan visual.
+     4. **Trik Cepat Lapangan CAT**: Cara instan mengeksekusi jawaban saat berkejaran dengan timer 54 detik BKN.
+
+2. **DSPy (Stanford NLP)**:
+   - Framework open-source untuk memprogram dan mengoptimalkan prompt LLM secara terstruktur (bukan tebak-tebakan teks).
+   - Memungkinkan pembuatan modul `PedagogicalNarrativeExplainer` yang menjamin output AI selalu memuat kutipan referensi dan alur cerita terstruktur tanpa halusinasi.
+
+3. **LlamaIndex / LightRAG (Curriculum Graph RAG)**:
+   - Framework RAG open source berbasis Knowledge Graph.
+   - Mengaitkan butir soal dengan 46 PDF ebook bank materi CPNS yang sudah ada di repositori `/pdf/`, sehingga kutipan buku dan bab halaman asli dapat ditarik langsung ke dalam kartu pembahasan AI.
+
+### B. Perbandingan Gaya Penjelasan: Standar vs Pendekatan Naratif
+
+| Dimensi | Penjelasan AI Standar (Kering) | Penjelasan AI Naratif (PedCoT + Storytelling) |
+| :--- | :--- | :--- |
+| **Gaya Bahasa** | "Jawaban B benar karena pasal 27 ayat 3 mengatur bela negara." | **Menyajikan Cerita Latar**: Menjelaskan pergulatan sidang BPUPKI/Amandemen mengapa pasal tersebut dirumuskan, serta kisah nyata penerapannya. |
+| **Daya Ingat (Retention)** | Rendah (hafalan cepat hilang). | **Tinggi (Episodic Memory)**: Otak manusia berevolusi mengingat cerita dan emosi, bukan baris teks kaku. |
+| **Rujukan Buku** | Minim rujukan atau hanya menyebut "sesuai kunci". | **Menyebutkan Kitab Sumber**: *Risalah Sidang BPUPKI, Buku Pendidikan Moral Pancasila Prof. Notonagoro, atau Modul Resmi LAN-RI*. |
+| **Efek Belajar** | Peserta hanya tahu mana yang benar. | Peserta paham filosofi dasarnya, sehingga jika soal dibolak-balik variasinya di ujian asli, tetap bisa menjawab. |
+
+---
+
 *Dokumen ini merupakan referensi resmi arsitektur sistem CAT CPNS 2027. Dilarang menggabungkan kembali repositori atau merusak pemisahan domain tanpa instruksi eksplisit dari pemilik sistem.*
