@@ -2160,25 +2160,51 @@
             </div>
           </div>
 
-          <!-- SECTION: 3D DYNAMIC SCORE PROGRESSION (CLEAN FULL-WIDTH LIGHT & SIMPLE) -->
-          <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-              <div class="space-y-0.5">
+          <!-- SECTION: 3D DYNAMIC SCORE & METRICS PROGRESSION (CLEAN FULL-WIDTH LIGHT & INTERACTIVE) -->
+          <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+              <div class="space-y-1">
                 <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-                  <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">Tren Skor Tryout</h3>
+                  <span class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse"></span>
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100" id="chart-3d-metric-title">Tren Skor Total Tryout (SKD)</h3>
                 </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Progres 7 sesi pengerjaan terakhir secara dinamis.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400" id="chart-3d-metric-subtitle">Visualisasi dinamis dari 7 sesi riil pengerjaan tryout Anda.</p>
               </div>
 
-              <div class="flex items-center gap-3 text-xs">
+              <!-- Interactive Metric Switcher Pill -->
+              <div class="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700/80 text-xs font-bold">
+                <button onclick="set3DChartMetric('TOTAL')" id="btn-c3d-metric-TOTAL" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs transition">
+                  Total SKD
+                </button>
+                <button onclick="set3DChartMetric('TWK')" id="btn-c3d-metric-TWK" class="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                  TWK
+                </button>
+                <button onclick="set3DChartMetric('TIU')" id="btn-c3d-metric-TIU" class="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                  TIU
+                </button>
+                <button onclick="set3DChartMetric('TKP')" id="btn-c3d-metric-TKP" class="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                  TKP
+                </button>
+                <button onclick="set3DChartMetric('SPEED')" id="btn-c3d-metric-SPEED" class="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition" title="Kecepatan Rata-rata per Soal (Detik)">
+                  ⏱️ Pace/Soal
+                </button>
+              </div>
+            </div>
+
+            <!-- Dynamic Stats Bar -->
+            <div class="flex items-center justify-between text-xs px-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] text-slate-400 font-medium">Satuan Nilai:</span>
+                <span class="font-bold text-slate-700 dark:text-slate-300" id="chart-3d-unit-label">Poin (Maks 550)</span>
+              </div>
+              <div class="flex items-center gap-3">
                 <div class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                   <span class="text-[11px] text-slate-400 font-medium">Rata-rata:</span>
-                  <span class="font-black text-blue-600 dark:text-blue-400" id="chart-3d-avg-score">423</span>
+                  <span class="font-black text-blue-600 dark:text-blue-400" id="chart-3d-avg-score">0</span>
                 </div>
                 <div class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
                   <span class="text-[11px] text-emerald-600/70 font-medium">Tertinggi:</span>
-                  <span class="font-black" id="chart-3d-highest-score">495</span>
+                  <span class="font-black" id="chart-3d-highest-score">0</span>
                 </div>
               </div>
             </div>
@@ -2189,13 +2215,13 @@
                 
                 <!-- 7 3D Pillar Bars -->
                 <div class="chart-3d-container" id="chart-3d-bars-container">
-                  <div class="chart-3d-bar bar1" id="c3d-bar-0" data-label="S1"><span id="c3d-val-0">340</span></div>
-                  <div class="chart-3d-bar bar2" id="c3d-bar-1" data-label="S2"><span id="c3d-val-1">375</span></div>
-                  <div class="chart-3d-bar bar3" id="c3d-bar-2" data-label="S3"><span id="c3d-val-2">410</span></div>
-                  <div class="chart-3d-bar bar4" id="c3d-bar-3" data-label="S4"><span id="c3d-val-3">445</span></div>
-                  <div class="chart-3d-bar bar5" id="c3d-bar-4" data-label="S5"><span id="c3d-val-4">430</span></div>
-                  <div class="chart-3d-bar bar6" id="c3d-bar-5" data-label="S6"><span id="c3d-val-5">470</span></div>
-                  <div class="chart-3d-bar bar7" id="c3d-bar-6" data-label="S7"><span id="c3d-val-6">495</span></div>
+                  <div class="chart-3d-bar bar1" id="c3d-bar-0" data-label="S1"><span id="c3d-val-0">0</span></div>
+                  <div class="chart-3d-bar bar2" id="c3d-bar-1" data-label="S2"><span id="c3d-val-1">0</span></div>
+                  <div class="chart-3d-bar bar3" id="c3d-bar-2" data-label="S3"><span id="c3d-val-2">0</span></div>
+                  <div class="chart-3d-bar bar4" id="c3d-bar-3" data-label="S4"><span id="c3d-val-3">0</span></div>
+                  <div class="chart-3d-bar bar5" id="c3d-bar-4" data-label="S5"><span id="c3d-val-4">0</span></div>
+                  <div class="chart-3d-bar bar6" id="c3d-bar-5" data-label="S6"><span id="c3d-val-5">0</span></div>
+                  <div class="chart-3d-bar bar7" id="c3d-bar-6" data-label="S7"><span id="c3d-val-6">0</span></div>
                 </div>
 
               </div>
@@ -3297,7 +3323,7 @@
   </div>
 
   <!-- Application Engine -->
-  <script src="js/app.js?v=2027_v51"></script>
+  <script src="js/app.js?v=2027_v52"></script>
 
   <!-- MODAL PERSETUJUAN PRIVASI & CACHE EVALUASI (SETUJUI 1x SELAMANYA) -->
   <div id="modal-cache-consent" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-4 transition-all">
