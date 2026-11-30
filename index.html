@@ -756,6 +756,119 @@
       overflow: hidden;
       pointer-events: none;
     }
+    /* ===== CONFIRMATION PAGE ANIMATED SKY, ZEPPELIN, BIRDS & CLOUDS BACKGROUND ===== */
+    .confirm-sky-wrapper {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 1.5rem;
+      pointer-events: none;
+      z-index: 0;
+      background: linear-gradient(180deg, #020617 0%, #0f172a 50%, #1e293b 100%);
+    }
+
+    .confirm-sky-wrapper::before,
+    .confirm-sky-wrapper::after {
+      content: '';
+      position: absolute;
+      display: block;
+      width: 140vw;
+      min-height: 80vw;
+      top: 50%;
+      left: 50%;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: 80%;
+      pointer-events: none;
+      animation-duration: 180s;
+      animation-iteration-count: infinite;
+    }
+
+    /* Clouds back */
+    .confirm-sky-wrapper::before {
+      background-image: url('https://s3-us-west-2.amazonaws.com/s.cdpn.io/68939/clouds4.jpg');
+      animation-name: animCloud1;
+      opacity: 0.35;
+      z-index: 1;
+    }
+
+    /* Clouds front */
+    .confirm-sky-wrapper::after {
+      background-image: url('https://s3-us-west-2.amazonaws.com/s.cdpn.io/68939/clouds3.png');
+      animation-name: animCloud2;
+      opacity: 0.45;
+      z-index: 3;
+    }
+
+    /* Blimp / Zeppelin */
+    .confirm-sky-wrapper .sky-blimp {
+      position: absolute;
+      right: 10%;
+      top: 45%;
+      height: 380px;
+      max-height: 480px;
+      width: auto;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.85;
+      animation: animZep 180s infinite linear;
+      filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.6));
+    }
+
+    @keyframes animCloud1 {
+      0%    { transform: translate(-50%, -50%) scale(1.3) rotate(-10deg); }
+      20%   { transform: translate(-50%, -50%) scale(1.4) rotate(5deg); }
+      40%   { transform: translate(-50%, -50%) scale(1); }
+      60%   { transform: translate(-50%, -50%) scale(1.4) rotate(-5deg); }    
+      80%   { transform: translate(-50%, -50%) scale(1.3) rotate(15deg); }
+      100%  { transform: translate(-50%, -50%) scale(1.3) rotate(-10deg); }    
+    }
+
+    @keyframes animCloud2 {
+      0%    { transform: translate(-50%, -30%) scale(1.35) rotate(-8deg); }
+      20%   { transform: translate(-48%, -33%) scale(1.45) rotate(3deg); }
+      40%   { transform: translate(-50%, -38%) scale(1.05); }
+      60%   { transform: translate(-40%, -40%) scale(1.45) rotate(-3deg); }    
+      80%   { transform: translate(-52%, -30%) scale(1.35) rotate(13deg); }
+      100%  { transform: translate(-50%, -30%) scale(1.35) rotate(-8deg); }
+    }
+
+    @keyframes animZep {
+      0%    { transform: translate(-10%, -51%); }
+      50%   { transform: translate(50%, -75%); }
+      75%   { transform: translate(-30%, -51%); }
+      100%  { transform: translate(-10%, -51%); }    
+    }
+
+    /* Flying Birds */
+    .confirm-sky-wrapper [class*="sky-bird"] {
+      position: absolute;
+      background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAADICAYAAADhnmEjAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyJpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuMC1jMDYwIDYxLjEzNDc3NywgMjAxMC8wMi8xMi0xNzozMjowMCAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENTNSBNYWNpbnRvc2giIHhtcE1NOkluc3RhbmNlSUQ9InhtcC5paWQ6RUYxQTcyQTdFQ0ZDMTFFMDgxN0RDQjQ4RDcxNTFGNkIiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6RUYxQTcyQThFQ0ZDMTFFMDgxN0RDQjQ4RDcxNTFGNkIiPiA8eG1wTU06RGVyaXZlZEZyb20gc3RSZWY6aW5zdGFuY2VJRD0ieG1wLmlpZDpFRjFBNzJBNUVDRkMxMUUwODE3RENCNDhENzE1MUY2QiIgc3RSZWY6ZG9jdW1lbnRJRD0ieG1wLmRpZDpFRjFBNzJBNkVDRkMxMUUwODE3RENCNDhENzE1MUY2QiIvPiA8L3JkZjpEZXNjcmlwdGlvbj4gPC9yZGY6UkRGPiA8L3g6eG1wbWV0YT4gPD94cGFja2V0IGVuZD0iciI/PuTJfGkAAAT3SURBVHja7JpvaFdVGMfv3fqzVqhtMtN0lJpoNHqRSFOi0BdhhBbR/Ef4whBNhN671fRFgUG9EETBaEJSvtCUJJ0GBZFCooX/0DlmrU2JaepQ11r68/vs9z36/M7O7957JhOxc+CD/sY933vPuef53uc898a5XC66kxYHgTsXiIoIjFG8DDrB3+ACeA6U3+pLgRg8CMpADfiNnARn5VjFIfAxqNYCovgZ6AH/qoPbKSJideARMA38JcJaYDn4yTqTMLnIyBtAqxbocXTeAiqKCDwP5mqBTtXxOtgKHs50AxwCf3BSM93BEv5/pPp7E4W81sECsAR0eK8hCoziotkNHvARCNEYBIbU0lwWtwFcZiiPp7mUZBEQT9gEzjHItoMvwQwwzKz7sWApmKM6PgSWgY3KmeaDLh47V7yjfw7iOD6DH09ZZ75CP3yUPhnxBOKTr4NGcNUMwXZe+T3VZxK1I13I3FkJnFcCzw7mNv4M/gMtg10HL4LNnKQ4BFMQuPuO5Nkmgf1yUoNPE2f6ExzVArLuV4JK0Ms46GNIlzDAJF94AjQz7N9Gx6tG1X6Ui/NUg7X8fZ2BJpwGC5U7JbYP6Q03lE8s0RGcNgeSNz4OfuBwxJF/BxNtgbASg8D9lOKowBjFxGGz4xE3AuzRx+v9gmkzwSvgBXqAbjXMjxKvQCcZB60901f5wwuvwBaQs/+jRE4wV5KndrekPWlDOGZttqaAnWA4hWvtEdgC4oHf2HcKlNLmjqbNgenQpIYhRrofrLCPdw3BTOQuXrLJUmu5ty7NcgURD5SN+A4Kyt75F/BM2l2w29OyeHgVE2SCbYEQjUHg3vREiYHRXLrl1qGfSmSmRaOYyatgNndyuhnhxCt40pXSsG3M4omTlSe204mlvclUpztNoJmZmbmKbgq8y9+1aXOwwPJJ2R/P4ib0MBPNxDkoVyme4Ro4ABa7PLGYIzWwQKeH877cZh9LK+MlJ3piUtVK7kYry2NvcT46QjQGgf+JqaY1qaHt80kw7PaJhHmSQBlxVXJWGZtLsrTj4CL42soXK1SO+GvSHOgsdYs6bBH/tk2ytaQhvGf54besJcrLiy+cJ3VMYo3yRC22NKuA9sQBeaKPgDNPDJvvIBAE7hFXFmuTl7hdJu31EagCR1TiddBHYDTLAcadFhpvzCJQoTo3Rvm3G7eGbwusY/XiAC/3VHT77ccNFiujJIFqZqtTaOuS4l7mDn45N+AFAmElBoEgEARM6983xnHqK0bJkeqZL0qR4lKUf2nRleVzCfHENeA1MIx/k1LA9n7HsoZgvsepi25/j9Om3HgeK7tVhcaY7ziORtoTFb6cySmxaueTifviTdHAz2mE1amPNlay2xydP8j0bER7A3yvOm51VrETBB4DH9H/f3TUkEIsBIEgcFdSXZewKsC+xCjtZMZ2WFc20zxxKv/VJiOp7l5boJgn9lmeWEOvGG4LeHuiLbCeaW1mT7QFrjg6N2TZZ7i+BrrGJ1HkI9CrBNp8djr294nywHxnMALm+0SpVkz0EQjRGASG1NLsVk8i5841w679GKnKKiCe2E4D1UbTwhLhAAHxxLGsm15SXmj84RCFplP4OzBTC4xJ8MQ1jiHJy5sO2xPPetha4jfbmZPMJIGmrEvAFKZ30s6MP+71XUgyiZ/z7HVefdU6qOTtGuEjEMI5im4KMAAuxrvFQhwucwAAAABJRU5ErkJggg==") no-repeat;
+      width: 20px;
+      height: 16px;
+      display: block;
+      animation: animBirdMove 120s infinite linear,
+                 animBirdFlap 0.8s steps(10) infinite;
+      z-index: 2;
+      opacity: 0.65;
+      left: -2vw;
+    }
+
+    .confirm-sky-wrapper .sky-bird-1 { top: 38%; animation-delay: 1s; }
+    .confirm-sky-wrapper .sky-bird-2 { top: 51%; animation-delay: 2s; }
+    .confirm-sky-wrapper .sky-bird-3 { top: 40%; animation-delay: 3s; transform: scale(0.8); }
+    .confirm-sky-wrapper .sky-bird-4 { top: 43%; animation-delay: 4s; transform: scale(0.7); }
+    .confirm-sky-wrapper .sky-bird-5 { top: 48%; animation-delay: 3s; transform: scale(0.9); }
+    .confirm-sky-wrapper .sky-bird-6 { top: 50%; animation-delay: 6s; }
+
+    @keyframes animBirdFlap { 
+      100% { background-position: 0 -200px; } 
+    }
+
+    @keyframes animBirdMove { 
+      0%   { left: -2vw; } 
+      100% { left: 102vw; transform: scale(0.3); } 
+    }
   </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -2417,8 +2530,22 @@
         </div>
       </div>
 
-      <!-- Main Spacious Confirmation Card -->
-      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-xl space-y-8">
+      <!-- Main Spacious Confirmation Card with Atmospheric Flying Zeppelin & Clouds Background -->
+      <div class="relative overflow-hidden rounded-3xl p-6 sm:p-10 border border-slate-200/80 dark:border-slate-800 shadow-2xl space-y-8 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+        
+        <!-- Animated Sky, Clouds, Flying Birds & Zeppelin Layer (Background) -->
+        <div class="confirm-sky-wrapper opacity-30 dark:opacity-50">
+          <img src="https://s3-us-west-2.amazonaws.com/s.cdpn.io/68939/zep.png" alt="Zeppelin" class="sky-blimp" />
+          <div class="sky-bird-1"></div>
+          <div class="sky-bird-2"></div>
+          <div class="sky-bird-3"></div>
+          <div class="sky-bird-4"></div>
+          <div class="sky-bird-5"></div>
+          <div class="sky-bird-6"></div>
+        </div>
+
+        <!-- Inner Content (Higher z-index above sky layer) -->
+        <div class="relative z-10 space-y-8">
         
         <!-- Header Banner -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
@@ -2616,6 +2743,7 @@
           </button>
         </div>
 
+        </div><!-- End relative z-10 -->
       </div>
     </section>
 
@@ -3323,7 +3451,7 @@
   </div>
 
   <!-- Application Engine -->
-  <script src="js/app.js?v=2027_v52"></script>
+  <script src="js/app.js?v=2027_v53"></script>
 
   <!-- MODAL PERSETUJUAN PRIVASI & CACHE EVALUASI (SETUJUI 1x SELAMANYA) -->
   <div id="modal-cache-consent" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-4 transition-all">
