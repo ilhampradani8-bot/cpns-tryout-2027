@@ -414,13 +414,15 @@ function updateProfileHeader() {
 
   const isLoggedIn = !!(userProfile.isGoogleAuth && userProfile.email);
 
-  // Button Masuk Google di navbar
+  // Button Masuk Google di navbar (Desktop only)
   const btnHeaderLogin = document.getElementById('btn-header-login-pill');
   if (btnHeaderLogin) {
     if (isLoggedIn) {
       btnHeaderLogin.classList.add('hidden');
+      btnHeaderLogin.classList.remove('sm:inline-flex');
     } else {
       btnHeaderLogin.classList.remove('hidden');
+      btnHeaderLogin.classList.add('hidden', 'sm:inline-flex');
     }
   }
 
@@ -3775,7 +3777,10 @@ function switchToScreen(screenName) {
 
   if (screenName === 'lobby') {
     lobby.classList.remove('hidden');
-    if (navTabs) navTabs.classList.remove('hidden');
+    if (navTabs) {
+      navTabs.classList.remove('hidden');
+      navTabs.classList.add('hidden', 'md:flex');
+    }
     if (btnMobileMenu) btnMobileMenu.classList.add('hidden');
     if (mobileCurvedNav) {
       mobileCurvedNav.classList.remove('hidden');
@@ -3783,7 +3788,10 @@ function switchToScreen(screenName) {
     }
   } else if (screenName === 'confirmation') {
     if (confirmation) confirmation.classList.remove('hidden');
-    if (navTabs) navTabs.classList.remove('hidden');
+    if (navTabs) {
+      navTabs.classList.remove('hidden');
+      navTabs.classList.add('hidden', 'md:flex');
+    }
     if (btnMobileMenu) btnMobileMenu.classList.add('hidden');
     if (mobileCurvedNav) {
       mobileCurvedNav.classList.remove('hidden');
@@ -3800,7 +3808,10 @@ function switchToScreen(screenName) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } else if (screenName === 'result') {
     result.classList.remove('hidden');
-    if (navTabs) navTabs.classList.remove('hidden');
+    if (navTabs) {
+      navTabs.classList.remove('hidden');
+      navTabs.classList.add('hidden', 'md:flex');
+    }
     if (btnMobileMenu) btnMobileMenu.classList.add('hidden');
     if (mobileCurvedNav) {
       mobileCurvedNav.classList.remove('hidden');

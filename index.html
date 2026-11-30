@@ -397,6 +397,57 @@
       font-size: 1rem !important;
     }
 
+    /* ===== OPTIMASI & PERBAIKAN NAVBAR MODE HP (SLEEK, RAMPING & RAPI TANPA ACAK-ACAKAN) ===== */
+    @media (max-width: 767px) {
+      /* 1. Sembunyikan navigasi tab atas di HP karena navigasi sudah aktif di bottom curved nav */
+      #header-nav-tabs {
+        display: none !important;
+      }
+
+      /* 2. Sembunyikan tombol teks 'Masuk' dan tombol kontras di header HP agar tidak makan ruang */
+      #btn-header-login-pill {
+        display: none !important;
+      }
+      #btn-toggle-contrast {
+        display: none !important;
+      }
+      #header-divider-right {
+        display: none !important;
+      }
+
+      /* 3. Ketinggian navbar mobile ramping & tidak kegedean (~50px) */
+      #header-inner {
+        height: 3.125rem !important; /* 50px */
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+      }
+
+      /* 4. Logo dan Judul lebih proporsional di HP */
+      #header-logo-wrapper {
+        width: 1.75rem !important; /* 28px */
+        height: 1.75rem !important;
+      }
+      #header-brand-title {
+        font-size: 0.875rem !important; /* 14px */
+        font-weight: 800 !important;
+        letter-spacing: -0.025em !important;
+      }
+
+      /* 5. Avatar Bulatan Profil rapi & pas di HP */
+      #user-avatar-badge {
+        width: 2rem !important; /* 32px */
+        height: 2rem !important;
+        font-size: 0.75rem !important;
+      }
+
+      #btn-toggle-theme {
+        padding: 0.35rem !important;
+      }
+      #btn-toggle-theme i {
+        font-size: 1.125rem !important;
+      }
+    }
+
     /* 3D PARALLAX FEATURE CARDS (HOMEPAGE) */
     .feature-card-wrap {
       perspective: 900px;
@@ -1479,19 +1530,19 @@
 
   <!-- TOP HEADER (CAT BKN NAVBAR) -->
   <header id="main-header"
-    class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 shadow-sm no-print transition-all duration-300">
+    class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 shadow-xs no-print transition-all duration-300">
     <div id="header-inner"
-      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between transition-all duration-300">
+      class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-13 sm:h-16 flex items-center justify-between transition-all duration-300">
 
       <!-- Left: Logo & Title (Bersih & Elegan tanpa Standar BKN dan subtitle) -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <a href="https://tryout.ilhampradani.me" class="flex items-center gap-2.5 group">
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <a href="https://tryout.ilhampradani.me" class="flex items-center gap-2 sm:gap-2.5 group">
           <img id="header-logo-wrapper"
             src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5JAlrVz9vd9IingQ8dQYX6PHLYSVGVg8qEHiVGSM7IQ&s=10"
             alt="Logo Garuda CAT CPNS"
-            class="w-9 h-9 sm:w-10 sm:h-10 object-contain group-hover:scale-105 transition-all duration-300 shrink-0">
+            class="w-7 h-7 sm:w-10 sm:h-10 object-contain group-hover:scale-105 transition-all duration-300 shrink-0">
           <span id="header-brand-title"
-            class="font-black text-base sm:text-lg tracking-tight bg-gradient-to-r from-blue-700 to-indigo-600 dark:from-blue-400 dark:to-indigo-300 bg-clip-text text-transparent transition-all duration-300">CAT CPNS 2027</span>
+            class="font-extrabold text-sm sm:text-lg tracking-tight bg-gradient-to-r from-blue-700 to-indigo-600 dark:from-blue-400 dark:to-indigo-300 bg-clip-text text-transparent transition-all duration-300 shrink-0">CAT CPNS 2027</span>
         </a>
       </div>
 
@@ -1545,23 +1596,23 @@
         </button>
       </div>
 
-      <!-- Right: User Profile, Google Sign-In, Accessibility Buttons -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- Right: User Profile, Theme, Accessibility -->
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
 
-        <!-- Toggle Aksesibilitas Disabilitas Kontras Tinggi -->
+        <!-- Toggle Aksesibilitas Disabilitas Kontras Tinggi (Desktop Only) -->
         <button id="btn-toggle-contrast" onclick="toggleHighContrast()" title="Aksesibilitas Kontras Tinggi"
-          class="cat-header-btn p-2 rounded-xl text-slate-500 hover:text-amber-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          class="cat-header-btn p-2 rounded-xl text-slate-500 hover:text-amber-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition hidden sm:inline-flex">
           <i class="ph-bold ph-eye text-lg sm:text-xl"></i>
         </button>
 
         <!-- Toggle Dark/Light Theme -->
         <button id="btn-toggle-theme" title="Toggle Tema Gelap/Terang"
-          class="cat-header-btn p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i class="ph-bold ph-moon text-lg sm:text-xl dark:hidden"></i>
-          <i class="ph-bold ph-sun text-lg sm:text-xl hidden dark:block"></i>
+          class="cat-header-btn p-1.5 sm:p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i class="ph-bold ph-moon text-base sm:text-xl dark:hidden"></i>
+          <i class="ph-bold ph-sun text-base sm:text-xl hidden dark:block"></i>
         </button>
 
-        <!-- Fullscreen Button -->
+        <!-- Fullscreen Button (Desktop Only) -->
         <button id="btn-fullscreen" title="Layar Penuh Standar CAT"
           class="cat-header-btn p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition hidden sm:inline-flex">
           <i class="ph-bold ph-corners-out text-lg sm:text-xl"></i>
@@ -1571,24 +1622,23 @@
 
         <!-- PROFILE & LOGIN CONTROLLER -->
         <div class="flex items-center gap-1.5" id="header-auth-wrapper">
-          <!-- Button Masuk (Muncul jelas jika pengunjung belum login) -->
+          <!-- Button Masuk (Desktop Only) -->
           <button id="btn-header-login-pill" onclick="openProfileModal()" type="button"
-            class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+            class="hidden sm:inline-flex px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition items-center gap-1.5">
             <i class="ph-bold ph-sign-in"></i>
-            <span class="hidden sm:inline">Masuk Google</span>
-            <span class="sm:hidden">Masuk</span>
+            <span>Masuk Google</span>
           </button>
 
-          <!-- PROFILE: BULATAN (KLIK UNTUK POPUP PROFILE STATS) -->
+          <!-- PROFILE: BULATAN (KLIK UNTUK POPUP PROFILE STATS / LOGIN) -->
           <button id="btn-profile-avatar" onclick="openProfileModal()" type="button"
             title="Profil & Pengaturan Akun"
             class="relative flex items-center justify-center rounded-full p-0.5 hover:ring-2 hover:ring-blue-500/40 focus:outline-hidden transition active:scale-95">
             <div id="user-avatar-badge"
-              class="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold flex items-center justify-center text-xs overflow-hidden border border-blue-300 dark:border-blue-700 shadow-xs transition-all duration-300">
-              <i class="ph-bold ph-user text-base"></i>
+              class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold flex items-center justify-center text-xs overflow-hidden border border-blue-300 dark:border-blue-700 shadow-xs transition-all duration-300">
+              <i class="ph-bold ph-user text-sm sm:text-base"></i>
             </div>
             <!-- Online status indicator dot -->
-            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
+            <span class="absolute bottom-0 right-0 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
           </button>
         </div>
 
@@ -4991,7 +5041,7 @@
   </div>
 
   <!-- Application Engine -->
-  <script src="js/app.js?v=2027_v67"></script>
+  <script src="js/app.js?v=2027_v68"></script>
 
   <!-- MODAL PERSETUJUAN PRIVASI & CACHE EVALUASI (SETUJUI 1x SELAMANYA) -->
   <div id="modal-cache-consent"
