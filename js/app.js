@@ -1651,8 +1651,8 @@ function renderCurrentQuestion() {
 
     const btn = document.createElement('div');
     btn.className = `group flex items-start gap-4 p-4 rounded-2xl border-2 transition-all cursor-pointer no-select ${isSelected
-        ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 shadow-sm'
-        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
+      ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 shadow-sm'
+      : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
       }`;
     btn.onclick = () => selectOption(optKey);
 
@@ -1889,8 +1889,8 @@ function renderSpaciousList() {
 
     const row = document.createElement('div');
     row.className = `p-3 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition ${isActive
-        ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/40 shadow-sm'
-        : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+      ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/40 shadow-sm'
+      : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'
       }`;
     row.onclick = () => jumpToQuestion(idx);
 
@@ -2820,7 +2820,7 @@ async function requestAiExplanation(qid, idx, forceRefresh = false, isWhyWrong =
     let telemetryData = null;
     if (isWhyWrong) {
       const timeSpentThisQ = (currentExam.timeSpent && currentExam.timeSpent[qid]) ? currentExam.timeSpent[qid] : 0;
-      
+
       let totalTime = 0;
       let countTimed = 0;
       if (currentExam.timeSpent) {
@@ -2844,6 +2844,24 @@ async function requestAiExplanation(qid, idx, forceRefresh = false, isWhyWrong =
       };
     }
 
+    // Konversi gambar diagram figural ke Base64 jika soal memiliki elemen gambar
+    let imageBase64Data = "";
+    if (q.image) {
+      try {
+        const imgBlobRes = await fetch(q.image);
+        if (imgBlobRes.ok) {
+          const blob = await imgBlobRes.blob();
+          imageBase64Data = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result);
+            reader.readAsDataURL(blob);
+          });
+        }
+      } catch (e) {
+        console.warn('Image to Base64 error:', e);
+      }
+    }
+
     const payload = {
       question_id: q.id,
       question: q.question,
@@ -2854,6 +2872,8 @@ async function requestAiExplanation(qid, idx, forceRefresh = false, isWhyWrong =
       user_answer: userAns || "",
       is_why_wrong: isWhyWrong,
       telemetry: telemetryData,
+      image_base64: imageBase64Data,
+      image_url: q.image || "",
       force_refresh: forceRefresh
     };
 

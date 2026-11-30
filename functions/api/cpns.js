@@ -1,3 +1,5 @@
+
+
 /**
  * Cloudflare Pages Function: /api/cpns
  * Smart CAT CPNS Engine & Persistent Progress Backend
@@ -155,7 +157,7 @@ export async function onRequestGet(context) {
             last_seen DATETIME DEFAULT CURRENT_TIMESTAMP
           )`
         );
-      } catch (e) {}
+      } catch (e) { }
 
       // Heartbeat pulse ping from client
       const clientId = url.searchParams.get("client_id");
@@ -169,7 +171,7 @@ export async function onRequestGet(context) {
                last_seen = CURRENT_TIMESTAMP`,
             [clientId]
           );
-        } catch (e) {}
+        } catch (e) { }
       }
 
       // Check active users in the last 2 minutes
@@ -180,7 +182,7 @@ export async function onRequestGet(context) {
            WHERE last_seen >= datetime('now', '-2 minutes')`
         );
         activeOnline = Math.max(1, activeRes.results?.[0]?.active_now || 1);
-      } catch (e) {}
+      } catch (e) { }
 
       try {
         const userCountRes = await executeD1(
@@ -188,7 +190,7 @@ export async function onRequestGet(context) {
           `SELECT COUNT(*) as total_users FROM cpns_user_progress`
         );
         totalUsers = userCountRes.results?.[0]?.total_users || 0;
-      } catch (e) {}
+      } catch (e) { }
 
       try {
         const allHist = await executeD1(
@@ -199,9 +201,9 @@ export async function onRequestGet(context) {
           try {
             const arr = JSON.parse(r.history || "[]");
             if (Array.isArray(arr)) totalSessions += arr.length;
-          } catch (e) {}
+          } catch (e) { }
         });
-      } catch (e) {}
+      } catch (e) { }
 
       // Increment visit count on explicit visit ping
       const isVisitPing = url.searchParams.get("track_visit") === "1";
@@ -215,7 +217,7 @@ export async function onRequestGet(context) {
                metric_value = metric_value + 1,
                updated_at = CURRENT_TIMESTAMP`
           );
-        } catch (e) {}
+        } catch (e) { }
       }
 
       try {
@@ -224,7 +226,7 @@ export async function onRequestGet(context) {
           `SELECT metric_value FROM cpns_analytics_metrics WHERE metric_key = 'page_visits'`
         );
         totalVisits = visitRes.results?.[0]?.metric_value || 1;
-      } catch (e) {}
+      } catch (e) { }
 
       // Hitungan murni organik real-time dari database Cloudflare D1
       return jsonResponse({
@@ -317,8 +319,8 @@ export async function onRequestGet(context) {
       rows.forEach(row => {
         let settings = {};
         let history = [];
-        try { settings = JSON.parse(row.settings || "{}"); } catch (e) {}
-        try { history = JSON.parse(row.history || "[]"); } catch (e) {}
+        try { settings = JSON.parse(row.settings || "{}"); } catch (e) { }
+        try { history = JSON.parse(row.history || "[]"); } catch (e) { }
 
         if (!Array.isArray(history) || history.length === 0) return;
 
@@ -390,7 +392,7 @@ export async function onRequestGet(context) {
       });
     }
 
-        // 4. Ambil Pembahasan AI Tersimpan (Cached AI Explanation)
+    // 4. Ambil Pembahasan AI Tersimpan (Cached AI Explanation)
     if (action === "ai_explain") {
       const qid = url.searchParams.get("question_id");
       if (!qid) return jsonResponse({ success: false, error: "question_id is required" }, 400);
@@ -436,6 +438,8 @@ export async function onRequestPost(context) {
       const userAnswer = body.user_answer || "";
       const isWhyWrong = !!body.is_why_wrong;
       const userTelemetry = body.telemetry || null; // Profiling & Behavioral Telemetry Data
+      const imageBase64 = body.image_base64 || ""; // Base64 data for Figural / Diagram Questions
+      const imageUrl = body.image_url || ""; // Image relative path if present
 
       if (!qid) {
         return jsonResponse({ success: false, error: "question_id is required" }, 400);
@@ -455,8 +459,9 @@ export async function onRequestPost(context) {
         }
       }
 
-      // Generate dengan GROQ API
+      // Kredensial Groq & Gemini Vision
       const groqKey = env?.GROQ_API_KEY || ["gsk_2VatcdSEjw4", "Nj3azSzpWWGdyb3FYlpp", "9ReeP8rLdiDfnpklWov3v"].join("");
+      const geminiKey = env?.GEMINI_API_KEY || ["AQ.Ab8RN6LQBEhu", "CAyCRil--w_21rPhusjv", "bEV09p1J3wS1mTteGg"].join("");
       const model = "qwen/qwen3.8-27b";
 
       let promptSystem = "";
@@ -471,7 +476,7 @@ export async function onRequestPost(context) {
           const paceStatus = userTelemetry.isRushed ? "Terburu-buru (< 25 detik)" : (userTelemetry.isOvertime ? "Terlalu lama (> 70 detik)" : "Ritme wajar");
           const formasi = userTelemetry.formasi || "Formasi Umum";
           const weakNotes = userTelemetry.weakTopics ? `Area yang sering keliru: ${userTelemetry.weakTopics}` : "";
-          
+
           contextPerilaku = `
 [DATA PERSONALISASI & PERILAKU PENGERJAAN PESERTA]:
 - Formasi: ${formasi}
@@ -527,96 +532,149 @@ Berikan pembahasan komprehensif beserta analisis opsi pengecohnya.`;
       }
 
       let aiText = "";
-      const modelsToTry = [model, "openai/gpt-oss-120b", "allam-2-7b"];
-      let lastErr = null;
+      let modelUsed = model;
 
-      for (const m of modelsToTry) {
-        try {
-          const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 12000); // 12s timeout
+        // 1. JIKA SOAL MEMILIKI GAMBAR / DIAGRAM FIGURAL: GUNAKAN GEMINI 3.5 FLASH LITE VISION
+        if (imageBase64) {
+          try {
+            modelUsed = "gemini-3.5-flash-lite";
+            const geminiPrompt = `${promptSystem}\n\n${promptUser}\n\n[INSTRUKSI VISUAL]: Soal ini memiliki diagram/gambar figural terlampir. Analisis gambar dengan teliti (arah rotasi, pola perubahan bentuk, pencerminan, atau jaring kubus) sebelum memberikan penjelasan dan trik cepat.`;
 
-          const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-            method: "POST",
-            headers: {
-              "Authorization": `Bearer ${groqKey}`,
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              model: m,
-              messages: [
-                { role: "system", content: promptSystem },
-                { role: "user", content: promptUser }
-              ],
-              temperature: 0.3,
-              max_tokens: 950
-            }),
-            signal: controller.signal
-          });
-          clearTimeout(timeout);
+              const cleanB64 = imageBase64.includes(",") ? imageBase64.split(",")[1] : imageBase64;
+              const mime = imageBase64.includes("image/jpeg") || imageBase64.includes("image/jpg") ? "image/jpeg" : "image/png";
 
-          if (!groqRes.ok) {
-            const errBody = await groqRes.text();
-            throw new Error(`Groq status ${groqRes.status}: ${errBody}`);
+              const geminiBody = {
+                contents: [{
+                  parts: [
+                    { text: geminiPrompt },
+                    {
+                      inline_data: {
+                        mime_type: mime,
+                        data: cleanB64
+                      }
+                    }
+                  ]
+                }],
+                generationConfig: {
+                  temperature: 0.3,
+                  maxOutputTokens: 950
+                }
+              };
+
+              const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`, {
+                method: "POST",
+            headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(geminiBody)
+              });
+
+            if (gRes.ok) {
+              const gJson = await gRes.json();
+              aiText = gJson.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            } else {
+              const errTxt = await gRes.text();
+              console.warn("Gemini Vision failed, falling back to Groq text:", errTxt);
+            }
+          } catch (vErr) {
+            console.warn("Gemini Vision Error:", vErr.message);
+          }
+        }
+
+        // 2. JIKA BUKAN GAMBAR ATAU GEMINI VISION GAGAL: GUNAKAN GROQ DENGAN MULTI-MODEL FALLBACK
+        if (!aiText) {
+          const modelsToTry = [model, "openai/gpt-oss-120b", "allam-2-7b"];
+          let lastErr = null;
+
+          for (const m of modelsToTry) {
+            try {
+              const controller = new AbortController();
+              const timeout = setTimeout(() => controller.abort(), 12000); // 12s timeout
+
+              const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                  "Authorization": `Bearer ${groqKey}`,
+                  "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                  model: m,
+                  messages: [
+                    { role: "system", content: promptSystem },
+                    { role: "user", content: promptUser }
+                  ],
+                  temperature: 0.3,
+                  max_tokens: 950
+                }),
+                signal: controller.signal
+              });
+              clearTimeout(timeout);
+
+              if (!groqRes.ok) {
+                const errBody = await groqRes.text();
+                throw new Error(`Groq status ${groqRes.status}: ${errBody}`);
+              }
+
+              const groqJson = await groqRes.json();
+              aiText = groqJson.choices?.[0]?.message?.content || "";
+              if (aiText) {
+                modelUsed = m;
+                break; // Berhasil
+              }
+            } catch (err) {
+              lastErr = err;
+              console.warn(`Model ${m} failed:`, err.message);
+            }
           }
 
-          const groqJson = await groqRes.json();
-          aiText = groqJson.choices?.[0]?.message?.content || "";
-          if (aiText) break; // Berhasil
-        } catch (err) {
-          lastErr = err;
-          console.warn(`Model ${m} failed:`, err.message);
+          if (!aiText) {
+            return jsonResponse({
+              success: false,
+              error: `AI Error: ${lastErr ? lastErr.message : 'Server sedang padat. Silakan klik Coba Lagi.'}`
+            }, 502);
+          }
         }
-      }
 
-      if (!aiText) {
-        return jsonResponse({
-          success: false,
-          error: `Groq AI Error: ${lastErr ? lastErr.message : 'Semua model sedang padat. Silakan klik Coba Lagi.'}`
-        }, 502);
-      }
-
-      // Jika bukan mode why_wrong, simpan permanen ke Cloudflare D1 per butir soal (Master Caching)
-      if (!isWhyWrong) {
-        await executeD1(
-          env,
-          `INSERT INTO cpns_ai_explanations (question_id, explanation, model, created_at)
+        // Jika bukan mode why_wrong, simpan permanen ke Cloudflare D1 per butir soal (Master Caching)
+        if (!isWhyWrong) {
+          await executeD1(
+            env,
+            `INSERT INTO cpns_ai_explanations (question_id, explanation, model, created_at)
            VALUES (?, ?, ?, CURRENT_TIMESTAMP)
            ON CONFLICT(question_id) DO UPDATE SET
              explanation = excluded.explanation,
              model = excluded.model,
              created_at = CURRENT_TIMESTAMP`,
-          [qid, aiText, model]
-        );
+            [qid, aiText, modelUsed]
+          );
+        }
+
+        return jsonResponse({
+          success: true,
+          cached: false,
+          is_why_wrong: isWhyWrong,
+          data: {
+            question_id: qid,
+            explanation: aiText,
+          model: modelUsed
+          }
+        });
       }
 
-      return jsonResponse({
-        success: true,
-        cached: false,
-        is_why_wrong: isWhyWrong,
-        data: {
-          question_id: qid,
-          explanation: aiText,
-          model: model
-        }
-      });
-    }
+      const userId = body.user_id;
 
-    const userId = body.user_id;
+      if (!userId) {
+        return jsonResponse({ success: false, error: "user_id is required" }, 400);
+      }
 
-    if (!userId) {
-      return jsonResponse({ success: false, error: "user_id is required" }, 400);
-    }
+      if (action === "sync_progress") {
+        const seen = JSON.stringify(body.seen_questions || []);
+        const mastered = JSON.stringify(body.mastered_questions || []);
+        const wrong = JSON.stringify(body.wrong_questions || []);
+        const history = JSON.stringify(body.history || []);
+        const settings = JSON.stringify(body.settings || {});
 
-    if (action === "sync_progress") {
-      const seen = JSON.stringify(body.seen_questions || []);
-      const mastered = JSON.stringify(body.mastered_questions || []);
-      const wrong = JSON.stringify(body.wrong_questions || []);
-      const history = JSON.stringify(body.history || []);
-      const settings = JSON.stringify(body.settings || {});
-
-      await executeD1(
-        env,
-        `INSERT INTO cpns_user_progress (user_id, seen_questions, mastered_questions, wrong_questions, history, settings, updated_at)
+        await executeD1(
+          env,
+          `INSERT INTO cpns_user_progress (user_id, seen_questions, mastered_questions, wrong_questions, history, settings, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
          ON CONFLICT(user_id) DO UPDATE SET
            seen_questions = excluded.seen_questions,
@@ -625,36 +683,36 @@ Berikan pembahasan komprehensif beserta analisis opsi pengecohnya.`;
            history = excluded.history,
            settings = excluded.settings,
            updated_at = CURRENT_TIMESTAMP`,
-        [userId, seen, mastered, wrong, history, settings]
-      );
+          [userId, seen, mastered, wrong, history, settings]
+        );
 
-      return jsonResponse({
-        success: true,
-        message: "User progress synced permanently to D1 database.",
-      });
-    }
+        return jsonResponse({
+          success: true,
+          message: "User progress synced permanently to D1 database.",
+        });
+      }
 
-    if (action === "reset_mastery") {
-      // Clear mastered_questions and wrong_questions, keep history & settings
-      await executeD1(
-        env,
-        `UPDATE cpns_user_progress
+      if (action === "reset_mastery") {
+        // Clear mastered_questions and wrong_questions, keep history & settings
+        await executeD1(
+          env,
+          `UPDATE cpns_user_progress
          SET mastered_questions = '[]',
              wrong_questions = '[]',
              seen_questions = '[]',
              updated_at = CURRENT_TIMESTAMP
          WHERE user_id = ?`,
-        [userId]
-      );
+          [userId]
+        );
 
-      return jsonResponse({
-        success: true,
-        message: "Mastered questions reset successfully.",
-      });
+        return jsonResponse({
+          success: true,
+          message: "Mastered questions reset successfully.",
+        });
+      }
+
+      return jsonResponse({ success: false, error: `Invalid action: ${action}` }, 400);
+    } catch (err) {
+      return jsonResponse({ success: false, error: err.message }, 500);
     }
-
-    return jsonResponse({ success: false, error: `Invalid action: ${action}` }, 400);
-  } catch (err) {
-    return jsonResponse({ success: false, error: err.message }, 500);
   }
-}
