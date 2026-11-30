@@ -840,68 +840,99 @@ function toggleHighContrast() {
   localStorage.setItem('cat_high_contrast', active ? 'true' : 'false');
 }
 
-// 5. AUDIO SCREEN READER (TEXT-TO-SPEECH) UNTUK DISABILITAS NETRA
+// 5. AUDIO SCREEN READER (TEXT-TO-SPEECH) UNTUK DISABILITAS NETRA & AKSESIBILITAS
+let speechUtterance = null;
+let cachedVoices = [];
+
+// Inisialisasi daftar suara browser
+if ('speechSynthesis' in window) {
+  cachedVoices = window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => {
+    cachedVoices = window.speechSynthesis.getVoices();
+  };
+}
+
 function speakCurrentQuestion() {
   if (!('speechSynthesis' in window)) {
     alert('Browser Anda tidak mendukung Web Speech API Text-to-Speech.');
     return;
   }
 
-  stopTTS();
+  // Jika sedang membaca suara, klik tombol lagi akan menghentikan (toggle play/stop)
+  if (window.speechSynthesis.speaking) {
+    stopTTS();
+    return;
+  }
 
-  const q = currentExam.questions[currentExam.currentIndex];
+  // Fix Chrome/Safari: resume jika sebelumnya tertahan/paused
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.resume();
+
+  const q = currentExam && currentExam.questions ? currentExam.questions[currentExam.currentIndex] : null;
   if (!q) return;
 
   const qNum = currentExam.currentIndex + 1;
-  let fullSpeech = `Soal nomor ${qNum}. Kategori ${q.category}, ${q.subtest}. ${q.question}. `;
+  // Bersihkan teks dari tag markdown / karakter aneh agar dibaca natural
+  const cleanQ = (q.question || '')
+    .replace(/[#*_~`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  let fullSpeech = `Soal nomor ${qNum}. Kategori ${q.category || ''}. ${cleanQ}. `;
 
   ['A', 'B', 'C', 'D', 'E'].forEach(opt => {
     if (q.options && q.options[opt]) {
-      fullSpeech += `Pilihan ${opt}: ${q.options[opt]}. `;
+      const cleanOpt = String(q.options[opt]).replace(/[#*_~`]/g, '').trim();
+      fullSpeech += `Pilihan ${opt}: ${cleanOpt}. `;
     }
   });
 
   speechUtterance = new SpeechSynthesisUtterance(fullSpeech);
   speechUtterance.lang = 'id-ID';
-  speechUtterance.rate = 0.95; // Sedikit lebih santai agar jelas
+  speechUtterance.rate = 1.0;
   speechUtterance.pitch = 1.0;
 
-  // Prefer Indonesian voice if available
-  const voices = window.speechSynthesis.getVoices();
-  const idVoice = voices.find(v => v.lang.startsWith('id') || v.lang.includes('ID'));
-  if (idVoice) speechUtterance.voice = idVoice;
+  // Pilih suara Bahasa Indonesia terbaik yang ada di peramban pengguna
+  if (!cachedVoices || cachedVoices.length === 0) {
+    cachedVoices = window.speechSynthesis.getVoices();
+  }
+  const idVoice = cachedVoices.find(v => v.lang === 'id-ID' || v.lang === 'id_ID' || v.lang.startsWith('id'));
+  if (idVoice) {
+    speechUtterance.voice = idVoice;
+  }
 
   const btnPlay = document.getElementById('btn-play-tts');
   if (btnPlay) {
     btnPlay.classList.add('bg-blue-600', 'text-white');
     btnPlay.classList.remove('bg-white', 'dark:bg-slate-700', 'text-blue-600');
+    btnPlay.innerHTML = `<i class="ph-bold ph-waveform text-sm animate-pulse text-amber-300"></i> <span>Membaca...</span>`;
   }
 
   speechUtterance.onend = () => {
-    if (btnPlay) {
-      btnPlay.classList.remove('bg-blue-600', 'text-white');
-      btnPlay.classList.add('bg-white', 'dark:bg-slate-700', 'text-blue-600');
-    }
+    resetTtsButtonUI();
   };
 
-  speechUtterance.onerror = () => {
-    if (btnPlay) {
-      btnPlay.classList.remove('bg-blue-600', 'text-white');
-      btnPlay.classList.add('bg-white', 'dark:bg-slate-700', 'text-blue-600');
-    }
+  speechUtterance.onerror = (e) => {
+    console.warn('Speech synthesis error:', e);
+    resetTtsButtonUI();
   };
 
   window.speechSynthesis.speak(speechUtterance);
 }
 
+function resetTtsButtonUI() {
+  const btnPlay = document.getElementById('btn-play-tts');
+  if (btnPlay) {
+    btnPlay.classList.remove('bg-blue-600', 'text-white');
+    btnPlay.classList.add('bg-white', 'dark:bg-slate-700', 'text-blue-600');
+    btnPlay.innerHTML = `<i class="ph-bold ph-speaker-high text-sm"></i> <span>Bacakan Soal</span>`;
+  }
+}
+
 function stopTTS() {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
-    const btnPlay = document.getElementById('btn-play-tts');
-    if (btnPlay) {
-      btnPlay.classList.remove('bg-blue-600', 'text-white');
-      btnPlay.classList.add('bg-white', 'dark:bg-slate-700', 'text-blue-600');
-    }
+    resetTtsButtonUI();
   }
 }
 
