@@ -4,7 +4,9 @@
         xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
         http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
 
-  <!-- Halaman Utama Simulasi CAT SKD CPNS 2027 -->
+  <!-- ========================================== -->
+  <!-- 1. HALAMAN UTAMA & PORTAL UTAMA            -->
+  <!-- ========================================== -->
   <url>
     <loc>https://tryout.ilhampradani.me/</loc>
     <lastmod>2026-11-30</lastmod>
@@ -12,12 +14,64 @@
     <priority>1.0</priority>
   </url>
 
-  <!-- Galeri Soal Figural Visual TIU 2027 -->
+  <!-- ========================================== -->
+  <!-- 2. SIMULASI CAT & PAKET LATIHAN RESMI BKN -->
+  <!-- ========================================== -->
+  <url>
+    <loc>https://tryout.ilhampradani.me/simulasi</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- ========================================== -->
+  <!-- 3. PERINGKAT & LEADERBOARD NASIONAL       -->
+  <!-- ========================================== -->
+  <url>
+    <loc>https://tryout.ilhampradani.me/peringkat</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- ========================================== -->
+  <!-- 4. ANALITIK, PERSENTIL & RADAR KOMPETENSI  -->
+  <!-- ========================================== -->
+  <url>
+    <loc>https://tryout.ilhampradani.me/analitik</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- ========================================== -->
+  <!-- 5. GALERI INTERAKTIF SOAL FIGURAL TIU 2027 -->
+  <!-- ========================================== -->
   <url>
     <loc>https://tryout.ilhampradani.me/galeri-figural</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+
+  <!-- ========================================== -->
+  <!-- 6. RIWAYAT EVALUASI & REMEDIAL SOAL        -->
+  <!-- ========================================== -->
+  <url>
+    <loc>https://tryout.ilhampradani.me/riwayat</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- ========================================== -->
+  <!-- 7. PENGATURAN FORMASI & TARGET PASSING     -->
+  <!-- ========================================== -->
+  <url>
+    <loc>https://tryout.ilhampradani.me/pengaturan</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
 
 </urlset>
