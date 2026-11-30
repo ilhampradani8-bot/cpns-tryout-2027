@@ -72,6 +72,29 @@ function loadLocalSettingsAndProgress() {
         }
         return true;
       });
+
+      // Otomatis deduplikasi riwayat lokal yang memiliki kembar timestamp dan totalScore sama persis
+      const cleanHistory = [];
+      userProgress.history.forEach(item => {
+        const isDupe = cleanHistory.some(existing => {
+          if (item.id && existing.id && item.id === existing.id) return true;
+          if (item.date && existing.date && item.date === existing.date && item.totalScore === existing.totalScore) return true;
+          return false;
+        });
+        if (!isDupe) {
+          cleanHistory.push(item);
+        } else {
+          // Jika ada record kembar, simpan yang datanya lebih lengkap (punya packetName / durationMinutes)
+          const idx = cleanHistory.findIndex(existing => 
+            (item.id && existing.id && item.id === existing.id) || 
+            (item.date && existing.date && item.date === existing.date && item.totalScore === existing.totalScore)
+          );
+          if (idx !== -1 && (!cleanHistory[idx].packetName || !cleanHistory[idx].durationMinutes) && (item.packetName || item.durationMinutes)) {
+            cleanHistory[idx] = { ...cleanHistory[idx], ...item };
+          }
+        }
+      });
+      userProgress.history = cleanHistory;
     }
   } catch (err) {
     console.warn('Failed loading local progress:', err);
@@ -3993,12 +4016,25 @@ async function syncUserProgressWithBackend() {
           updateProfileHeader();
         }
         if (Array.isArray(d.history) && d.history.length > 0) {
-          // Merge history safely preventing duplicates
-          const existingIds = new Set((userProgress.history || []).map(h => h.id));
+          // Merge history safely preventing duplicates by both ID and (date + totalScore)
           d.history.forEach(h => {
-            if (!existingIds.has(h.id)) {
+            const isDuplicate = (userProgress.history || []).some(existing => {
+              if (h.id && existing.id && h.id === existing.id) return true;
+              if (h.date && existing.date && h.date === existing.date && h.totalScore === existing.totalScore) return true;
+              return false;
+            });
+
+            if (!isDuplicate) {
               userProgress.history.push(h);
-              existingIds.add(h.id);
+            } else {
+              // Jika record yang ada belum lengkap tetapi record dari server lengkap, perbarui
+              const idx = userProgress.history.findIndex(existing =>
+                (h.id && existing.id && h.id === existing.id) ||
+                (h.date && existing.date && h.date === existing.date && h.totalScore === existing.totalScore)
+              );
+              if (idx !== -1) {
+                userProgress.history[idx] = { ...h, ...userProgress.history[idx] };
+              }
             }
           });
           userProgress.history.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
@@ -4494,7 +4530,7 @@ function renderSessionHistory() {
               ${ses.tkpScore > 0 ? `<span>TKP: <strong>${ses.tkpScore}</strong></span>` : ''}
             `}
             <span>• Soal: ${ses.totalQuestions || 110} Butir</span>
-            <span>• Durasi: ${ses.durationMinutes === 'Waktu Bebas' ? 'Waktu Bebas' : ses.durationMinutes + 'm'}</span>
+            <span>• Durasi: ${ses.durationMinutes === 'Waktu Bebas' ? 'Waktu Bebas' : (ses.durationMinutes ? ses.durationMinutes + 'm' : '100m')}</span>
           </div>
         </div>
 
