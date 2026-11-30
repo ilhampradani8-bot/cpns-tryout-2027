@@ -2941,9 +2941,12 @@ function displayAiExplanationContent(qid, idx, container, badgeElem, rawText, is
     }
   }
 
-  // Sanitasi & substitusi placeholder nama peserta di sisi client
+  // Sanitasi & substitusi placeholder nama peserta di sisi client secara dinamis untuk SETIAP USER yang melihat
   const activeName = userProfile.displayName || userProfile.name || 'Calon ASN';
-  let sanitizedText = (rawText || '').replace(/\[(?:Nama\s*Peserta|Nama\s*Anda|Nama)\]/gi, activeName);
+  let sanitizedText = (rawText || '')
+    .replace(/\[(?:Nama\s*Peserta|Nama\s*Anda|Nama)\]/gi, activeName)
+    .replace(/Semangat,\s*\[?Nama\s*Peserta\]?!/gi, `Semangat, ${activeName}!`)
+    .replace(/Halo,\s*calon abdi negara/gi, `Halo, ${activeName}`);
 
   // Format markdown sederhana (bold, italic, headers, list)
   let formatted = escapeHtml(sanitizedText);

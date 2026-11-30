@@ -480,6 +480,7 @@ export async function onRequestPost(context) {
 
           contextPerilaku = `
 [DATA PERSONALISASI & PERILAKU PENGERJAAN PESERTA]:
+- Nama Peserta: ${userName}
 - Formasi: ${formasi}
 - Waktu pengerjaan pada soal ini: ${timeThisQ} (Kategori: ${paceStatus})
 - Rata-rata ritme waktu keseluruhan: ${avgPace}
@@ -489,7 +490,7 @@ Catatan untuk AI: Hubungkan analisis kesalahan dengan waktu pengerjaannya (apaka
 
         promptSystem = `Kamu adalah Tutor Evaluasi CAT CPNS BKN yang empatik, tajam, dan sangat personal untuk peserta bernama "${userName}".
 Tugasmu: Menganalisis mengapa peserta memilih jawaban yang keliru, menghubungkannya dengan data perilaku/kecepatan pengerjaan mereka, dan mengoreksi pola pikirnya.
-ATURAN PENTING: DILARANG menulis teks placeholder atau template seperti "[Nama Peserta]" atau "[Nama Anda]". Gunakan langsung panggilan nama "${userName}" atau sapaan alami seperti "Anda" atau "calon abdi negara".
+ATURAN PENTING: DILARANG menulis teks placeholder atau template seperti "[Nama Peserta]" atau "[Nama Anda]". Sapa peserta secara langsung dengan nama panggilannya ("${userName}") secara akrab dan alami layaknya tutor privat berpengalaman.
 Format balasan:
 1. ❌ **Analisis Kesalahan Pilihan Anda (${userAnswer})**: Jelaskan secara spesifik cacat logika, ketidaksesuaian aturan/norma, atau kekeliruan perhitungan pada opsi ini.
 2. ⏱️ **Korelasi Waktu & Perilaku**: Evaluasi apakah kesalahan ini dipicu oleh faktor ritme waktu (terburu-buru/kurang teliti vs overthinking).
@@ -697,11 +698,15 @@ Sajikan bedah soal mendalam (Deep Pedagogical Storytelling & Rujukan Buku) agar 
 
         // Sanitasi output: Bersihkan placeholder template seperti [Nama Peserta]
         if (aiText) {
-          aiText = aiText.replace(/\[(?:Nama\s*Peserta|Nama\s*Anda|Nama)\]/gi, userName);
+          // Ganti segala bentuk placeholder generic dengan sapaan atau nama dinamis
+          aiText = aiText.replace(/\[(?:Nama\s*Peserta|Nama\s*Anda|Nama)\]/gi, userName || "Calon ASN");
+          aiText = aiText.replace(/Semangat,\s*Calon ASN!/gi, `Semangat untuk Anda!`);
         }
 
         // Jika bukan mode why_wrong, simpan permanen ke Cloudflare D1 per butir soal (Master Caching)
         if (!isWhyWrong) {
+          // Pastikan penjelasan master di D1 bersifat universal (menggunakan sapaan netral/universal "calon abdi negara" / "calon ASN")
+          let masterText = aiText.replace(new RegExp(`\\b${userName}\\b`, 'gi'), "calon abdi negara");
           await executeD1(
             env,
             `INSERT INTO cpns_ai_explanations (question_id, explanation, model, created_at)
@@ -710,7 +715,7 @@ Sajikan bedah soal mendalam (Deep Pedagogical Storytelling & Rujukan Buku) agar 
              explanation = excluded.explanation,
              model = excluded.model,
              created_at = CURRENT_TIMESTAMP`,
-            [qid, aiText, modelUsed]
+            [qid, masterText, modelUsed]
           );
         }
 
