@@ -567,7 +567,7 @@ Sajikan bedah soal mendalam (Deep Pedagogical Storytelling & Rujukan Buku) agar 
                 }],
                 generationConfig: {
                   temperature: 0.3,
-                  maxOutputTokens: 950
+                  maxOutputTokens: 2500
                 }
               };
 
@@ -636,7 +636,7 @@ Sajikan bedah soal mendalam (Deep Pedagogical Storytelling & Rujukan Buku) agar 
                     { role: "user", content: promptUser }
                   ],
                   temperature: 0.3,
-                  max_tokens: 950
+                  max_tokens: 2500
                 }),
                 signal: controller.signal
               });
@@ -671,7 +671,7 @@ Sajikan bedah soal mendalam (Deep Pedagogical Storytelling & Rujukan Buku) agar 
                   contents: [{
                     parts: [{ text: `${promptSystem}\n\n${promptUser}` }]
                   }],
-                  generationConfig: { temperature: 0.3, maxOutputTokens: 950 }
+                  generationConfig: { temperature: 0.3, maxOutputTokens: 2500 }
                 })
               });
               if (geminiTextRes.ok) {
