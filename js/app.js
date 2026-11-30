@@ -82,7 +82,7 @@ function saveLocalProgress() {
   try {
     localStorage.setItem('cat_user_progress', JSON.stringify(userProgress));
     localStorage.setItem('cat_exam_settings', JSON.stringify(examSettings));
-  } catch (err) {}
+  } catch (err) { }
 }
 
 // 1. INITIALIZATION ON DOM READY
@@ -209,10 +209,10 @@ function switchView(viewName) {
   // Update URL hash without jumping
   if (window.location.hash.replace('#', '') !== viewName) {
     try {
-    const isSubdomain = window.location.hostname.startsWith('tryout.');
-    const newPath = isSubdomain ? `/${viewName}` : `/tryout/${viewName}`;
-    history.replaceState(null, '', newPath);
-  } catch (e) {}
+      const isSubdomain = window.location.hostname.startsWith('tryout.');
+      const newPath = isSubdomain ? `/${viewName}` : `/tryout/${viewName}`;
+      history.replaceState(null, '', newPath);
+    } catch (e) { }
   }
 
   // Trigger data reload if entering dynamic views
@@ -233,8 +233,8 @@ function toggleMobileMenu(isOpen) {
   const backdrop = document.getElementById('mobile-menu-backdrop');
   if (!drawer || !backdrop) return;
 
-  const shouldOpen = (isOpen !== undefined) 
-    ? isOpen 
+  const shouldOpen = (isOpen !== undefined)
+    ? isOpen
     : drawer.classList.contains('translate-x-full');
 
   if (shouldOpen) {
@@ -260,7 +260,7 @@ function mobileNavigate(viewName) {
 let platformClientId = localStorage.getItem('cpns_client_uuid') || '';
 if (!platformClientId) {
   platformClientId = 'user_' + Math.random().toString(36).substring(2, 12) + '_' + Date.now();
-  try { localStorage.setItem('cpns_client_uuid', platformClientId); } catch (e) {}
+  try { localStorage.setItem('cpns_client_uuid', platformClientId); } catch (e) { }
 }
 
 let analyticsPollingInterval = null;
@@ -291,7 +291,7 @@ async function loadPlatformAnalytics(isManual = false) {
 
 // Background Heartbeat pulse per 45 detik
 setInterval(() => {
-  fetch(`/api/cpns?action=analytics&client_id=${encodeURIComponent(platformClientId)}`).catch(() => {});
+  fetch(`/api/cpns?action=analytics&client_id=${encodeURIComponent(platformClientId)}`).catch(() => { });
 }, 45000);
 
 // Smart Database Change Detector: Cek perubahan database secara super ringan (hanya kirim timestamp)
@@ -665,7 +665,7 @@ function saveProfileModal() {
   if (Array.isArray(leaderboardData)) {
     leaderboardData.forEach(item => {
       const isMatch = (userProfile.email && (item.user_id === userProfile.email || item.userId === userProfile.email || (item.user_id && item.user_id.startsWith(userProfile.email.substring(0, 3))))) ||
-                      (!userProfile.email && item.name === userProfile.name);
+        (!userProfile.email && item.name === userProfile.name);
       if (isMatch) {
         item.name = userProfile.name;
         item.instansi = userProfile.instansi || item.instansi;
@@ -777,7 +777,7 @@ async function handleGoogleCredentialResponse(response) {
 
       // 2. Tarik riwayat dan progres lengkap milik akun ini dari Cloudflare D1
       await syncUserProgressWithBackend();
-      
+
       // 3. Refresh realtime leaderboard & history view
       loadLeaderboard();
       renderSessionHistory();
@@ -792,7 +792,7 @@ async function handleGoogleCredentialResponse(response) {
 function decodeJwtResponse(token) {
   const base64Url = token.split('.')[1];
   const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-  const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+  const jsonPayload = decodeURIComponent(atob(base64).split('').map(function (c) {
     return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
   }).join(''));
   return JSON.parse(jsonPayload);
@@ -800,7 +800,7 @@ function decodeJwtResponse(token) {
 
 // 4. ACCESSIBILITY & THEME CONTROLS
 function setupThemeAndContrast() {
-  const isDark = localStorage.getItem('theme') === 'dark' || 
+  const isDark = localStorage.getItem('theme') === 'dark' ||
     (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
   if (isDark) {
     document.documentElement.classList.add('dark');
@@ -913,7 +913,7 @@ async function loadBankData() {
       res = await fetch('data/cpns_bank_soal.json');
     }
     const data = await res.json();
-    
+
     if (data.questions && Array.isArray(data.questions)) {
       bankData = {
         total: data.total || data.questions.length,
@@ -999,11 +999,11 @@ function getQuestionSubtype(q) {
     // 2. Silogisme (Logika premis mayor & minor, penarikan kesimpulan)
     if (
       (text.includes('silogisme') ||
-       text.includes('kesimpulan yang sah') ||
-       text.includes('premis') ||
-       text.includes('modus ponens') ||
-       text.includes('modus tollens') ||
-       (text.includes('semua ') && (text.includes('sebagian ') || text.includes('beberapa ') || text.includes('tidak ada ')))) &&
+        text.includes('kesimpulan yang sah') ||
+        text.includes('premis') ||
+        text.includes('modus ponens') ||
+        text.includes('modus tollens') ||
+        (text.includes('semua ') && (text.includes('sebagian ') || text.includes('beberapa ') || text.includes('tidak ada ')))) &&
       (text.includes('kesimpulan') || text.includes('maka,') || text.includes('maka ') || text.includes('dapat disimpulkan'))
     ) {
       return 'drill_silogisme';
@@ -1360,8 +1360,8 @@ function startExam(packetType, customOptions = {}) {
       cat = 'TKP';
     }
     const maxAvailable = getSubtypeAvailableQuestions(subtype, cat).length;
-    const drillCount = targetQCount 
-      ? Math.min(targetQCount, maxAvailable || targetQCount) 
+    const drillCount = targetQCount
+      ? Math.min(targetQCount, maxAvailable || targetQCount)
       : (packetType === 'drill_figural' ? Math.min(10, maxAvailable) : (packetType === 'drill_silogisme' || packetType === 'drill_analitis' ? Math.min(15, maxAvailable) : Math.min(20, maxAvailable)));
     questions = selectQuestionsForCategory(cat, drillCount, { remedialOnly, editionMode, includeMastered, subtype });
   } else if (packetType === 'twk_only') {
@@ -1587,20 +1587,20 @@ function renderCurrentQuestion() {
   if (q.category === 'TWK') {
     badgeCat.className = 'px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold uppercase tracking-wider';
     titleSub.textContent = subLabel ? `Tes Wawasan Kebangsaan (TWK) • ${subLabel}` : 'Tes Wawasan Kebangsaan (TWK)';
-    ruleSub.textContent = userProfile.formasi === 'DISABILITAS' 
-      ? 'Nilai: Benar +5, Salah 0 • Formasi Disabilitas: Kumulatif SKD ≥ 286' 
+    ruleSub.textContent = userProfile.formasi === 'DISABILITAS'
+      ? 'Nilai: Benar +5, Salah 0 • Formasi Disabilitas: Kumulatif SKD ≥ 286'
       : 'Nilai: Benar +5, Salah 0, Kosong 0 • Passing Grade: 65';
   } else if (q.category === 'TIU') {
     badgeCat.className = 'px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold uppercase tracking-wider';
     titleSub.textContent = subLabel ? `Tes Intelegensia Umum (TIU) • ${subLabel}` : 'Tes Intelegensia Umum (TIU)';
-    ruleSub.textContent = userProfile.formasi === 'DISABILITAS' 
-      ? 'Nilai: Benar +5, Salah 0 • Ambang Batas Disabilitas: 60' 
+    ruleSub.textContent = userProfile.formasi === 'DISABILITAS'
+      ? 'Nilai: Benar +5, Salah 0 • Ambang Batas Disabilitas: 60'
       : 'Nilai: Benar +5, Salah 0, Kosong 0 • Passing Grade: 80';
   } else {
     badgeCat.className = 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider';
     titleSub.textContent = subLabel ? `Tes Karakteristik Pribadi (TKP) • ${subLabel}` : 'Tes Karakteristik Pribadi (TKP)';
-    ruleSub.textContent = userProfile.formasi === 'DISABILITAS' 
-      ? 'Nilai: Pilihan bernilai 1 s.d. 5 Poin, Kosong 0' 
+    ruleSub.textContent = userProfile.formasi === 'DISABILITAS'
+      ? 'Nilai: Pilihan bernilai 1 s.d. 5 Poin, Kosong 0'
       : 'Nilai: Pilihan bernilai 1 s.d. 5 Poin, Kosong 0 • Passing Grade: 166';
   }
 
@@ -1650,18 +1650,16 @@ function renderCurrentQuestion() {
     const isSelected = currentAns === optKey;
 
     const btn = document.createElement('div');
-    btn.className = `group flex items-start gap-4 p-4 rounded-2xl border-2 transition-all cursor-pointer no-select ${
-      isSelected 
-        ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 shadow-sm' 
+    btn.className = `group flex items-start gap-4 p-4 rounded-2xl border-2 transition-all cursor-pointer no-select ${isSelected
+        ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 shadow-sm'
         : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
-    }`;
+      }`;
     btn.onclick = () => selectOption(optKey);
 
     btn.innerHTML = `
-      <div class="w-9 h-9 rounded-xl font-extrabold flex items-center justify-center text-sm shrink-0 transition-colors ${
-        isSelected
-          ? 'bg-blue-600 text-white shadow-md shadow-blue-500/30'
-          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/60 group-hover:text-blue-600'
+      <div class="w-9 h-9 rounded-xl font-extrabold flex items-center justify-center text-sm shrink-0 transition-colors ${isSelected
+        ? 'bg-blue-600 text-white shadow-md shadow-blue-500/30'
+        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/60 group-hover:text-blue-600'
       }">
         ${optKey}
       </div>
@@ -1725,7 +1723,7 @@ function renderMathSafe(element) {
             ],
             throwOnError: false
           });
-        } catch (e) {}
+        } catch (e) { }
       }
     }, 300);
   }
@@ -1768,7 +1766,7 @@ function recordQuestionTimeSpent() {
 }
 
 function navigateQuestion(offset) {
-  try { recordQuestionTimeSpent(); } catch (e) {}
+  try { recordQuestionTimeSpent(); } catch (e) { }
   const newIndex = currentExam.currentIndex + offset;
   if (newIndex >= 0 && newIndex < currentExam.questions.length) {
     currentExam.currentIndex = newIndex;
@@ -1780,7 +1778,7 @@ function navigateQuestion(offset) {
 }
 
 function jumpToQuestion(index) {
-  try { recordQuestionTimeSpent(); } catch (e) {}
+  try { recordQuestionTimeSpent(); } catch (e) { }
   if (index >= 0 && index < currentExam.questions.length) {
     currentExam.currentIndex = index;
     renderCurrentQuestion();
@@ -1890,11 +1888,10 @@ function renderSpaciousList() {
     if (['TWK', 'TIU', 'TKP'].includes(activeCategoryFilter) && q.category !== activeCategoryFilter) return;
 
     const row = document.createElement('div');
-    row.className = `p-3 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition ${
-      isActive 
-        ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/40 shadow-sm' 
+    row.className = `p-3 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition ${isActive
+        ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/40 shadow-sm'
         : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'
-    }`;
+      }`;
     row.onclick = () => jumpToQuestion(idx);
 
     let statusBadge = '<span class="text-[10px] px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-500">Kosong</span>';
@@ -2075,9 +2072,9 @@ function calculateResultsWithOfficialRules(saveSession = true) {
   const totalQuestions = currentExam.questions.length;
 
   const isPracticeOnly = ['twk_only', 'tiu_only', 'tkp_only'].includes(currentExam.packetType) ||
-                         (currentExam.packetType && currentExam.packetType.startsWith('drill_')) ||
-                         (twkCount === 0 || tiuCount === 0 || tkpCount === 0) ||
-                         totalQuestions < 110;
+    (currentExam.packetType && currentExam.packetType.startsWith('drill_')) ||
+    (twkCount === 0 || tiuCount === 0 || tkpCount === 0) ||
+    totalQuestions < 110;
 
   let packetReadableName = 'Simulasi Lengkap SKD CAT (Standar BKN)';
   if (currentExam.packetType === 'twk_only') packetReadableName = 'Latihan Khusus TWK';
@@ -2305,7 +2302,7 @@ function calculateResultsWithOfficialRules(saveSession = true) {
       subEl.textContent = userProfile.formasi === 'DISABILITAS'
         ? `Skor kumulatif Anda (${totalScore} ≥ 286) dan nilai TIU (${tiuScore} ≥ 60) berhasil memenuhi ambang batas formasi disabilitas resmi BKN!`
         : 'Seluruh komponen TWK (≥65), TIU (≥80), dan TKP (≥166) Anda berhasil memenuhi ambang batas. Anda berhak melaju ke tahapan SKB!';
-      
+
       if (saveSession && typeof confetti === 'function') {
         confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
       }
@@ -2528,38 +2525,38 @@ function renderReviewList() {
 
       <div class="grid grid-cols-1 gap-2 pt-2 text-sm select-text">
         ${['A', 'B', 'C', 'D', 'E'].map(optKey => {
-          if (!q.options || !q.options[optKey]) return '';
-          const isUser = (userAns === optKey);
-          const isKey = q.answer === optKey;
-          let optBg = 'bg-slate-50 dark:bg-slate-800/40 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800';
-          let badge = '';
+      if (!q.options || !q.options[optKey]) return '';
+      const isUser = (userAns === optKey);
+      const isKey = q.answer === optKey;
+      let optBg = 'bg-slate-50 dark:bg-slate-800/40 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800';
+      let badge = '';
 
-          if (q.category === 'TKP') {
-            const pt = (q.points && q.points[optKey]) !== undefined ? q.points[optKey] : '-';
-            let ptBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">${pt} Poin</span>`;
-            if (isUser) {
-              optBg = 'bg-blue-50 dark:bg-blue-950/40 border-blue-500 font-semibold text-blue-950 dark:text-blue-200';
-              badge = `<div class="flex items-center gap-1.5"><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-600 text-white shadow-xs">Pilihan Anda</span>${ptBadge}</div>`;
-            } else {
-              badge = ptBadge;
-            }
-          } else {
-            if (isKey && isUser) {
-              // Jawaban Benar yang dipilih pengguna
-              optBg = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
-              badge = `<div class="flex items-center gap-1.5"><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-600 text-white shadow-xs">Pilihan Anda</span><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300">Kunci Benar</span></div>`;
-            } else if (isKey) {
-              // Kunci Benar (pengguna tidak memilih ini atau salah)
-              optBg = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
-              badge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300">Kunci Benar</span>`;
-            } else if (isUser) {
-              // Jawaban Salah yang dipilih pengguna
-              optBg = 'bg-rose-50 dark:bg-rose-950/40 border-rose-400 text-rose-900 dark:text-rose-200 font-semibold';
-              badge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white shadow-xs">Pilihan Anda</span>`;
-            }
-          }
+      if (q.category === 'TKP') {
+        const pt = (q.points && q.points[optKey]) !== undefined ? q.points[optKey] : '-';
+        let ptBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">${pt} Poin</span>`;
+        if (isUser) {
+          optBg = 'bg-blue-50 dark:bg-blue-950/40 border-blue-500 font-semibold text-blue-950 dark:text-blue-200';
+          badge = `<div class="flex items-center gap-1.5"><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-600 text-white shadow-xs">Pilihan Anda</span>${ptBadge}</div>`;
+        } else {
+          badge = ptBadge;
+        }
+      } else {
+        if (isKey && isUser) {
+          // Jawaban Benar yang dipilih pengguna
+          optBg = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
+          badge = `<div class="flex items-center gap-1.5"><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-600 text-white shadow-xs">Pilihan Anda</span><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300">Kunci Benar</span></div>`;
+        } else if (isKey) {
+          // Kunci Benar (pengguna tidak memilih ini atau salah)
+          optBg = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
+          badge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300">Kunci Benar</span>`;
+        } else if (isUser) {
+          // Jawaban Salah yang dipilih pengguna
+          optBg = 'bg-rose-50 dark:bg-rose-950/40 border-rose-400 text-rose-900 dark:text-rose-200 font-semibold';
+          badge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white shadow-xs">Pilihan Anda</span>`;
+        }
+      }
 
-          return `
+      return `
             <div class="p-3.5 rounded-xl border flex items-center justify-between gap-3 ${optBg}">
               <div class="flex items-center gap-3">
                 <span class="w-6 h-6 rounded-md font-bold text-xs flex items-center justify-center bg-white dark:bg-slate-700 shadow-sm">${optKey}</span>
@@ -2568,7 +2565,7 @@ function renderReviewList() {
               <div>${badge}</div>
             </div>
           `;
-        }).join('')}
+    }).join('')}
       </div>
 
 
@@ -2784,7 +2781,7 @@ async function requestAiExplanation(qid, idx, forceRefresh = false, isWhyWrong =
     content.innerHTML = `<span class="text-rose-500 font-semibold">Data soal tidak ditemukan.</span>`;
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = isWhyWrong 
+      btn.innerHTML = isWhyWrong
         ? `<i class="ph-bold ph-question text-rose-500"></i> <span>Kenapa Saya Salah?</span>`
         : `<i class="ph-bold ph-sparkle text-amber-300"></i> <span>Penjelasan AI</span>`;
     }
@@ -2792,6 +2789,35 @@ async function requestAiExplanation(qid, idx, forceRefresh = false, isWhyWrong =
   }
 
   try {
+    // Kumpulkan data telemetri & perilaku personal peserta untuk context AI
+    let telemetryData = null;
+    if (isWhyWrong) {
+      const timeSpentThisQ = (currentExam.timeSpent && currentExam.timeSpent[qid]) ? currentExam.timeSpent[qid] : 0;
+      
+      // Hitung rata-rata waktu pengerjaan dari sesi ujian
+      let totalTime = 0;
+      let countTimed = 0;
+      if (currentExam.timeSpent) {
+        Object.values(currentExam.timeSpent).forEach(sec => {
+          if (typeof sec === 'number' && sec > 0) {
+            totalTime += sec;
+            countTimed++;
+          }
+        });
+      }
+      const avgPace = countTimed > 0 ? Math.round(totalTime / countTimed) : 48;
+
+      telemetryData = {
+        timeSpentThisQuestion: timeSpentThisQ,
+        avgPace: avgPace,
+        isRushed: (timeSpentThisQ > 0 && timeSpentThisQ < 25),
+        isOvertime: (timeSpentThisQ > 70),
+        formasi: userProfile.formasi || 'Formasi Umum',
+        subtest: q.subtest || q.category,
+        weakTopics: userProgress.wrong ? userProgress.wrong.slice(-5).join(', ') : ''
+      };
+    }
+
     const payload = {
       question_id: q.id,
       question: q.question,
@@ -2801,6 +2827,7 @@ async function requestAiExplanation(qid, idx, forceRefresh = false, isWhyWrong =
       explanation: q.explanation || "",
       user_answer: userAns || "",
       is_why_wrong: isWhyWrong,
+      telemetry: telemetryData,
       force_refresh: forceRefresh
     };
 
@@ -2842,7 +2869,7 @@ async function requestAiExplanation(qid, idx, forceRefresh = false, isWhyWrong =
   } finally {
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = isWhyWrong 
+      btn.innerHTML = isWhyWrong
         ? `<i class="ph-bold ph-question text-rose-500"></i> <span>Kenapa Saya Salah?</span>`
         : `<i class="ph-bold ph-sparkle text-amber-300"></i> <span>Penjelasan AI</span>`;
     }
@@ -2854,8 +2881,8 @@ function displayAiExplanationContent(container, badgeElem, rawText, isCached, mo
     if (isWhyWrong) {
       badgeElem.innerHTML = `<i class="ph-bold ph-user-focus text-[10px]"></i> Evaluasi Personal`;
     } else {
-      badgeElem.innerHTML = isCached 
-        ? `<i class="ph-bold ph-database text-[10px]"></i> Tersimpan di D1` 
+      badgeElem.innerHTML = isCached
+        ? `<i class="ph-bold ph-database text-[10px]"></i> Tersimpan di D1`
         : `<i class="ph-bold ph-sparkle text-[10px]"></i> Baru Dibuat & Disimpan`;
     }
   }
@@ -3001,7 +3028,7 @@ function switchToScreen(screenName) {
     try {
       const isSubdomain = window.location.hostname.startsWith('tryout.');
       history.replaceState(null, '', isSubdomain ? '/konfirmasi' : '/tryout/konfirmasi');
-    } catch (e) {}
+    } catch (e) { }
   } else if (screenName === 'exam') {
     exam.classList.remove('hidden');
     headerStatus.classList.remove('hidden');
@@ -3361,8 +3388,8 @@ function openPreExamModal(packetType) {
     if (customTimeCard) customTimeCard.classList.add('hidden');
     if (officialTimeDisplay) officialTimeDisplay.textContent = `${defaultDuration}m`;
     if (officialDesc) {
-      officialDesc.textContent = isDisabilitas 
-        ? '130 Menit (Formasi Khusus Disabilitas)' 
+      officialDesc.textContent = isDisabilitas
+        ? '130 Menit (Formasi Khusus Disabilitas)'
         : '100 Menit (Formasi Umum / Kebutuhan Khusus)';
     }
     if (officialSubdesc) {
@@ -3390,7 +3417,7 @@ function closePreExamModal() {
   try {
     const isSubdomain = window.location.hostname.startsWith('tryout.');
     history.replaceState(null, '', isSubdomain ? '/simulasi' : '/tryout/simulasi');
-  } catch (e) {}
+  } catch (e) { }
 }
 
 function toggleUntimedMode(checkbox) {
@@ -3425,7 +3452,7 @@ function updatePreExamLimitsForSubtype() {
     if (subtype === 'drill_pilar_negara' || subtype === 'drill_integritas') cat = 'TWK';
     else if (subtype === 'drill_tkp') cat = 'TKP';
     else if (subtype.startsWith('drill_')) cat = 'TIU';
-    
+
     maxAvailable = getSubtypeAvailableQuestions(subtype, cat).length;
     if (qInput) {
       qInput.max = maxAvailable;
@@ -3588,10 +3615,10 @@ function renderSessionHistory() {
       dateStyle: 'medium',
       timeStyle: 'short'
     });
-    const isPracticeSes = ['twk_only', 'tiu_only', 'tkp_only'].includes(ses.packetType) || 
-                          (ses.packetType && ses.packetType.startsWith('drill_')) || 
-                          (ses.totalQuestions && ses.totalQuestions < 110) ||
-                          !!ses.isPractice;
+    const isPracticeSes = ['twk_only', 'tiu_only', 'tkp_only'].includes(ses.packetType) ||
+      (ses.packetType && ses.packetType.startsWith('drill_')) ||
+      (ses.totalQuestions && ses.totalQuestions < 110) ||
+      !!ses.isPractice;
 
     const statusBadge = isPracticeSes
       ? `<span class="px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold text-[11px] flex items-center gap-1"><i class="ph-bold ph-book-open"></i> LATIHAN SELESAI</span>`
@@ -3768,10 +3795,10 @@ function viewPastSessionResult(historyIndex) {
   window.lastReviewedSessionTime = !isNaN(sesDateObj.getTime()) ? sesDateObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB' : '';
 
   // OVERRIDE DENGAN SKOR ASLI TERCATAT DARI SESI (Agar 100% akurat untuk sesi baru maupun lawas)
-  const isPracticeSes = ['twk_only', 'tiu_only', 'tkp_only'].includes(ses.packetType) || 
-                        (ses.packetType && ses.packetType.startsWith('drill_')) || 
-                        (ses.totalQuestions && ses.totalQuestions < 110) ||
-                        !!ses.isPractice;
+  const isPracticeSes = ['twk_only', 'tiu_only', 'tkp_only'].includes(ses.packetType) ||
+    (ses.packetType && ses.packetType.startsWith('drill_')) ||
+    (ses.totalQuestions && ses.totalQuestions < 110) ||
+    !!ses.isPractice;
 
   const totalScore = ses.totalScore !== undefined ? ses.totalScore : 0;
   const twkScore = ses.twkScore !== undefined ? ses.twkScore : 0;
@@ -3911,7 +3938,7 @@ async function loadLeaderboard(forceRefresh = false) {
   if (!tbody) return;
 
   try {
-    const url = (currentLeaderboardVersion && !forceRefresh) 
+    const url = (currentLeaderboardVersion && !forceRefresh)
       ? `/api/cpns?action=leaderboard&v=${encodeURIComponent(currentLeaderboardVersion)}`
       : `/api/cpns?action=leaderboard`;
 
@@ -4007,7 +4034,7 @@ function renderLeaderboard() {
     }
 
     const isCurrent = (userProfile.email && (user.userId === userProfile.email || user.user_id === userProfile.email || (user.user_id && userProfile.email && (user.user_id === userProfile.email.split('@')[0].substring(0, 3) + '***' + userProfile.email.split('@')[0].slice(-1) || user.user_id.startsWith(userProfile.email.substring(0, 3)))))) ||
-                      (!userProfile.email && user.name === userProfile.name);
+      (!userProfile.email && user.name === userProfile.name);
 
     // REALTIME PARTICIPANT NAME: Selalu prioritaskan nama aktif peserta saat ini
     let displayName = isCurrent ? (userProfile.name || user.name) : user.name;
@@ -4124,9 +4151,9 @@ function renderPersonalAnalytics(forceRefresh = false) {
   }
 
   // 3. Manajemen Ritme Subtes
-  const avgTWK = twkTimes.length > 0 ? Math.round(twkTimes.reduce((a,b)=>a+b,0)/twkTimes.length) : 32;
-  const avgTIU = tiuTimes.length > 0 ? Math.round(tiuTimes.reduce((a,b)=>a+b,0)/tiuTimes.length) : 58;
-  const avgTKP = tkpTimes.length > 0 ? Math.round(tkpTimes.reduce((a,b)=>a+b,0)/tkpTimes.length) : 46;
+  const avgTWK = twkTimes.length > 0 ? Math.round(twkTimes.reduce((a, b) => a + b, 0) / twkTimes.length) : 32;
+  const avgTIU = tiuTimes.length > 0 ? Math.round(tiuTimes.reduce((a, b) => a + b, 0) / tiuTimes.length) : 58;
+  const avgTKP = tkpTimes.length > 0 ? Math.round(tkpTimes.reduce((a, b) => a + b, 0) / tkpTimes.length) : 46;
 
   const elTwkPace = document.getElementById('behavior-twk-pace');
   const elTiuPace = document.getElementById('behavior-tiu-pace');

@@ -435,6 +435,7 @@ export async function onRequestPost(context) {
       const officialExplanation = body.explanation || "";
       const userAnswer = body.user_answer || "";
       const isWhyWrong = !!body.is_why_wrong;
+      const userTelemetry = body.telemetry || null; // Profiling & Behavioral Telemetry Data
 
       if (!qid) {
         return jsonResponse({ success: false, error: "question_id is required" }, 400);
@@ -462,13 +463,31 @@ export async function onRequestPost(context) {
       let promptUser = "";
 
       if (isWhyWrong) {
-        // Mode spesifik: Mengapa pilihan peserta salah
-        promptSystem = `Kamu adalah Tutor Evaluasi CAT CPNS BKN yang empatik namun lugas dan analitis.
-Tugasmu: Menjelaskan kepada peserta MENGAPA pilihan jawaban mereka keliru, di mana letak kesalahan pola pikir (mindset error), dan bagaimana cara membedakan opsi tersebut dengan kunci yang benar.
+        // Mode spesifik: Mengapa pilihan peserta salah yang dipersonalisasi dengan data perilaku
+        let contextPerilaku = "";
+        if (userTelemetry) {
+          const timeThisQ = userTelemetry.timeSpentThisQuestion ? `${userTelemetry.timeSpentThisQuestion} detik` : "Normal";
+          const avgPace = userTelemetry.avgPace ? `${userTelemetry.avgPace} detik/soal` : "Standar";
+          const paceStatus = userTelemetry.isRushed ? "Terburu-buru (< 25 detik)" : (userTelemetry.isOvertime ? "Terlalu lama (> 70 detik)" : "Ritme wajar");
+          const formasi = userTelemetry.formasi || "Formasi Umum";
+          const weakNotes = userTelemetry.weakTopics ? `Area yang sering keliru: ${userTelemetry.weakTopics}` : "";
+          
+          contextPerilaku = `
+[DATA PERSONALISASI & PERILAKU PENGERJAAN PESERTA]:
+- Formasi: ${formasi}
+- Waktu pengerjaan pada soal ini: ${timeThisQ} (Kategori: ${paceStatus})
+- Rata-rata ritme waktu keseluruhan: ${avgPace}
+${weakNotes ? `- Riwayat kelemahan materi: ${weakNotes}` : ''}
+Catatan untuk AI: Hubungkan analisis kesalahan dengan waktu pengerjaannya (apakah karena terburu-buru sehingga kurang teliti membaca kata kunci, atau karena ragu-ragu/overthinking). Berikan tips manajemen waktu yang relevan.`;
+        }
+
+        promptSystem = `Kamu adalah Tutor Evaluasi CAT CPNS BKN yang empatik, tajam, dan sangat personal.
+Tugasmu: Menganalisis mengapa peserta memilih jawaban yang keliru, menghubungkannya dengan data perilaku/kecepatan pengerjaan mereka, dan mengoreksi pola pikirnya.
 Format balasan:
 1. ❌ **Analisis Kesalahan Pilihan Anda (${userAnswer})**: Jelaskan secara spesifik cacat logika, ketidaksesuaian aturan/norma, atau kekeliruan perhitungan pada opsi ini.
-2. 🧠 **Pola Pikir yang Mengecoh (Distractor Trap)**: Mengapa peserta sering tergiur memilih opsi ini.
-3. 🎯 **Cara Mengoreksi Pola Pikir ke Depan**: Langkah konkrit agar tidak terjebak lagi pada tipe soal serupa di ujian sebenarnya.
+2. ⏱️ **Korelasi Waktu & Perilaku**: Evaluasi apakah kesalahan ini dipicu oleh faktor ritme waktu (terburu-buru/kurang teliti vs overthinking).
+3. 🧠 **Pola Pikir yang Mengecoh (Distractor Trap)**: Mengapa peserta sering tergiur memilih opsi ini.
+4. 🎯 **Rekomendasi Khusus Personal**: Langkah konkrit agar tidak terjebak lagi pada tipe soal serupa di ujian sebenarnya.
 Gunakan bahasa santun, memotivasi, dan format markdown bersih.`;
 
         promptUser = `Subtes: ${category}
@@ -481,8 +500,9 @@ ${Object.entries(options).map(([k, v]) => `${k}. ${v}`).join('\n')}
 Kunci Jawaban Resmi: ${answer}
 Pilihan Peserta yang Salah: ${userAnswer} (${options[userAnswer] || '-'})
 Pembahasan Resmi: ${officialExplanation}
+${contextPerilaku}
 
-Bantu peserta memahami di mana letak kesalahannya saat memilih ${userAnswer}.`;
+Bantu peserta memahami secara personal mengapa ia salah memilih opsi ${userAnswer}.`;
       } else {
         // Mode Opsi A (Master Comprehensive Explanation): Bedah Kunci Benar + Trik Cepat + Bedah Semua Opsi Pengecoh
         promptSystem = `Kamu adalah Tutor Master Ujian CAT CPNS BKN. Tugasmu memberikan penjelasan mendalam, taktis, dan komprehensif untuk soal CPNS (TWK/TIU/TKP).
