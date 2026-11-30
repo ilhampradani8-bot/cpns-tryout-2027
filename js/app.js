@@ -97,6 +97,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderSessionHistory();
   loadLeaderboard();
   initParallaxFeatureCards();
+  initCurvedMobileNav();
 
   // Listen to popstate and route navigation without #
   window.addEventListener('popstate', handleCleanRouteNavigation);
@@ -206,6 +207,9 @@ function switchView(viewName) {
       }
     }
   });
+
+  // Sync curved bottom tab bar for mobile
+  syncCurvedMobileNav(viewName);
 
   // Update URL hash without jumping
   if (window.location.hash.replace('#', '') !== viewName) {
@@ -3395,6 +3399,7 @@ function switchToScreen(screenName) {
   const headerStatus = document.getElementById('header-exam-status');
   const navTabs = document.getElementById('header-nav-tabs');
   const btnMobileMenu = document.getElementById('btn-mobile-menu');
+  const mobileCurvedNav = document.getElementById('mobile-curved-nav');
   const mainHeader = document.getElementById('main-header');
 
   lobby.classList.add('hidden');
@@ -3404,6 +3409,7 @@ function switchToScreen(screenName) {
   headerStatus.classList.add('hidden');
   if (navTabs) navTabs.classList.add('hidden');
   if (btnMobileMenu) btnMobileMenu.classList.add('hidden');
+  if (mobileCurvedNav) mobileCurvedNav.classList.add('hidden');
 
   // Otomatis mengecilkan navbar 50% saat Mode CAT aktif
   if (mainHeader) {
@@ -3418,10 +3424,18 @@ function switchToScreen(screenName) {
     lobby.classList.remove('hidden');
     if (navTabs) navTabs.classList.remove('hidden');
     if (btnMobileMenu) btnMobileMenu.classList.remove('hidden');
+    if (mobileCurvedNav) {
+      mobileCurvedNav.classList.remove('hidden');
+      syncCurvedMobileNav(activeLobbyView);
+    }
   } else if (screenName === 'confirmation') {
     if (confirmation) confirmation.classList.remove('hidden');
     if (navTabs) navTabs.classList.remove('hidden');
     if (btnMobileMenu) btnMobileMenu.classList.remove('hidden');
+    if (mobileCurvedNav) {
+      mobileCurvedNav.classList.remove('hidden');
+      syncCurvedMobileNav(activeLobbyView);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
     try {
       const isSubdomain = window.location.hostname.startsWith('tryout.');
@@ -3435,6 +3449,10 @@ function switchToScreen(screenName) {
     result.classList.remove('hidden');
     if (navTabs) navTabs.classList.remove('hidden');
     if (btnMobileMenu) btnMobileMenu.classList.remove('hidden');
+    if (mobileCurvedNav) {
+      mobileCurvedNav.classList.remove('hidden');
+      syncCurvedMobileNav(activeLobbyView);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }
@@ -4819,3 +4837,77 @@ function update3DIsometricChart() {
   if (elAvg) elAvg.textContent = avgScore;
   if (elHigh) elHigh.textContent = highestScore;
 }
+
+// 21. CURVED NOTCH ANIMATED BOTTOM NAVIGATION CONTROLLER (MAURICIO BUCARDO STYLE)
+function initCurvedMobileNav() {
+  const curvedNav = document.getElementById('mobile-curved-nav');
+  if (!curvedNav) return;
+
+  const menu = curvedNav.querySelector('.curved-menu');
+  const menuBorder = curvedNav.querySelector('.curved-menu__border');
+  const menuItems = curvedNav.querySelectorAll('.curved-menu__item');
+
+  if (!menu || !menuBorder || !menuItems.length) return;
+
+  menuItems.forEach((item) => {
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetView = item.getAttribute('data-view');
+      if (targetView) {
+        switchView(targetView);
+      }
+    });
+  });
+
+  // Re-adjust notch offset on viewport resize / rotation
+  window.addEventListener('resize', () => {
+    const activeItem = curvedNav.querySelector('.curved-menu__item.active');
+    if (activeItem && menuBorder) {
+      offsetCurvedMenuBorder(activeItem, menuBorder, menu);
+    }
+  });
+
+  // Initial notch placement
+  requestAnimationFrame(() => {
+    const activeItem = curvedNav.querySelector('.curved-menu__item.active') || menuItems[0];
+    if (activeItem && menuBorder) {
+      offsetCurvedMenuBorder(activeItem, menuBorder, menu);
+    }
+  });
+}
+
+function offsetCurvedMenuBorder(element, menuBorder, menu) {
+  if (!element || !menuBorder || !menu) return;
+  const menuRect = menu.getBoundingClientRect();
+  const elementRect = element.getBoundingClientRect();
+  
+  // Calculate center of element relative to menu container
+  const offsetLeft = elementRect.left - menuRect.left;
+  const offset = offsetLeft + (elementRect.width / 2) - (menuBorder.offsetWidth / 2);
+  menuBorder.style.transform = `translate3d(${offset}px, 0, 0)`;
+}
+
+function syncCurvedMobileNav(viewName) {
+  const curvedNav = document.getElementById('mobile-curved-nav');
+  if (!curvedNav) return;
+
+  const menu = curvedNav.querySelector('.curved-menu');
+  const menuBorder = curvedNav.querySelector('.curved-menu__border');
+  const menuItems = curvedNav.querySelectorAll('.curved-menu__item');
+  if (!menu || !menuBorder || !menuItems.length) return;
+
+  let matchedItem = null;
+  menuItems.forEach((item) => {
+    if (item.getAttribute('data-view') === viewName) {
+      item.classList.add('active');
+      matchedItem = item;
+    } else {
+      item.classList.remove('active');
+    }
+  });
+
+  if (matchedItem) {
+    offsetCurvedMenuBorder(matchedItem, menuBorder, menu);
+  }
+}
+
