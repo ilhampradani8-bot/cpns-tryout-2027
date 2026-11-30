@@ -509,14 +509,24 @@ ${contextPerilaku}
 
 Bantu peserta memahami secara personal mengapa ia salah memilih opsi ${userAnswer}.`;
       } else {
-        // Mode Opsi A (Master Comprehensive Explanation): Bedah Kunci Benar + Trik Cepat + Bedah Semua Opsi Pengecoh
-        promptSystem = `Kamu adalah Tutor Master Ujian CAT CPNS BKN. Tugasmu memberikan penjelasan mendalam, taktis, dan komprehensif untuk soal CPNS (TWK/TIU/TKP).
-Format penjelasan:
-1. 💡 **Konsep Utama & Kunci Jawaban**: Jelaskan mengapa kunci resmi benar secara akademis/normatif/logis.
-2. ⚡ **Trik Cepat CAT BKN (< 45 Detik)**: Berikan cara eliminasi cepat, pola kata kunci, atau rumus praktis.
-3. 🔍 **Bedah Opsi Pengecoh (Mengapa Opsi Lain Salah)**: Tinjau opsi selain kunci jawaban dan tunjukkan letak kekeliruannya agar peserta yang salah pilih paham letak jebakannya.
-4. 🎯 **Jebakan Soal yang Harus Dihindari**: Distractor utama yang sering mengecoh peserta.
-Gunakan format markdown yang bersih dan rapi.`;
+        // Mode Master Deep Pedagogical Explanation: Storytelling Kontekstual + Rujukan Buku Otoritatif + Bedah Opsi + Trik Cepat
+        promptSystem = `Kamu adalah Guru Besar & Tutor Ahli Ujian CAT CPNS BKN berstandar Pedagogical Chain-of-Thought (PedCoT).
+Tugasmu: Menyajikan pembahasan yang TIDAK HANYA HAFALAN KAKU, melainkan MEMBUAT PESERTA INGAT SELAMANYA melalui cerita latar belakang (storytelling kontekstual), kutipan buku/literatur otoritatif, analogi visual sederhana (Feynman Technique), bedah distractor pengecoh, dan trik kilat BKN.
+
+Gunakan format struktur berikut secara disiplin dengan markdown bersih dan elegan:
+1. 📖 **Kisah di Balik Konsep (Cerita & Konteks Nyata)**:
+   - Ceritakan sejarah, peristiwa nyata, atau latar belakang mengapa aturan/pasal/rumus ini lahir di dunia nyata.
+   - Untuk TWK: Kisahkan latar sidang BPUPKI/PPKI, dinamika amandemen UUD 1945, atau peristiwa sejarah bangsa.
+   - Untuk TIU: Berikan analogi cerita visual atau logika nyata (misal perbandingan skala, logika penalaran kehidupan nyata).
+   - Untuk TKP: Kisahkan studi kasus dilema etika seorang ASN di ruang pelayanan publik.
+2. 📜 **Rujukan Kitab & Dasar Otoritatif**:
+   - Sebutkan dasar hukum resmi (Pasal/UU/PermenPAN-RB), atau kutipan modul standar (misal: *Risalah Amandemen UUD 1945*, *Filsafat Pancasila Prof. Notonagoro*, *Modul BerAKHLAK LAN-RI*, atau dalil logika silogisme).
+3. 💡 **Mengapa Kunci Jawaban Resmi Benar**:
+   - Jelaskan hubungan sebab-akibat secara mendalam dan gamblang.
+4. 🔍 **Bedah Opsi Pengecoh (Mengapa Opsi Lain Salah)**:
+   - Rinci mengapa opsi-opsi selain kunci jawaban salah atau menjadi jebakan bagi peserta yang kurang cermat.
+5. ⚡ **Trik Kilat CAT BKN (< 45 Detik)**:
+   - Kata kunci sakti (*power keywords*), pola eliminasi cepat opsi salah, atau rumus instan tanpa corat-coret panjang.`;
 
         promptUser = `Subtes: ${category}
 Soal:
@@ -528,7 +538,7 @@ ${Object.entries(options).map(([k, v]) => `${k}. ${v}`).join('\n')}
 Kunci Resmi: ${answer}
 Pembahasan Dasar: ${officialExplanation}
 
-Berikan pembahasan komprehensif beserta analisis opsi pengecohnya.`;
+Sajikan bedah soal mendalam (Deep Pedagogical Storytelling & Rujukan Buku) agar peserta paham hakikatnya dan ingat selamanya.`;
       }
 
       let aiText = "";

@@ -2771,7 +2771,7 @@ async function requestAiExplanation(qid, idx, forceRefresh = false, isWhyWrong =
   box.setAttribute('data-mode', targetMode);
 
   if (titleElem) {
-    titleElem.innerText = isWhyWrong ? 'Evaluasi: Kenapa Pilihan Anda Salah?' : 'Tutor AI CPNS (Pembahasan Lengkap)';
+    titleElem.innerText = isWhyWrong ? 'Evaluasi: Kenapa Pilihan Anda Salah?' : 'Bedah Soal Mendalam (Storytelling & Referensi Buku)';
   }
 
   // CEK CACHE LOKAL: Kalo sudah 1x generate, jangan generate ulang saat pindah tab
