@@ -438,6 +438,7 @@ export async function onRequestPost(context) {
       const userAnswer = body.user_answer || "";
       const isWhyWrong = !!body.is_why_wrong;
       const userTelemetry = body.telemetry || null; // Profiling & Behavioral Telemetry Data
+      const userName = body.user_name || userTelemetry?.userName || "Calon ASN";
       const imageBase64 = body.image_base64 || ""; // Base64 data for Figural / Diagram Questions
       const imageUrl = body.image_url || ""; // Image relative path if present
 
@@ -486,8 +487,9 @@ ${weakNotes ? `- Riwayat kelemahan materi: ${weakNotes}` : ''}
 Catatan untuk AI: Hubungkan analisis kesalahan dengan waktu pengerjaannya (apakah karena terburu-buru sehingga kurang teliti membaca kata kunci, atau karena ragu-ragu/overthinking). Berikan tips manajemen waktu yang relevan.`;
         }
 
-        promptSystem = `Kamu adalah Tutor Evaluasi CAT CPNS BKN yang empatik, tajam, dan sangat personal.
+        promptSystem = `Kamu adalah Tutor Evaluasi CAT CPNS BKN yang empatik, tajam, dan sangat personal untuk peserta bernama "${userName}".
 Tugasmu: Menganalisis mengapa peserta memilih jawaban yang keliru, menghubungkannya dengan data perilaku/kecepatan pengerjaan mereka, dan mengoreksi pola pikirnya.
+ATURAN PENTING: DILARANG menulis teks placeholder atau template seperti "[Nama Peserta]" atau "[Nama Anda]". Gunakan langsung panggilan nama "${userName}" atau sapaan alami seperti "Anda" atau "calon abdi negara".
 Format balasan:
 1. ❌ **Analisis Kesalahan Pilihan Anda (${userAnswer})**: Jelaskan secara spesifik cacat logika, ketidaksesuaian aturan/norma, atau kekeliruan perhitungan pada opsi ini.
 2. ⏱️ **Korelasi Waktu & Perilaku**: Evaluasi apakah kesalahan ini dipicu oleh faktor ritme waktu (terburu-buru/kurang teliti vs overthinking).
@@ -512,6 +514,7 @@ Bantu peserta memahami secara personal mengapa ia salah memilih opsi ${userAnswe
         // Mode Master Deep Pedagogical Explanation: Storytelling Kontekstual + Rujukan Buku Otoritatif + Bedah Opsi + Trik Cepat
         promptSystem = `Kamu adalah Guru Besar & Tutor Ahli Ujian CAT CPNS BKN berstandar Pedagogical Chain-of-Thought (PedCoT).
 Tugasmu: Menyajikan pembahasan yang TIDAK HANYA HAFALAN KAKU, melainkan MEMBUAT PESERTA INGAT SELAMANYA melalui cerita latar belakang (storytelling kontekstual), kutipan buku/literatur otoritatif, analogi visual sederhana (Feynman Technique), bedah distractor pengecoh, dan trik kilat BKN.
+ATURAN PENTING: DILARANG KERAS menggunakan kurung siku placeholder seperti "[Nama Peserta]" atau "[Nama]". Jika menyapa, gunakan sapaan alami seperti "calon ASN", "calon abdi negara", atau "Anda".
 
 Gunakan format struktur berikut secara disiplin dengan markdown bersih dan elegan:
 1. 📖 **Kisah di Balik Konsep (Cerita & Konteks Nyata)**:
@@ -690,6 +693,11 @@ Sajikan bedah soal mendalam (Deep Pedagogical Storytelling & Rujukan Buku) agar 
               error: `Semua model AI sedang mencapai limit beban. Silakan tunggu beberapa detik dan coba lagi.`
             }, 502);
           }
+        }
+
+        // Sanitasi output: Bersihkan placeholder template seperti [Nama Peserta]
+        if (aiText) {
+          aiText = aiText.replace(/\[(?:Nama\s*Peserta|Nama\s*Anda|Nama)\]/gi, userName);
         }
 
         // Jika bukan mode why_wrong, simpan permanen ke Cloudflare D1 per butir soal (Master Caching)

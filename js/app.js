@@ -2834,6 +2834,7 @@ async function requestAiExplanation(qid, idx, forceRefresh = false, isWhyWrong =
       const avgPace = countTimed > 0 ? Math.round(totalTime / countTimed) : 48;
 
       telemetryData = {
+        userName: userProfile.displayName || userProfile.name || 'Calon ASN',
         timeSpentThisQuestion: timeSpentThisQ,
         avgPace: avgPace,
         isRushed: (timeSpentThisQ > 0 && timeSpentThisQ < 25),
@@ -2871,6 +2872,7 @@ async function requestAiExplanation(qid, idx, forceRefresh = false, isWhyWrong =
       explanation: q.explanation || "",
       user_answer: userAns || "",
       is_why_wrong: isWhyWrong,
+      user_name: userProfile.displayName || userProfile.name || 'Calon ASN',
       telemetry: telemetryData,
       image_base64: imageBase64Data,
       image_url: q.image || "",
@@ -2939,8 +2941,12 @@ function displayAiExplanationContent(qid, idx, container, badgeElem, rawText, is
     }
   }
 
+  // Sanitasi & substitusi placeholder nama peserta di sisi client
+  const activeName = userProfile.displayName || userProfile.name || 'Calon ASN';
+  let sanitizedText = (rawText || '').replace(/\[(?:Nama\s*Peserta|Nama\s*Anda|Nama)\]/gi, activeName);
+
   // Format markdown sederhana (bold, italic, headers, list)
-  let formatted = escapeHtml(rawText);
+  let formatted = escapeHtml(sanitizedText);
   // Bold: **text** -> <strong>text</strong>
   formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900 dark:text-slate-100">$1</strong>');
   // Italic: *text* -> <em>text</em>
