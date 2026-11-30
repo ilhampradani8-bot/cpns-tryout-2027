@@ -1184,25 +1184,15 @@
     <div id="header-inner"
       class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between transition-all duration-300">
 
-      <!-- Left: Logo & Title -->
+      <!-- Left: Logo & Title (Bersih & Elegan tanpa Standar BKN dan subtitle) -->
       <div class="flex items-center gap-2 sm:gap-3">
-        <a href="https://tryout.ilhampradani.me" class="flex items-center gap-2 sm:gap-3 group">
+        <a href="https://tryout.ilhampradani.me" class="flex items-center gap-2.5 group">
           <img id="header-logo-wrapper"
             src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5JAlrVz9vd9IingQ8dQYX6PHLYSVGVg8qEHiVGSM7IQ&s=10"
             alt="Logo Garuda CAT CPNS"
-            class="w-10 h-10 object-contain group-hover:scale-105 transition-all duration-300 shrink-0">
-          <div>
-            <div class="flex items-center gap-1.5 sm:gap-2">
-              <span id="header-brand-title"
-                class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-blue-700 to-indigo-600 dark:from-blue-400 dark:to-indigo-300 bg-clip-text text-transparent transition-all duration-300">CAT
-                CPNS 2027</span>
-              <span id="header-brand-badge"
-                class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400 border border-blue-300 dark:border-blue-800 transition-all duration-300">Standar
-                BKN</span>
-            </div>
-            <p id="header-brand-subtitle" class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Simulasi
-              Mandiri SKD CPNS</p>
-          </div>
+            class="w-9 h-9 sm:w-10 sm:h-10 object-contain group-hover:scale-105 transition-all duration-300 shrink-0">
+          <span id="header-brand-title"
+            class="font-black text-base sm:text-lg tracking-tight bg-gradient-to-r from-blue-700 to-indigo-600 dark:from-blue-400 dark:to-indigo-300 bg-clip-text text-transparent transition-all duration-300">CAT CPNS 2027</span>
         </a>
       </div>
 
@@ -1257,53 +1247,114 @@
       </div>
 
       <!-- Right: User Profile, Google Sign-In, Accessibility Buttons -->
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2">
 
         <!-- Toggle Aksesibilitas Disabilitas Kontras Tinggi -->
         <button id="btn-toggle-contrast" onclick="toggleHighContrast()" title="Aksesibilitas Kontras Tinggi"
           class="cat-header-btn p-2 rounded-xl text-slate-500 hover:text-amber-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i class="ph-bold ph-eye text-xl"></i>
+          <i class="ph-bold ph-eye text-lg sm:text-xl"></i>
         </button>
 
         <!-- Toggle Dark/Light Theme -->
         <button id="btn-toggle-theme" title="Toggle Tema Gelap/Terang"
           class="cat-header-btn p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i class="ph-bold ph-moon text-xl dark:hidden"></i>
-          <i class="ph-bold ph-sun text-xl hidden dark:block"></i>
+          <i class="ph-bold ph-moon text-lg sm:text-xl dark:hidden"></i>
+          <i class="ph-bold ph-sun text-lg sm:text-xl hidden dark:block"></i>
         </button>
 
         <!-- Fullscreen Button -->
         <button id="btn-fullscreen" title="Layar Penuh Standar CAT"
           class="cat-header-btn p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition hidden sm:inline-flex">
-          <i class="ph-bold ph-corners-out text-xl"></i>
+          <i class="ph-bold ph-corners-out text-lg sm:text-xl"></i>
         </button>
 
         <div id="header-divider-right" class="h-6 w-[1px] bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:block"></div>
 
-        <!-- Google User / Profile Container (Shown when logged in) -->
-        <div id="user-profile-header" class="hidden items-center gap-2 pl-1 cursor-pointer"
-          onclick="openProfileModal()">
-          <div id="user-avatar-badge"
-            class="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold flex items-center justify-center text-xs overflow-hidden border border-blue-300 dark:border-blue-700 transition-all duration-300">
-            IP
+        <!-- PROFILE: BULATAN & DROPDOWN AJA (INFO TULISAN DI-HIDE) -->
+        <div class="relative" id="profile-dropdown-wrapper">
+          <button id="btn-profile-avatar" onclick="toggleProfileDropdown(event)" type="button"
+            title="Menu Akun & Profil"
+            class="relative flex items-center justify-center rounded-full p-0.5 hover:ring-2 hover:ring-blue-500/40 focus:outline-hidden transition active:scale-95">
+            <div id="user-avatar-badge"
+              class="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold flex items-center justify-center text-xs overflow-hidden border border-blue-300 dark:border-blue-700 shadow-xs transition-all duration-300">
+              <i class="ph-bold ph-user text-base"></i>
+            </div>
+            <!-- Online status indicator dot -->
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
+          </button>
+
+          <!-- Hidden fallbacks for legacy references -->
+          <div id="user-profile-header" class="hidden"></div>
+          <div id="user-profile-text" class="hidden">
+            <span id="user-display-name">Calon ASN</span>
+            <span id="user-formasi-badge">Formasi Umum</span>
           </div>
-          <div id="user-profile-text" class="hidden md:block text-left transition-all duration-300">
-            <span id="user-display-name"
-              class="text-xs font-semibold block text-slate-800 dark:text-slate-200 leading-tight">Calon ASN</span>
-            <span id="user-formasi-badge" class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Formasi
-              Umum</span>
+          <div id="header-google-login-btn" class="hidden">
+            <div id="header-g_id_signin"></div>
+          </div>
+
+          <!-- Sleek Profile Dropdown Menu -->
+          <div id="profile-dropdown-menu"
+            class="hidden absolute right-0 mt-2.5 w-64 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl py-2 z-50 text-slate-700 dark:text-slate-200 animate-slide-up">
+            
+            <!-- User Summary Header inside Dropdown -->
+            <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+              <div class="flex items-center gap-3">
+                <div id="dropdown-avatar-preview"
+                  class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold flex items-center justify-center text-sm shrink-0 border border-blue-200 dark:border-blue-700 overflow-hidden">
+                  <i class="ph-bold ph-user text-lg"></i>
+                </div>
+                <div class="min-w-0 flex-1 text-left">
+                  <div id="dropdown-user-name" class="font-bold text-xs truncate text-slate-900 dark:text-slate-100">Calon ASN</div>
+                  <div id="dropdown-user-email" class="text-[11px] text-slate-400 truncate">Peserta Mandiri</div>
+                  <span id="dropdown-formasi-badge" class="inline-block mt-1 text-[9px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 font-bold border border-emerald-200 dark:border-emerald-800">Formasi Umum</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Links -->
+            <div class="py-1 text-xs">
+              <button onclick="openProfileModal(); toggleProfileDropdown(false);"
+                class="w-full px-4 py-2 text-left flex items-center gap-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                <i class="ph-bold ph-user-gear text-base text-blue-600 dark:text-blue-400"></i>
+                <span>Atur Profil & Formasi</span>
+              </button>
+              <button onclick="switchView('riwayat'); toggleProfileDropdown(false);"
+                class="w-full px-4 py-2 text-left flex items-center gap-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                <i class="ph-bold ph-clock-counter-clockwise text-base text-amber-500"></i>
+                <span>Riwayat Sesi Ujian</span>
+              </button>
+              <button onclick="switchView('analitik'); toggleProfileDropdown(false);"
+                class="w-full px-4 py-2 text-left flex items-center gap-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                <i class="ph-bold ph-chart-line-up text-base text-emerald-500"></i>
+                <span>Analitik & Metrik Performa</span>
+              </button>
+              <button onclick="switchView('pengaturan'); toggleProfileDropdown(false);"
+                class="w-full px-4 py-2 text-left flex items-center gap-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                <i class="ph-bold ph-sliders-horizontal text-base text-indigo-500"></i>
+                <span>Pengaturan Akun</span>
+              </button>
+            </div>
+
+            <!-- Action: Login / Logout -->
+            <div class="p-2 border-t border-slate-100 dark:border-slate-800">
+              <button id="dropdown-btn-logout" onclick="logoutGoogleAccount(); toggleProfileDropdown(false);"
+                class="hidden w-full px-3 py-2 rounded-xl text-left text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition flex items-center gap-2">
+                <i class="ph-bold ph-sign-out text-base"></i>
+                <span>Keluar Akun Google</span>
+              </button>
+              <button id="dropdown-btn-login" onclick="openProfileModal(); toggleProfileDropdown(false);"
+                class="w-full px-3 py-2 rounded-xl text-center text-xs font-bold bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900 text-blue-600 dark:text-blue-400 transition flex items-center justify-center gap-1.5">
+                <i class="ph-bold ph-sign-in text-base"></i>
+                <span>Masuk Akun Google</span>
+              </button>
+            </div>
+
           </div>
         </div>
 
-        <!-- Google Login Button Header Container (Shown when NOT logged in) -->
-        <div id="header-google-login-btn" class="flex items-center">
-          <div id="header-g_id_signin"></div>
-        </div>
-
-        <!-- Tombol Menu Hamburger Mobile -->
-        <button id="btn-mobile-menu" onclick="toggleMobileMenu()" title="Buka Menu Navigasi"
-          class="md:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i class="ph-bold ph-list text-2xl"></i>
+        <!-- Tombol Menu Hamburger Mobile (Hidden permanen karena navigasi sudah di bottom bar) -->
+        <button id="btn-mobile-menu" class="hidden">
         </button>
 
       </div>
@@ -4364,7 +4415,7 @@
   </div>
 
   <!-- Application Engine -->
-  <script src="js/app.js?v=2027_v58"></script>
+  <script src="js/app.js?v=2027_v59"></script>
 
   <!-- MODAL PERSETUJUAN PRIVASI & CACHE EVALUASI (SETUJUI 1x SELAMANYA) -->
   <div id="modal-cache-consent"

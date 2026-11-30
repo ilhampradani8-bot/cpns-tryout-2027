@@ -404,6 +404,14 @@ function updateProfileHeader() {
   const userHeaderContainer = document.getElementById('user-profile-header');
   const googleBtnContainer = document.getElementById('header-google-login-btn');
 
+  // Dropdown Elements
+  const dropdownName = document.getElementById('dropdown-user-name');
+  const dropdownEmail = document.getElementById('dropdown-user-email');
+  const dropdownBadge = document.getElementById('dropdown-formasi-badge');
+  const dropdownAvatar = document.getElementById('dropdown-avatar-preview');
+  const btnLogout = document.getElementById('dropdown-btn-logout');
+  const btnLogin = document.getElementById('dropdown-btn-login');
+
   const isLoggedIn = !!(userProfile.isGoogleAuth && userProfile.email);
 
   if (userHeaderContainer && googleBtnContainer) {
@@ -415,46 +423,67 @@ function updateProfileHeader() {
       userHeaderContainer.classList.add('hidden');
       userHeaderContainer.classList.remove('flex');
       googleBtnContainer.classList.remove('hidden');
-
-      // Render tombol Sign In Google resmi di header jika belum ada
-      const targetG = document.getElementById('header-g_id_signin');
-      if (targetG && window.google && google.accounts && google.accounts.id) {
-        targetG.innerHTML = '';
-        google.accounts.id.renderButton(targetG, {
-          theme: 'outline',
-          size: 'small',
-          shape: 'pill',
-          text: 'signin_with',
-          logo_alignment: 'left'
-        });
-      }
     }
   }
 
-  if (nameEl) nameEl.textContent = userProfile.name || 'Calon ASN';
-
-  if (badgeEl) {
-    if (userProfile.formasi === 'DISABILITAS') {
-      badgeEl.textContent = 'Formasi Disabilitas (130m)';
-      badgeEl.className = 'text-[10px] text-amber-600 dark:text-amber-400 font-bold';
-    } else if (userProfile.formasi === 'CUMLAUDE') {
-      badgeEl.textContent = 'Formasi Cumlaude';
-      badgeEl.className = 'text-[10px] text-indigo-600 dark:text-indigo-400 font-bold';
-    } else if (userProfile.formasi === 'PAPUA_3T') {
-      badgeEl.textContent = 'Formasi 3T / Papua';
-      badgeEl.className = 'text-[10px] text-rose-600 dark:text-rose-400 font-bold';
-    } else {
-      badgeEl.textContent = 'Formasi Umum';
-      badgeEl.className = 'text-[10px] text-emerald-600 dark:text-emerald-400 font-medium';
-    }
-  }
-
+  // Update Avatar Bulatan di Navbar
   if (avatarBadge) {
     if (userProfile.avatar) {
       avatarBadge.innerHTML = `<img src="${userProfile.avatar}" alt="Avatar" class="w-full h-full object-cover rounded-full">`;
-    } else {
-      const initials = (userProfile.name || 'IP').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+    } else if (userProfile.name && userProfile.name !== 'Calon ASN Hebat') {
+      const initials = userProfile.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
       avatarBadge.textContent = initials || 'IP';
+    } else {
+      avatarBadge.innerHTML = `<i class="ph-bold ph-user text-base"></i>`;
+    }
+  }
+
+  // Update Avatar di Preview Dropdown
+  if (dropdownAvatar) {
+    if (userProfile.avatar) {
+      dropdownAvatar.innerHTML = `<img src="${userProfile.avatar}" alt="Avatar" class="w-full h-full object-cover rounded-full">`;
+    } else if (userProfile.name && userProfile.name !== 'Calon ASN Hebat') {
+      const initials = userProfile.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+      dropdownAvatar.textContent = initials || 'IP';
+    } else {
+      dropdownAvatar.innerHTML = `<i class="ph-bold ph-user text-lg"></i>`;
+    }
+  }
+
+  if (dropdownName) dropdownName.textContent = userProfile.name || 'Calon ASN';
+  if (dropdownEmail) dropdownEmail.textContent = userProfile.email || 'Peserta Mandiri (Offline)';
+  if (nameEl) nameEl.textContent = userProfile.name || 'Calon ASN';
+
+  let formasiText = 'Formasi Umum';
+  let formasiClass = 'inline-block mt-1 text-[9px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 font-bold border border-emerald-200 dark:border-emerald-800';
+
+  if (userProfile.formasi === 'DISABILITAS') {
+    formasiText = 'Formasi Disabilitas (130m)';
+    formasiClass = 'inline-block mt-1 text-[9px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 font-bold border border-amber-200 dark:border-amber-800';
+  } else if (userProfile.formasi === 'CUMLAUDE') {
+    formasiText = 'Formasi Cumlaude';
+    formasiClass = 'inline-block mt-1 text-[9px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 font-bold border border-indigo-200 dark:border-indigo-800';
+  } else if (userProfile.formasi === 'PAPUA_3T') {
+    formasiText = 'Formasi 3T / Papua';
+    formasiClass = 'inline-block mt-1 text-[9px] px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 font-bold border border-rose-200 dark:border-rose-800';
+  }
+
+  if (dropdownBadge) {
+    dropdownBadge.textContent = formasiText;
+    dropdownBadge.className = formasiClass;
+  }
+  if (badgeEl) {
+    badgeEl.textContent = formasiText;
+    badgeEl.className = 'text-[10px] text-emerald-600 dark:text-emerald-400 font-medium';
+  }
+
+  if (btnLogout && btnLogin) {
+    if (isLoggedIn) {
+      btnLogout.classList.remove('hidden');
+      btnLogin.classList.add('hidden');
+    } else {
+      btnLogout.classList.add('hidden');
+      btnLogin.classList.remove('hidden');
     }
   }
 
@@ -519,6 +548,34 @@ function updateProfileHeader() {
     }
   }
 }
+
+// TOGGLE PROFILE DROPDOWN MENU
+function toggleProfileDropdown(eOrForce) {
+  if (eOrForce && typeof eOrForce.stopPropagation === 'function') {
+    eOrForce.stopPropagation();
+  }
+  const menu = document.getElementById('profile-dropdown-menu');
+  if (!menu) return;
+
+  if (typeof eOrForce === 'boolean') {
+    if (eOrForce) {
+      menu.classList.remove('hidden');
+    } else {
+      menu.classList.add('hidden');
+    }
+  } else {
+    menu.classList.toggle('hidden');
+  }
+}
+
+// Global click-outside listener to close profile dropdown
+document.addEventListener('click', function (event) {
+  const wrapper = document.getElementById('profile-dropdown-wrapper');
+  const menu = document.getElementById('profile-dropdown-menu');
+  if (wrapper && menu && !wrapper.contains(event.target)) {
+    menu.classList.add('hidden');
+  }
+});
 
 function logoutGoogleAccount() {
   if (!confirm('Apakah Anda yakin ingin keluar dari akun Google?')) return;
@@ -3423,7 +3480,7 @@ function switchToScreen(screenName) {
   if (screenName === 'lobby') {
     lobby.classList.remove('hidden');
     if (navTabs) navTabs.classList.remove('hidden');
-    if (btnMobileMenu) btnMobileMenu.classList.remove('hidden');
+    if (btnMobileMenu) btnMobileMenu.classList.add('hidden');
     if (mobileCurvedNav) {
       mobileCurvedNav.classList.remove('hidden');
       syncCurvedMobileNav(activeLobbyView);
@@ -3431,7 +3488,7 @@ function switchToScreen(screenName) {
   } else if (screenName === 'confirmation') {
     if (confirmation) confirmation.classList.remove('hidden');
     if (navTabs) navTabs.classList.remove('hidden');
-    if (btnMobileMenu) btnMobileMenu.classList.remove('hidden');
+    if (btnMobileMenu) btnMobileMenu.classList.add('hidden');
     if (mobileCurvedNav) {
       mobileCurvedNav.classList.remove('hidden');
       syncCurvedMobileNav(activeLobbyView);
@@ -3448,7 +3505,7 @@ function switchToScreen(screenName) {
   } else if (screenName === 'result') {
     result.classList.remove('hidden');
     if (navTabs) navTabs.classList.remove('hidden');
-    if (btnMobileMenu) btnMobileMenu.classList.remove('hidden');
+    if (btnMobileMenu) btnMobileMenu.classList.add('hidden');
     if (mobileCurvedNav) {
       mobileCurvedNav.classList.remove('hidden');
       syncCurvedMobileNav(activeLobbyView);
