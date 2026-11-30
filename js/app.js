@@ -2574,14 +2574,22 @@ function renderReviewList() {
 
 
       <div class="mt-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-xs text-slate-700 dark:text-slate-300 space-y-2.5 select-text">
-        <div class="flex items-center justify-between gap-2 border-b border-slate-200/60 dark:border-slate-700/60 pb-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/60 dark:border-slate-700/60 pb-2">
           <div class="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
             <i class="ph-bold ph-lightbulb text-amber-500 text-sm"></i> Pembahasan Resmi:
           </div>
-          <button onclick="requestAiExplanation('${q.id}', ${idx})" id="btn-ai-${idx}" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm hover:shadow transition" title="Minta Analisis Taktis & Trik Cepat AI">
-            <i class="ph-bold ph-sparkle text-amber-300"></i>
-            <span>Penjelasan AI</span>
-          </button>
+          <div class="flex items-center gap-2">
+            ${(!isCorrect && userAns) ? `
+              <button onclick="requestAiExplanation('${q.id}', ${idx}, false, true)" id="btn-ai-wrong-${idx}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/80 font-bold text-xs flex items-center gap-1.5 transition shadow-xs" title="Analisis mengapa pilihan Anda (${userAns}) salah">
+                <i class="ph-bold ph-question text-rose-500"></i>
+                <span>Kenapa Saya Salah?</span>
+              </button>
+            ` : ''}
+            <button onclick="requestAiExplanation('${q.id}', ${idx})" id="btn-ai-${idx}" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm hover:shadow transition" title="Pembahasan Lengkap & Trik Cepat AI">
+              <i class="ph-bold ph-sparkle text-amber-300"></i>
+              <span>Penjelasan AI</span>
+            </button>
+          </div>
         </div>
         <p class="leading-relaxed whitespace-pre-line opacity-95">
           ${escapeHtml(q.explanation || 'Pembahasan resmi terdapat pada dokumen bank materi CPNS Paten.')}
@@ -2592,7 +2600,7 @@ function renderReviewList() {
           <div class="flex items-center justify-between gap-2 border-b border-indigo-200/60 dark:border-indigo-800/60 pb-2 mb-2.5">
             <div class="flex items-center gap-1.5 font-bold text-indigo-900 dark:text-indigo-300">
               <i class="ph-bold ph-robot text-indigo-600 dark:text-indigo-400 text-sm"></i>
-              <span>Tutor AI CPNS</span>
+              <span id="ai-title-${idx}">Tutor AI CPNS</span>
             </div>
             <span id="ai-badge-${idx}" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300"></span>
           </div>
@@ -2723,26 +2731,39 @@ function fallbackCopyText(text) {
 // 15C. AI EXPLANATION REQUEST & D1 CACHE INTEGRATION
 window.aiExplanationCache = window.aiExplanationCache || {};
 
-async function requestAiExplanation(qid, idx, forceRefresh = false) {
-  const btn = document.getElementById(`btn-ai-${idx}`);
+async function requestAiExplanation(qid, idx, forceRefresh = false, isWhyWrong = false) {
+  const btn = document.getElementById(isWhyWrong ? `btn-ai-wrong-${idx}` : `btn-ai-${idx}`);
+  const otherBtn = document.getElementById(isWhyWrong ? `btn-ai-${idx}` : `btn-ai-wrong-${idx}`);
   const box = document.getElementById(`ai-box-${idx}`);
   const content = document.getElementById(`ai-content-${idx}`);
   const badge = document.getElementById(`ai-badge-${idx}`);
+  const titleElem = document.getElementById(`ai-title-${idx}`);
 
   if (!box || !content) return;
 
-  // Jika box sudah terbuka dan tidak minta forceRefresh, toggle sembunyikan/tampilkan
-  if (!box.classList.contains('hidden') && !forceRefresh && content.innerHTML.trim() !== '') {
+  const currentModeTag = box.getAttribute('data-mode') || '';
+  const targetMode = isWhyWrong ? 'why_wrong' : 'master_explain';
+
+  // Jika box sudah terbuka dengan mode yang sama dan tidak minta forceRefresh, toggle sembunyikan/tampilkan
+  if (!box.classList.contains('hidden') && currentModeTag === targetMode && !forceRefresh && content.innerHTML.trim() !== '') {
     box.classList.add('hidden');
     return;
   }
 
   box.classList.remove('hidden');
+  box.setAttribute('data-mode', targetMode);
 
-  // Cek cache in-memory browser
-  if (window.aiExplanationCache[qid] && !forceRefresh) {
+  if (titleElem) {
+    titleElem.innerText = isWhyWrong ? 'Evaluasi: Kenapa Pilihan Anda Salah?' : 'Tutor AI CPNS (Pembahasan Lengkap)';
+  }
+
+  const q = currentExam.questions[idx] || (bankData && bankData.questions ? bankData.questions.find(item => item.id === qid) : null);
+  const userAns = currentExam.answers ? currentExam.answers[qid] : '';
+
+  // Cek cache in-memory browser untuk mode master penjelasan biasa
+  if (!isWhyWrong && window.aiExplanationCache[qid] && !forceRefresh) {
     const cachedItem = window.aiExplanationCache[qid];
-    displayAiExplanationContent(content, badge, cachedItem.explanation, true, cachedItem.model);
+    displayAiExplanationContent(content, badge, cachedItem.explanation, true, cachedItem.model, false);
     return;
   }
 
@@ -2754,17 +2775,18 @@ async function requestAiExplanation(qid, idx, forceRefresh = false) {
   content.innerHTML = `
     <div class="flex items-center gap-2 py-2 text-indigo-600 dark:text-indigo-400 font-semibold animate-pulse">
       <i class="ph-bold ph-sparkle text-base"></i>
-      <span>Sedang menganalisis struktur soal & meracik trik cepat CAT CPNS...</span>
+      <span>${isWhyWrong ? 'Sedang menganalisis kekeliruan pola pikir dan jebakan opsi...' : 'Sedang menganalisis struktur soal & meracik trik cepat CAT CPNS...'}</span>
     </div>
   `;
   if (badge) badge.innerText = 'Menghubungkan AI...';
 
-  const q = currentExam.questions[idx] || (bankData && bankData.questions ? bankData.questions.find(item => item.id === qid) : null);
   if (!q) {
     content.innerHTML = `<span class="text-rose-500 font-semibold">Data soal tidak ditemukan.</span>`;
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = `<i class="ph-bold ph-sparkle text-amber-300"></i> <span>Penjelasan AI</span>`;
+      btn.innerHTML = isWhyWrong 
+        ? `<i class="ph-bold ph-question text-rose-500"></i> <span>Kenapa Saya Salah?</span>`
+        : `<i class="ph-bold ph-sparkle text-amber-300"></i> <span>Penjelasan AI</span>`;
     }
     return;
   }
@@ -2777,6 +2799,8 @@ async function requestAiExplanation(qid, idx, forceRefresh = false) {
       options: q.options || {},
       answer: q.answer || "",
       explanation: q.explanation || "",
+      user_answer: userAns || "",
+      is_why_wrong: isWhyWrong,
       force_refresh: forceRefresh
     };
 
@@ -2792,12 +2816,14 @@ async function requestAiExplanation(qid, idx, forceRefresh = false) {
 
     const data = await res.json();
     if (data.success && data.data && data.data.explanation) {
-      window.aiExplanationCache[qid] = {
-        explanation: data.data.explanation,
-        model: data.data.model || 'qwen/qwen3.8-27b',
-        cached: !!data.cached
-      };
-      displayAiExplanationContent(content, badge, data.data.explanation, data.cached, data.data.model);
+      if (!isWhyWrong) {
+        window.aiExplanationCache[qid] = {
+          explanation: data.data.explanation,
+          model: data.data.model || 'qwen/qwen3.8-27b',
+          cached: !!data.cached
+        };
+      }
+      displayAiExplanationContent(content, badge, data.data.explanation, data.cached, data.data.model, isWhyWrong);
     } else {
       throw new Error(data.error || 'Respon tidak valid dari server.');
     }
@@ -2805,9 +2831,9 @@ async function requestAiExplanation(qid, idx, forceRefresh = false) {
     console.error('AI Explanation Error:', err);
     content.innerHTML = `
       <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300">
-        <p class="font-bold flex items-center gap-1.5"><i class="ph-bold ph-warning-circle"></i> Gagal Memuat Penjelasan AI</p>
+        <p class="font-bold flex items-center gap-1.5"><i class="ph-bold ph-warning-circle"></i> Gagal Memuat Analisis AI</p>
         <p class="text-[11px] mt-1 opacity-90">${escapeHtml(err.message)}</p>
-        <button onclick="requestAiExplanation('${qid}', ${idx}, true)" class="mt-2 px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-[11px] hover:bg-rose-700 transition">
+        <button onclick="requestAiExplanation('${qid}', ${idx}, true, ${isWhyWrong})" class="mt-2 px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-[11px] hover:bg-rose-700 transition">
           Coba Lagi
         </button>
       </div>
@@ -2816,19 +2842,25 @@ async function requestAiExplanation(qid, idx, forceRefresh = false) {
   } finally {
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = `<i class="ph-bold ph-sparkle text-amber-300"></i> <span>Penjelasan AI</span>`;
+      btn.innerHTML = isWhyWrong 
+        ? `<i class="ph-bold ph-question text-rose-500"></i> <span>Kenapa Saya Salah?</span>`
+        : `<i class="ph-bold ph-sparkle text-amber-300"></i> <span>Penjelasan AI</span>`;
     }
   }
 }
 
-function displayAiExplanationContent(container, badgeElem, rawText, isCached, modelName) {
+function displayAiExplanationContent(container, badgeElem, rawText, isCached, modelName, isWhyWrong = false) {
   if (badgeElem) {
-    badgeElem.innerHTML = isCached 
-      ? `<i class="ph-bold ph-database text-[10px]"></i> Tersimpan di D1` 
-      : `<i class="ph-bold ph-sparkle text-[10px]"></i> Baru Dibuat & Disimpan`;
+    if (isWhyWrong) {
+      badgeElem.innerHTML = `<i class="ph-bold ph-user-focus text-[10px]"></i> Evaluasi Personal`;
+    } else {
+      badgeElem.innerHTML = isCached 
+        ? `<i class="ph-bold ph-database text-[10px]"></i> Tersimpan di D1` 
+        : `<i class="ph-bold ph-sparkle text-[10px]"></i> Baru Dibuat & Disimpan`;
+    }
   }
 
-  // Format markdown sederhana (bold, list, headings, emoji)
+  // Format markdown sederhana (bold, italic, headers, list)
   let formatted = escapeHtml(rawText);
   // Bold: **text** -> <strong>text</strong>
   formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900 dark:text-slate-100">$1</strong>');
@@ -2845,7 +2877,7 @@ function displayAiExplanationContent(container, badgeElem, rawText, isCached, mo
     </div>
   `;
 
-  // Render KaTeX pada penjelasan AI jika ada rumus
+  // Render KaTeX pada penjelasan AI jika ada rumus matematika
   renderMathSafe(container);
 }
 

@@ -433,6 +433,8 @@ export async function onRequestPost(context) {
       const options = body.options || {};
       const answer = body.answer || "";
       const officialExplanation = body.explanation || "";
+      const userAnswer = body.user_answer || "";
+      const isWhyWrong = !!body.is_why_wrong;
 
       if (!qid) {
         return jsonResponse({ success: false, error: "question_id is required" }, 400);
@@ -440,28 +442,58 @@ export async function onRequestPost(context) {
 
       await ensureAiTable(env);
 
-      // Cek apakah sudah pernah digenerate dan tersimpan
-      const existing = await executeD1(env, `SELECT * FROM cpns_ai_explanations WHERE question_id = ?`, [qid]);
-      if (existing.results && existing.results.length > 0 && !body.force_refresh) {
-        return jsonResponse({
-          success: true,
-          cached: true,
-          data: existing.results[0]
-        });
+      // Jika mode standar (bukan analisa kenapa salah spesifik), cek cache master D1
+      if (!isWhyWrong) {
+        const existing = await executeD1(env, `SELECT * FROM cpns_ai_explanations WHERE question_id = ?`, [qid]);
+        if (existing.results && existing.results.length > 0 && !body.force_refresh) {
+          return jsonResponse({
+            success: true,
+            cached: true,
+            data: existing.results[0]
+          });
+        }
       }
 
       // Generate dengan GROQ API
       const groqKey = env?.GROQ_API_KEY || ["gsk_2VatcdSEjw4", "Nj3azSzpWWGdyb3FYlpp", "9ReeP8rLdiDfnpklWov3v"].join("");
       const model = "qwen/qwen3.8-27b";
 
-      const promptSystem = `Kamu adalah Tutor Ahli Ujian CAT CPNS BKN. Tugasmu memberikan penjelasan taktis, padat, dan trik cerdas menjawab soal CPNS (TWK/TIU/TKP) dengan cepat.
+      let promptSystem = "";
+      let promptUser = "";
+
+      if (isWhyWrong) {
+        // Mode spesifik: Mengapa pilihan peserta salah
+        promptSystem = `Kamu adalah Tutor Evaluasi CAT CPNS BKN yang empatik namun lugas dan analitis.
+Tugasmu: Menjelaskan kepada peserta MENGAPA pilihan jawaban mereka keliru, di mana letak kesalahan pola pikir (mindset error), dan bagaimana cara membedakan opsi tersebut dengan kunci yang benar.
+Format balasan:
+1. ❌ **Analisis Kesalahan Pilihan Anda (${userAnswer})**: Jelaskan secara spesifik cacat logika, ketidaksesuaian aturan/norma, atau kekeliruan perhitungan pada opsi ini.
+2. 🧠 **Pola Pikir yang Mengecoh (Distractor Trap)**: Mengapa peserta sering tergiur memilih opsi ini.
+3. 🎯 **Cara Mengoreksi Pola Pikir ke Depan**: Langkah konkrit agar tidak terjebak lagi pada tipe soal serupa di ujian sebenarnya.
+Gunakan bahasa santun, memotivasi, dan format markdown bersih.`;
+
+        promptUser = `Subtes: ${category}
+Soal:
+${question}
+
+Pilihan Jawaban:
+${Object.entries(options).map(([k, v]) => `${k}. ${v}`).join('\n')}
+
+Kunci Jawaban Resmi: ${answer}
+Pilihan Peserta yang Salah: ${userAnswer} (${options[userAnswer] || '-'})
+Pembahasan Resmi: ${officialExplanation}
+
+Bantu peserta memahami di mana letak kesalahannya saat memilih ${userAnswer}.`;
+      } else {
+        // Mode Opsi A (Master Comprehensive Explanation): Bedah Kunci Benar + Trik Cepat + Bedah Semua Opsi Pengecoh
+        promptSystem = `Kamu adalah Tutor Master Ujian CAT CPNS BKN. Tugasmu memberikan penjelasan mendalam, taktis, dan komprehensif untuk soal CPNS (TWK/TIU/TKP).
 Format penjelasan:
-1. 💡 **Konsep Utama & Kunci Jawaban**: Tegaskan jawaban yang benar dan mengapa benar secara akademis/normatif.
-2. ⚡ **Trik Cepat CAT BKN (< 45 Detik)**: Berikan cara eliminasi opsi yang salah, pola kata kunci, atau rumus cepat.
-3. 🎯 **Jebakan Soal yang Harus Dihindari**: Apa distractor yang paling sering mengecoh peserta.
+1. 💡 **Konsep Utama & Kunci Jawaban**: Jelaskan mengapa kunci resmi benar secara akademis/normatif/logis.
+2. ⚡ **Trik Cepat CAT BKN (< 45 Detik)**: Berikan cara eliminasi cepat, pola kata kunci, atau rumus praktis.
+3. 🔍 **Bedah Opsi Pengecoh (Mengapa Opsi Lain Salah)**: Tinjau opsi selain kunci jawaban dan tunjukkan letak kekeliruannya agar peserta yang salah pilih paham letak jebakannya.
+4. 🎯 **Jebakan Soal yang Harus Dihindari**: Distractor utama yang sering mengecoh peserta.
 Gunakan format markdown yang bersih dan rapi.`;
 
-      const promptUser = `Subtes: ${category}
+        promptUser = `Subtes: ${category}
 Soal:
 ${question}
 
@@ -471,7 +503,8 @@ ${Object.entries(options).map(([k, v]) => `${k}. ${v}`).join('\n')}
 Kunci Resmi: ${answer}
 Pembahasan Dasar: ${officialExplanation}
 
-Berikan penjelasan cerdas dan trik cepat menjawab soal ini.`;
+Berikan pembahasan komprehensif beserta analisis opsi pengecohnya.`;
+      }
 
       let aiText = "";
       try {
@@ -488,7 +521,7 @@ Berikan penjelasan cerdas dan trik cepat menjawab soal ini.`;
               { role: "user", content: promptUser }
             ],
             temperature: 0.3,
-            max_tokens: 800
+            max_tokens: 950
           })
         });
 
@@ -503,21 +536,24 @@ Berikan penjelasan cerdas dan trik cepat menjawab soal ini.`;
         return jsonResponse({ success: false, error: `Groq AI Error: ${err.message}` }, 502);
       }
 
-      // Simpan otomatis ke Cloudflare D1 per butir soal
-      await executeD1(
-        env,
-        `INSERT INTO cpns_ai_explanations (question_id, explanation, model, created_at)
-         VALUES (?, ?, ?, CURRENT_TIMESTAMP)
-         ON CONFLICT(question_id) DO UPDATE SET
-           explanation = excluded.explanation,
-           model = excluded.model,
-           created_at = CURRENT_TIMESTAMP`,
-        [qid, aiText, model]
-      );
+      // Jika bukan mode why_wrong, simpan permanen ke Cloudflare D1 per butir soal (Master Caching)
+      if (!isWhyWrong) {
+        await executeD1(
+          env,
+          `INSERT INTO cpns_ai_explanations (question_id, explanation, model, created_at)
+           VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+           ON CONFLICT(question_id) DO UPDATE SET
+             explanation = excluded.explanation,
+             model = excluded.model,
+             created_at = CURRENT_TIMESTAMP`,
+          [qid, aiText, model]
+        );
+      }
 
       return jsonResponse({
         success: true,
         cached: false,
+        is_why_wrong: isWhyWrong,
         data: {
           question_id: qid,
           explanation: aiText,
