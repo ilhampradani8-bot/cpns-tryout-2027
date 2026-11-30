@@ -12,14 +12,6 @@
     <priority>1.0</priority>
   </url>
 
-  <!-- Pustaka Sumber E-Book & PDF Kisi-kisi Resmi BKN -->
-  <url>
-    <loc>https://tryout.ilhampradani.me/sumber</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
   <!-- Galeri Soal Figural Visual TIU 2027 -->
   <url>
     <loc>https://tryout.ilhampradani.me/galeri-figural</loc>

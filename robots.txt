@@ -4,6 +4,7 @@ Allow: /images/
 Allow: /pdf/
 Allow: /css/
 Allow: /js/
+Disallow: /sumber
 Disallow: /data/
 Disallow: /data/*.json
 Disallow: /api/
