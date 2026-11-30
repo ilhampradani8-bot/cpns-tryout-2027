@@ -1413,6 +1413,20 @@ function selectBalancedTIUQuestions(requiredCount, options = {}) {
 }
 
 // 7. START EXAM / PAKET UJIAN DENGAN PARAMETER KUSTOM & PRE-EXAM LOGIC
+function startSpeedDrill(subtestCategory = 'TWK') {
+  const limits = { 'TWK': 45, 'TIU': 50, 'TKP': 40 };
+  const perQSec = limits[subtestCategory] || 45;
+  const qCount = 15; // 15 Soal tantangan kilat per sesi
+
+  startExam(`speed_drill_${subtestCategory.toLowerCase()}`, {
+    targetQCount: qCount,
+    isSpeedDrill: true,
+    perQuestionLimit: perQSec,
+    durationMinutes: Math.ceil((qCount * perQSec) / 60),
+    speedCategory: subtestCategory
+  });
+}
+
 function startExam(packetType, customOptions = {}) {
   if (currentExam && currentExam.timerInterval) {
     clearInterval(currentExam.timerInterval);
@@ -1423,6 +1437,8 @@ function startExam(packetType, customOptions = {}) {
     return;
   }
 
+  const isSpeedDrill = !!customOptions.isSpeedDrill;
+  const perQuestionLimit = customOptions.perQuestionLimit || (customOptions.speedCategory === 'TIU' ? 50 : (customOptions.speedCategory === 'TKP' ? 40 : 45));
   const isDisabilitas = userProfile.formasi === 'DISABILITAS';
   const isUntimed = !!customOptions.isUntimed;
   const durationMinutes = isUntimed ? 0 : (customOptions.durationMinutes || (isDisabilitas ? 130 : 100));
@@ -1434,8 +1450,11 @@ function startExam(packetType, customOptions = {}) {
 
   let questions = [];
 
-  // Mode Latihan Terarah Spesifik Sub-Jenis Soal (Drill)
-  if (packetType.startsWith('drill_')) {
+  // Mode Khusus Speed Drill (Kuis Kilat Langsung Pembahasan)
+  if (isSpeedDrill) {
+    const cat = customOptions.speedCategory || 'TWK';
+    questions = selectQuestionsForCategory(cat, targetQCount || 15, { remedialOnly: false, editionMode: 'all', includeMastered: true, subtype: 'ALL' });
+  } else if (packetType.startsWith('drill_')) {
     let cat = 'TIU';
     if (packetType === 'drill_pilar_negara' || packetType === 'drill_integritas') {
       cat = 'TWK';
@@ -1502,6 +1521,8 @@ function startExam(packetType, customOptions = {}) {
 
   currentExam = {
     packetType: packetType,
+    isSpeedDrill: isSpeedDrill,
+    perQuestionLimit: perQuestionLimit,
     customOptions: customOptions,
     questions: questions,
     currentIndex: 0,
@@ -1719,6 +1740,17 @@ function renderCurrentQuestion() {
   const checkRagu = document.getElementById('check-ragu');
   checkRagu.checked = !!currentExam.ragu[q.id];
 
+  // Sembunyikan atau reset box feedback speed drill saat berpindah soal
+  const feedbackEl = document.getElementById('speed-drill-feedback');
+  if (feedbackEl) {
+    if (currentExam.isSpeedDrill && currentExam.answers[q.id]) {
+      showSpeedDrillFeedback(q, currentExam.answers[q.id]);
+    } else {
+      feedbackEl.classList.add('hidden');
+      feedbackEl.innerHTML = '';
+    }
+  }
+
   // Options Container
   const optContainer = document.getElementById('options-container');
   optContainer.innerHTML = '';
@@ -1732,23 +1764,39 @@ function renderCurrentQuestion() {
     const optText = q.options[optKey];
     const isSelected = currentAns === optKey;
 
+    // Di mode speed drill, jika sudah dijawab, warnai opsi kunci hijau & opsi salah merah
+    let speedDrillClass = '';
+    let iconIndicator = '';
+    if (currentExam.isSpeedDrill && currentAns) {
+      if (optKey === q.answer) {
+        speedDrillClass = 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 ring-2 ring-emerald-400';
+        iconIndicator = `<i class="ph-bold ph-check text-emerald-600 text-base ml-auto"></i>`;
+      } else if (isSelected && optKey !== q.answer) {
+        speedDrillClass = 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 ring-2 ring-rose-400';
+        iconIndicator = `<i class="ph-bold ph-x text-rose-600 text-base ml-auto"></i>`;
+      }
+    }
+
     const btn = document.createElement('div');
-    btn.className = `group flex items-start gap-4 p-4 rounded-2xl border-2 transition-all cursor-pointer no-select ${isSelected
-      ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 shadow-sm'
-      : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
-      }`;
+    btn.className = `group flex items-start gap-4 p-4 rounded-2xl border-2 transition-all cursor-pointer no-select ${
+      speedDrillClass || (isSelected
+        ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 shadow-sm'
+        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900')
+    }`;
     btn.onclick = () => selectOption(optKey);
 
     btn.innerHTML = `
-      <div class="w-9 h-9 rounded-xl font-extrabold flex items-center justify-center text-sm shrink-0 transition-colors ${isSelected
+      <div class="w-9 h-9 rounded-xl font-extrabold flex items-center justify-center text-sm shrink-0 transition-colors ${
+        speedDrillClass ? (optKey === q.answer ? 'bg-emerald-600 text-white' : (isSelected ? 'bg-rose-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500')) : (isSelected
         ? 'bg-blue-600 text-white shadow-md shadow-blue-500/30'
-        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/60 group-hover:text-blue-600'
+        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/60 group-hover:text-blue-600')
       }">
         ${optKey}
       </div>
-      <div class="text-base sm:text-lg leading-relaxed pt-1 text-slate-800 dark:text-slate-200">
+      <div class="text-base sm:text-lg leading-relaxed pt-1 text-slate-800 dark:text-slate-200 flex-1">
         ${escapeHtml(optText)}
       </div>
+      ${iconIndicator}
     `;
 
     optContainer.appendChild(btn);
@@ -1812,14 +1860,92 @@ function renderMathSafe(element) {
   }
 }
 
-// 11. SELECT OPTION & TOGGLE RAGU
+// 11. SELECT OPTION & SPEED DRILL LOGIC
 function selectOption(optKey) {
   const q = currentExam.questions[currentExam.currentIndex];
   if (!q) return;
 
+  // Jika di mode speed_drill dan sudah menjawab, kunci agar tidak diubah
+  if (currentExam.isSpeedDrill && currentExam.answers[q.id]) {
+    return;
+  }
+
   currentExam.answers[q.id] = optKey;
   saveSessionToStorage();
-  renderCurrentQuestion();
+
+  if (currentExam.isSpeedDrill) {
+    recordQuestionTimeSpent();
+    renderCurrentQuestion();
+    showSpeedDrillFeedback(q, optKey);
+  } else {
+    renderCurrentQuestion();
+  }
+}
+
+function showSpeedDrillFeedback(q, userAns) {
+  const feedbackEl = document.getElementById('speed-drill-feedback');
+  if (!feedbackEl) return;
+
+  const isTKP = q.category === 'TKP';
+  let isCorrect = false;
+  let scoreText = '';
+
+  if (isTKP) {
+    const pts = (q.points && q.points[userAns] !== undefined) ? q.points[userAns] : 3;
+    isCorrect = (pts >= 4);
+    scoreText = `Poin Anda: ${pts} dari 5`;
+  } else {
+    isCorrect = (userAns === q.answer);
+    scoreText = isCorrect ? 'Benar (+5 Poin)' : 'Salah (0 Poin)';
+  }
+
+  const timeThisQ = (currentExam.timeSpent && currentExam.timeSpent[q.id]) ? currentExam.timeSpent[q.id] : 0;
+  const timeLimit = currentExam.perQuestionLimit || 45;
+  const isOvertime = timeThisQ > timeLimit;
+
+  feedbackEl.className = `mt-4 p-4 rounded-2xl border transition-all animate-fade-in space-y-3 ${
+    isCorrect
+      ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-100'
+      : 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-100'
+  }`;
+
+  feedbackEl.classList.remove('hidden');
+
+  feedbackEl.innerHTML = `
+    <div class="flex items-center justify-between border-b ${isCorrect ? 'border-emerald-200 dark:border-emerald-800/60' : 'border-rose-200 dark:border-rose-800/60'} pb-2">
+      <div class="flex items-center gap-2 font-black text-sm">
+        <i class="ph-bold ${isCorrect ? 'ph-check-circle text-emerald-600' : 'ph-x-circle text-rose-600'} text-lg"></i>
+        <span>${isCorrect ? 'Jawaban Anda Tepat!' : 'Jawaban Anda Belum Tepat'}</span>
+        <span class="text-xs px-2 py-0.5 rounded-md ${isCorrect ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200' : 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200'} font-bold">${scoreText}</span>
+      </div>
+      <div class="text-[11px] font-bold ${isOvertime ? 'text-amber-600' : 'text-slate-500 dark:text-slate-400'} flex items-center gap-1">
+        <i class="ph-bold ph-timer"></i>
+        <span>Waktu: ${timeThisQ} detik (Batas: ${timeLimit}d)</span>
+      </div>
+    </div>
+
+    <!-- Pembahasan Singkat & Kunci Benar -->
+    <div class="space-y-1.5 text-xs text-slate-800 dark:text-slate-200">
+      <div class="font-bold flex items-center gap-1.5">
+        <span class="text-slate-500">Kunci Benar:</span>
+        <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[11px]">${q.answer}</span>
+        ${isTKP ? `<span class="text-[10px] text-slate-400 font-normal">(Opsi dengan skor 5 poin)</span>` : ''}
+      </div>
+      <p class="leading-relaxed whitespace-pre-line text-slate-700 dark:text-slate-300 bg-white/70 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+        ${escapeHtml(q.explanation || 'Pembahasan resmi sesuai kunci referensi CAT BKN.')}
+      </p>
+    </div>
+
+    <div class="pt-1 flex items-center justify-between">
+      <span class="text-[11px] text-slate-400">Pahami konsepnya lalu lanjut ke nomor berikutnya.</span>
+      <button onclick="navigateQuestion(1)" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md transition flex items-center gap-1.5">
+        <span>Soal Berikutnya</span>
+        <i class="ph-bold ph-arrow-right"></i>
+      </button>
+    </div>
+  `;
+
+  renderMathSafe(feedbackEl);
 }
 
 function toggleRaguRagu() {
@@ -2336,6 +2462,90 @@ function calculateResultsWithOfficialRules(saveSession = true) {
     if (tkpCard) tkpCard.classList.add('hidden');
   }
 
+  // Analitik Khusus Mode Speed Drill (Kuis Kilat: Kecepatan, Fokus, Ketelitian)
+  const speedMetricsCard = document.getElementById('speed-drill-metrics-card');
+  if (speedMetricsCard) {
+    if (currentExam.isSpeedDrill) {
+      speedMetricsCard.classList.remove('hidden');
+
+      let totalTime = 0;
+      let countTimed = 0;
+      let withinLimitCount = 0;
+      let correctCount = (twkCorrect + tiuCorrect + tkpTopChoice);
+      const targetSec = currentExam.perQuestionLimit || 45;
+
+      if (currentExam.timeSpent) {
+        Object.entries(currentExam.timeSpent).forEach(([qid, sec]) => {
+          if (typeof sec === 'number' && sec > 0) {
+            totalTime += sec;
+            countTimed++;
+            if (sec <= targetSec) withinLimitCount++;
+          }
+        });
+      }
+
+      const avgTime = countTimed > 0 ? Math.round(totalTime / countTimed) : targetSec;
+      const paceRatio = avgTime <= targetSec;
+      const paceDiff = Math.abs(avgTime - targetSec);
+
+      // Hitung Indeks
+      const focusIndex = Math.min(100, Math.max(30, Math.round((withinLimitCount / (totalQuestions || 1)) * 100)));
+      const accuracyIndex = Math.min(100, Math.max(0, Math.round((correctCount / (totalQuestions || 1)) * 100)));
+
+      // Render UI
+      const avgEl = document.getElementById('speed-metric-avg-time');
+      if (avgEl) avgEl.textContent = `${avgTime}s / soal`;
+
+      const paceBadge = document.getElementById('speed-metric-pace-badge');
+      const paceVal = document.getElementById('speed-metric-pace-val');
+      const paceDesc = document.getElementById('speed-metric-pace-desc');
+      if (paceVal) paceVal.textContent = `${avgTime} detik`;
+      if (paceBadge) {
+        if (avgTime < targetSec) {
+          paceBadge.className = 'font-bold text-emerald-400';
+          paceBadge.textContent = 'Cepat (Di Atas Standar)';
+        } else if (avgTime === targetSec) {
+          paceBadge.className = 'font-bold text-sky-400';
+          paceBadge.textContent = 'Ideal (Pas Standar)';
+        } else {
+          paceBadge.className = 'font-bold text-amber-400';
+          paceBadge.textContent = 'Di Bawah Standar';
+        }
+      }
+      if (paceDesc) {
+        paceDesc.innerHTML = avgTime > targetSec
+          ? `Rata-rata waktu Anda <strong>${paceDiff} detik di atas batas ideal (${targetSec}s)</strong>. Latih eliminasi opsi lebih agresif.`
+          : `Kecepatan sangat tangkas! Anda unggul <strong>${paceDiff} detik lebih cepat dari batas standar BKN (${targetSec}s)</strong>.`;
+      }
+
+      const focusVal = document.getElementById('speed-metric-focus-val');
+      const focusBadge = document.getElementById('speed-metric-focus-badge');
+      const focusDesc = document.getElementById('speed-metric-focus-desc');
+      if (focusVal) focusVal.textContent = `${focusIndex}%`;
+      if (focusBadge) {
+        focusBadge.className = focusIndex >= 75 ? 'font-bold text-emerald-400' : (focusIndex >= 50 ? 'font-bold text-sky-400' : 'font-bold text-amber-400');
+        focusBadge.textContent = focusIndex >= 75 ? 'Fokus Tinggi' : (focusIndex >= 50 ? 'Fokus Stabil' : 'Perlu Konsentrasi');
+      }
+      if (focusDesc) {
+        focusDesc.innerHTML = `${withinLimitCount} dari ${totalQuestions} soal dijawab dalam batas ketahanan ritme tanpa overthinking.`;
+      }
+
+      const accVal = document.getElementById('speed-metric-accuracy-val');
+      const accBadge = document.getElementById('speed-metric-accuracy-badge');
+      const accDesc = document.getElementById('speed-metric-accuracy-desc');
+      if (accVal) accVal.textContent = `${accuracyIndex}%`;
+      if (accBadge) {
+        accBadge.className = accuracyIndex >= 70 ? 'font-bold text-emerald-400' : (accuracyIndex >= 50 ? 'font-bold text-sky-400' : 'font-bold text-rose-400');
+        accBadge.textContent = accuracyIndex >= 70 ? 'Sangat Akurat' : (accuracyIndex >= 50 ? 'Cukup Teliti' : 'Kurang Teliti');
+      }
+      if (accDesc) {
+        accDesc.innerHTML = `Ketelitian menjawab: <strong>${correctCount} soal benar</strong> dari total ${totalQuestions} soal kuis kilat.`;
+      }
+    } else {
+      speedMetricsCard.classList.add('hidden');
+    }
+  }
+
   // Adjust Grid Layout
   if (cardsGrid) {
     if (visibleCount === 1) {
@@ -2697,6 +2907,23 @@ function renderReviewList() {
 }
 
 // 15B. CLIPBOARD COPY FUNCTIONS (SALIN SOAL & PEMBAHASAN)
+function copyAiExplanationText(idx) {
+  const el = document.getElementById(`ai-text-body-${idx}`);
+  if (!el) return;
+  const rawText = el.innerText || el.textContent || '';
+  navigator.clipboard.writeText(rawText).then(() => {
+    const btn = document.getElementById(`btn-copy-ai-${idx}`);
+    if (btn) {
+      btn.innerHTML = `<i class="ph-bold ph-check text-emerald-600"></i> <span class="text-emerald-600">Tersalin!</span>`;
+      setTimeout(() => {
+        btn.innerHTML = `<i class="ph-bold ph-copy"></i> <span>Salin Penjelasan</span>`;
+      }, 2000);
+    }
+  }).catch(() => {
+    fallbackCopyText(rawText);
+  });
+}
+
 function copySingleReviewQuestion(idx) {
   const q = currentExam.questions[idx];
   if (!q) return;
@@ -3057,14 +3284,19 @@ function displayAiExplanationContent(qid, idx, container, badgeElem, rawText, is
   formatted = formatted.replace(/^## (.*$)/gim, '<h3 class="font-black text-sm text-indigo-950 dark:text-indigo-100 mt-2.5 border-b border-indigo-200/50 pb-1">$1</h3>');
 
   container.innerHTML = `
-    <div class="space-y-2 text-slate-800 dark:text-slate-200 leading-relaxed select-text">
+    <div class="space-y-2 text-slate-800 dark:text-slate-200 leading-relaxed select-text" id="ai-text-body-${idx}">
       ${formatted}
     </div>
 
-    <!-- Tombol Generate Ulang di Bagian Bawah Pembahasan -->
-    <div class="pt-3 mt-3 border-t border-indigo-200/60 dark:border-indigo-800/60 flex items-center justify-between">
-      <span class="text-[11px] text-slate-400">Butuh analisis ulang atau formulasi baru?</span>
-      <button onclick="requestAiExplanation('${qid}', ${idx}, true, ${isWhyWrong})" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900/60 dark:hover:bg-indigo-800 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold flex items-center gap-1 transition shadow-xs">
+    <!-- Tombol Aksi di Bagian Bawah Pembahasan (Salin Penjelasan & Generate Ulang) -->
+    <div class="pt-3 mt-3 border-t border-indigo-200/60 dark:border-indigo-800/60 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <button onclick="copyAiExplanationText(${idx})" id="btn-copy-ai-${idx}" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] font-bold flex items-center gap-1 transition shadow-xs">
+          <i class="ph-bold ph-copy"></i> <span>Salin Penjelasan</span>
+        </button>
+        <span class="text-[10px] text-slate-400">Permanen di database • Gratis 0 token</span>
+      </div>
+      <button onclick="requestAiExplanation('${qid}', ${idx}, true, ${isWhyWrong})" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900/60 dark:hover:bg-indigo-800 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold flex items-center gap-1 transition shadow-xs" title="Generate ulang sudut pandang baru (Kuota 3x/hari)">
         <i class="ph-bold ph-arrow-clockwise"></i> Generate Ulang
       </button>
     </div>

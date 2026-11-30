@@ -945,6 +945,33 @@
             </button>
           </div>
         </div>
+
+        <!-- SECTION: MODE KUIS KILAT & PEMBAHASAN INSTAN (SPEED DRILL) -->
+        <div class="pt-4 space-y-4">
+          <div class="p-6 rounded-3xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white shadow-lg relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="space-y-2 max-w-xl">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white font-extrabold text-[11px] uppercase tracking-wider">
+                <i class="ph-bold ph-lightning"></i> Mode Kilat • Langsung Tampil Pembahasan
+              </div>
+              <h3 class="text-xl sm:text-2xl font-black">Speed Drill (Kuis Kilat & Evaluasi Instan)</h3>
+              <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
+                Jawab secepatnya dengan batas waktu dinamis (TWK 45d, TIU 50d, TKP 40d per soal). Begitu dijawab atau waktu habis, pembahasan langsung terbuka seketika. Dilengkapi metrik analitik: <strong>Kecepatan</strong>, <strong>Fokus</strong>, dan <strong>Ketelitian</strong>.
+              </p>
+            </div>
+            <div class="shrink-0 flex flex-wrap gap-2">
+              <button onclick="startSpeedDrill('TWK')" class="px-4 py-2.5 rounded-xl bg-white text-rose-600 hover:bg-slate-100 font-extrabold text-xs shadow-md transition flex items-center gap-1.5">
+                <i class="ph-bold ph-flag"></i> Kilat TWK (45d)
+              </button>
+              <button onclick="startSpeedDrill('TIU')" class="px-4 py-2.5 rounded-xl bg-white text-blue-600 hover:bg-slate-100 font-extrabold text-xs shadow-md transition flex items-center gap-1.5">
+                <i class="ph-bold ph-calculator"></i> Kilat TIU (50d)
+              </button>
+              <button onclick="startSpeedDrill('TKP')" class="px-4 py-2.5 rounded-xl bg-white text-emerald-600 hover:bg-slate-100 font-extrabold text-xs shadow-md transition flex items-center gap-1.5">
+                <i class="ph-bold ph-users"></i> Kilat TKP (40d)
+              </button>
+            </div>
+          </div>
+        </div>
+
       </div>
       </div><!-- End #view-simulasi -->
 
@@ -1780,6 +1807,11 @@
             <div id="options-container" class="space-y-3 pt-2">
               <!-- Dynamically Populated Options -->
             </div>
+
+            <!-- Wadah Evaluasi & Pembahasan Instan untuk Mode Speed Drill -->
+            <div id="speed-drill-feedback" class="hidden mt-4 p-4 rounded-2xl border transition-all animate-fade-in space-y-3">
+              <!-- Populated dynamically in Speed Drill mode -->
+            </div>
           </div>
 
           <!-- Bottom Navigation Buttons -->
@@ -1903,6 +1935,55 @@
           <span class="text-xs uppercase font-bold tracking-wider opacity-80 block">Total Skor Anda</span>
           <span id="result-total-score" class="text-4xl sm:text-5xl font-black tracking-tight block my-1">432</span>
           <span id="result-max-score-sub" class="text-xs opacity-75">dari Skor Maksimal 550</span>
+        </div>
+      </div>
+
+      <!-- Speed Drill Diagnostic & Behavioral Metrics Card -->
+      <div id="speed-drill-metrics-card" class="hidden rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-900 to-indigo-950 text-white shadow-xl space-y-6 border border-indigo-900/60">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-indigo-800/60 pb-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 font-bold text-xs uppercase tracking-wider mb-2">
+              <i class="ph-bold ph-lightning"></i> Evaluasi Kecepatan & Perilaku Kuis Kilat
+            </span>
+            <h3 class="text-xl sm:text-2xl font-black text-white">Analisis Ritme Waktu, Fokus & Ketelitian</h3>
+            <p class="text-xs text-slate-300 mt-1">Evaluasi performa pengerjaan cepat Anda berdasarkan batas ritme dinamis BKN per soal.</p>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-400 block">Rata-rata Waktu / Soal</span>
+            <span id="speed-metric-avg-time" class="text-2xl sm:text-3xl font-black text-amber-400">0s</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Metrik 1: Kecepatan Waktu -->
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span class="flex items-center gap-1.5 font-bold text-slate-200"><i class="ph-bold ph-timer text-amber-400"></i> Kecepatan Waktu</span>
+              <span id="speed-metric-pace-badge" class="font-bold text-amber-400">Di Bawah Standar</span>
+            </div>
+            <div class="text-2xl font-black text-white" id="speed-metric-pace-val">0 detik</div>
+            <p id="speed-metric-pace-desc" class="text-[11px] text-slate-300 leading-relaxed">Penyelesaian waktu per soal.</p>
+          </div>
+
+          <!-- Metrik 2: Indeks Fokus -->
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span class="flex items-center gap-1.5 font-bold text-slate-200"><i class="ph-bold ph-brain text-sky-400"></i> Indeks Fokus</span>
+              <span id="speed-metric-focus-badge" class="font-bold text-sky-400">Tinggi</span>
+            </div>
+            <div class="text-2xl font-black text-white" id="speed-metric-focus-val">0%</div>
+            <p id="speed-metric-focus-desc" class="text-[11px] text-slate-300 leading-relaxed">Kestabilan ritme tanpa keraguan.</p>
+          </div>
+
+          <!-- Metrik 3: Indeks Ketelitian -->
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span class="flex items-center gap-1.5 font-bold text-slate-200"><i class="ph-bold ph-target text-emerald-400"></i> Ketelitian Akurasi</span>
+              <span id="speed-metric-accuracy-badge" class="font-bold text-emerald-400">Akurat</span>
+            </div>
+            <div class="text-2xl font-black text-white" id="speed-metric-accuracy-val">0%</div>
+            <p id="speed-metric-accuracy-desc" class="text-[11px] text-slate-300 leading-relaxed">Tingkat ketepatan jawaban benar.</p>
+          </div>
         </div>
       </div>
 
@@ -2261,7 +2342,7 @@
   </footer>
 
   <!-- Application Engine -->
-  <script src="js/app.js?v=2027_v43"></script>
+  <script src="js/app.js?v=2027_v44"></script>
 
   <!-- MODAL PERSETUJUAN PRIVASI & CACHE EVALUASI (SETUJUI 1x SELAMANYA) -->
   <div id="modal-cache-consent" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 transition-all">
