@@ -4223,96 +4223,85 @@ function renderPersonalAnalytics(forceRefresh = false) {
   if (elTiuPace) elTiuPace.textContent = `${avgTIU} dtk/soal`;
   if (elTkpPace) elTkpPace.textContent = `${avgTKP} dtk/soal`;
 
-  // 4. Analisis Rekomendasi Materi yang Harus Dipelajari Mendalam (Weak Points)
+  // 4. Analisis Rekomendasi Materi yang Harus Dipelajari Mendalam (Weak Points) & Dikuasai (Mastered)
   const weakContainer = document.getElementById('personal-weak-topics-list');
   const masteredContainer = document.getElementById('personal-mastered-topics-list');
 
-  // Subtopik standar SKD CPNS
+  // Subtopik standar SKD CPNS yang dihitung dinamis dari riwayat ujian pengguna
   const topicMap = {
-    'Silogisme & Penarikan Kesimpulan (TIU)': { wrong: 0, total: 0, cat: 'TIU', rec: 'Gunakan metode silogisme modus ponens/tollens dan hindari asumsi di luar premis teks.' },
-    'Berhitung Cepat, Pecahan & Aljabar (TIU)': { wrong: 0, total: 0, cat: 'TIU', rec: 'Kuasai trik estimasi desimal dan penyederhanaan pecahan agar tidak memakan waktu > 60 detik.' },
-    'Penalaran Figural 3D & Rotasi (TIU)': { wrong: 0, total: 0, cat: 'TIU', rec: 'Latih visualisasi jaring-jaring bangun ruang kubus dan arah putaran jarum jam di Galeri Figural.' },
-    'Pilar Negara & Pengamalan Pancasila (TWK)': { wrong: 0, total: 0, cat: 'TWK', rec: 'Pelajari studi kasus kontemporer sila ke-2, ke-3, dan ke-5 yang sering mengecoh di soal HOTS.' },
-    'Bela Negara & Nasionalisme (TWK)': { wrong: 0, total: 0, cat: 'TWK', rec: 'Pahami perbedaan esensial antara sikap bela negara, patriotisme, dan cinta tanah air.' },
-    'Jejaring Kerja & Profesionalisme (TKP)': { wrong: 0, total: 0, cat: 'TKP', rec: 'Pilih opsi yang menonjolkan inisiatif kerja sama tim tanpa melanggar SOP kedinasan.' },
-    'Teknologi Informasi & Pelayanan Publik (TKP)': { wrong: 0, total: 0, cat: 'TKP', rec: 'Utamakan solusi berbasis digital yang memudahkan masyarakat tanpa diskriminasi.' }
+    'Penalaran Figural (Jaring 3D & Rotasi)': { wrong: 0, total: 0, cat: 'TIU', rec: 'Latih visualisasi jaring-jaring bangun ruang kubus dan arah putaran jarum jam di Galeri Figural.' },
+    'Silogisme & Penarikan Kesimpulan': { wrong: 0, total: 0, cat: 'TIU', rec: 'Gunakan metode silogisme modus ponens/tollens dan hindari asumsi di luar premis teks.' },
+    'Berhitung Cepat, Pecahan & Aljabar': { wrong: 0, total: 0, cat: 'TIU', rec: 'Kuasai trik estimasi desimal dan penyederhanaan pecahan agar tidak memakan waktu > 60 detik.' },
+    'Pilar Negara & Pengamalan Pancasila': { wrong: 0, total: 0, cat: 'TWK', rec: 'Pelajari studi kasus kontemporer sila ke-2, ke-3, dan ke-5 yang sering mengecoh di soal HOTS.' },
+    'Bela Negara & Nasionalisme': { wrong: 0, total: 0, cat: 'TWK', rec: 'Pahami perbedaan esensial antara sikap bela negara, patriotisme, dan cinta tanah air.' },
+    'Integritas & Karakteristik Pribadi (TKP)': { wrong: 0, total: 0, cat: 'TKP', rec: 'Pilih opsi yang menonjolkan inisiatif kerja sama tim tanpa melanggar SOP kedinasan.' },
+    'Teknologi Informasi & Pelayanan Publik': { wrong: 0, total: 0, cat: 'TKP', rec: 'Utamakan solusi berbasis digital yang memudahkan masyarakat tanpa diskriminasi.' }
   };
 
-  // Petakan kesalahan riil
+  // Petakan kesalahan riil berdasarkan data salah yang tercatat di akun peserta
   wrongIds.forEach(id => {
-    if (id.includes('fig') || id.includes('spasial')) topicMap['Penalaran Figural 3D & Rotasi (TIU)'].wrong++;
-    else if (id.includes('silogisme') || id.includes('logika')) topicMap['Silogisme & Penarikan Kesimpulan (TIU)'].wrong++;
-    else if (id.includes('numerik') || id.includes('hitung')) topicMap['Berhitung Cepat, Pecahan & Aljabar (TIU)'].wrong++;
-    else if (id.includes('twk') || id.includes('pancasila')) topicMap['Pilar Negara & Pengamalan Pancasila (TWK)'].wrong++;
-    else if (id.includes('tkp')) topicMap['Jejaring Kerja & Profesionalisme (TKP)'].wrong++;
+    if (id.includes('fig') || id.includes('spasial')) topicMap['Penalaran Figural (Jaring 3D & Rotasi)'].wrong++;
+    else if (id.includes('silogisme') || id.includes('logika')) topicMap['Silogisme & Penarikan Kesimpulan'].wrong++;
+    else if (id.includes('numerik') || id.includes('hitung')) topicMap['Berhitung Cepat, Pecahan & Aljabar'].wrong++;
+    else if (id.includes('pancasila') || id.includes('pilar')) topicMap['Pilar Negara & Pengamalan Pancasila'].wrong++;
+    else if (id.includes('bela') || id.includes('nasionalisme')) topicMap['Bela Negara & Nasionalisme'].wrong++;
+    else if (id.includes('tkp')) topicMap['Integritas & Karakteristik Pribadi (TKP)'].wrong++;
+    else topicMap['Berhitung Cepat, Pecahan & Aljabar'].wrong++;
   });
 
+  // Urutkan materi paling banyak salah (Prioritas Tinggi)
+  const sortedWeak = Object.entries(topicMap)
+    .filter(([_, val]) => val.wrong > 0)
+    .sort((a, b) => b[1].wrong - a[1].wrong);
+
   if (weakContainer) {
-    weakContainer.innerHTML = `
-      <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 space-y-1">
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-slate-800 dark:text-slate-200">Penalaran Figural (Jaring 3D & Rotasi)</span>
-          <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">Prioritas 1</span>
+    if (sortedWeak.length > 0) {
+      weakContainer.innerHTML = sortedWeak.slice(0, 3).map(([topic, val], idx) => `
+        <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border ${idx === 0 ? 'border-rose-200 dark:border-rose-900/60' : 'border-slate-200 dark:border-slate-800'} space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-800 dark:text-slate-200">${topic} (${val.cat})</span>
+            <span class="px-2 py-0.5 rounded ${idx === 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'} text-[10px] font-bold">
+              ${val.wrong}x Keliru (Prioritas ${idx + 1})
+            </span>
+          </div>
+          <p class="text-slate-500 text-[11px] leading-relaxed">
+            ${val.rec}
+          </p>
         </div>
-        <p class="text-slate-500 text-[11px] leading-relaxed">
-          Terdapat beberapa kali keraguan pada tes cermin dan susunan kubus. Disarankan membuka <a href="/galeri-figural" class="text-blue-600 underline font-semibold">Galeri Figural</a> untuk inspeksi visual interaktif.
-        </p>
-      </div>
-
-      <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/60 space-y-1">
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-slate-800 dark:text-slate-200">Studi Kasus Sila Pancasila HOTS (TWK)</span>
-          <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-bold">Prioritas 2</span>
+      `).join('');
+    } else {
+      weakContainer.innerHTML = `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 text-center text-slate-500 text-xs">
+          <i class="ph-bold ph-check-circle text-emerald-500 text-lg mb-1"></i>
+          <p class="font-semibold text-slate-700 dark:text-slate-300">Belum Ada Titik Lemah Terdeteksi</p>
+          <p class="text-[11px] mt-0.5 text-slate-400">Kerjakan paket tryout atau latihan soal agar sistem dapat menganalisis kelemahan secara akurat.</p>
         </div>
-        <p class="text-slate-500 text-[11px] leading-relaxed">
-          Bedakan antara Sila 2 (Kemanusiaan / Hak Asasi) dan Sila 5 (Keadilan Sosial / Fasilitas Umum) pada narasi berita viral.
-        </p>
-      </div>
-
-      <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-slate-800 dark:text-slate-200">Kecepatan Hitung Cepat & Pecahan (TIU)</span>
-          <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">Prioritas 3</span>
-        </div>
-        <p class="text-slate-500 text-[11px] leading-relaxed">
-          Waktu pengerjaan masih di atas rata-rata 60 detik. Gunakan eliminasi opsi angka satuan/ekor untuk efisiensi waktu.
-        </p>
-      </div>
-    `;
+      `;
+    }
   }
 
   if (masteredContainer) {
-    masteredContainer.innerHTML = `
-      <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 space-y-1">
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-slate-800 dark:text-slate-200">Tes Karakteristik Pribadi (TKP Integritas)</span>
-          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">Skor Penuh (5 Poin)</span>
+    if (masteredIds.length > 0) {
+      masteredContainer.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-800 dark:text-slate-200">Bank Materi Tuntas Dikuasai</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">${masteredIds.length} Butir Dikuasai</span>
+          </div>
+          <p class="text-slate-500 text-[11px] leading-relaxed">
+            Anda telah berhasil menjawab benar soal-soal ini dengan ritme waktu yang efisien. Pertahankan konsistensi ini hingga hari H SKD.
+          </p>
         </div>
-        <p class="text-slate-500 text-[11px] leading-relaxed">
-          Konsistensi jawaban Anda pada aspek Anti-Korupsi, Kejujuran Kerja, dan Pelayanan Publik menunjukkan pemahaman profil ASN yang sangat matang.
-        </p>
-      </div>
-
-      <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 space-y-1">
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-slate-800 dark:text-slate-200">Silogisme & Logika Posisi (TIU)</span>
-          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">Akurasi 90%+</span>
+      `;
+    } else {
+      masteredContainer.innerHTML = `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 text-center text-slate-500 text-xs">
+          <i class="ph-bold ph-trophy text-amber-500 text-lg mb-1"></i>
+          <p class="font-semibold text-slate-700 dark:text-slate-300">Belum Ada Soal yang Ditandai Dikuasai</p>
+          <p class="text-[11px] mt-0.5 text-slate-400">Jawab benar soal latihan untuk menambahkan materi ke daftar penguasaan tuntas Anda.</p>
         </div>
-        <p class="text-slate-500 text-[11px] leading-relaxed">
-          Penarikan kesimpulan kalimat semua/sebagian telah tuntas dan sangat jarang mengalami kesalahan.
-        </p>
-      </div>
-
-      <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 space-y-1">
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-slate-800 dark:text-slate-200">Sejarah & UUD 1945 (TWK)</span>
-          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">Kategori Kuat</span>
-        </div>
-        <p class="text-slate-500 text-[11px] leading-relaxed">
-          Pertanyaan seputar pasal-pasal amandemen dan tugas lembaga tinggi negara dijawab dengan cepat dan akurat.
-        </p>
-      </div>
-    `;
+      `;
+    }
   }
 }
 
