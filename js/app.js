@@ -841,7 +841,6 @@ function toggleHighContrast() {
 }
 
 // 5. AUDIO SCREEN READER (TEXT-TO-SPEECH) UNTUK DISABILITAS NETRA & AKSESIBILITAS
-let speechUtterance = null;
 let cachedVoices = [];
 
 // Inisialisasi daftar suara browser
@@ -4688,6 +4687,7 @@ function checkCacheConsent() {
   const modal = document.getElementById('modal-cache-consent');
   if (!hasAgreed && modal) {
     modal.classList.remove('hidden');
+    modal.classList.add('flex');
   }
 }
 
@@ -4696,5 +4696,6 @@ function acceptCacheConsent() {
   const modal = document.getElementById('modal-cache-consent');
   if (modal) {
     modal.classList.add('hidden');
+    modal.classList.remove('flex');
   }
 }
