@@ -3583,14 +3583,14 @@ async function requestAiExplanation(qid, idx, forceRefresh = false, isWhyWrong =
       if (res.status === 429 || errJson.is_rate_limited) {
         content.innerHTML = `
           <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-200 space-y-1.5">
-            <p class="font-bold flex items-center gap-1.5"><i class="ph-bold ph-hourglass-high text-base text-amber-600"></i> Kuota Generate Harian Penuh (3/3)</p>
-            <p class="text-xs leading-relaxed opacity-90">${escapeHtml(errJson.error || 'Setiap peserta dibatasi maksimal 3x generate baru per hari untuk menjaga ketersediaan token. Silakan baca ribuan soal lain yang sudah tersimpan di database.')}</p>
+            <p class="font-bold flex items-center gap-1.5"><i class="ph-bold ph-hourglass-high text-base text-amber-600"></i> Kuota Soal Ini Penuh (5/5)</p>
+            <p class="text-xs leading-relaxed opacity-90">${escapeHtml(errJson.error || 'Soal ini sudah 5x generate hari ini. Soal lain punya kuota sendiri.')}</p>
             <div class="pt-1 text-[11px] text-amber-700 dark:text-amber-300 font-medium flex items-center gap-1">
-              <i class="ph-bold ph-info"></i> Kuota akan direset kembali besok pukul 00:00 WIB.
+              <i class="ph-bold ph-info"></i> Kuota soal ini akan direset kembali besok pukul 00:00 WIB.
             </div>
           </div>
         `;
-        if (badge) badge.innerHTML = `<span class="text-amber-600 font-bold">Limit 3x/Hari</span>`;
+        if (badge) badge.innerHTML = `<span class="text-amber-600 font-bold">Limit 5x/Soal</span>`;
         return;
       }
       throw new Error(errJson.error || `Server HTTP ${res.status}`);
@@ -3678,7 +3678,7 @@ function displayAiExplanationContent(qid, idx, container, badgeElem, rawText, is
         </button>
         <span class="text-[10px] text-slate-400">Permanen di database • Gratis 0 token</span>
       </div>
-      <button onclick="requestAiExplanation('${qid}', ${idx}, true, ${isWhyWrong})" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900/60 dark:hover:bg-indigo-800 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold flex items-center gap-1 transition shadow-xs" title="Generate ulang sudut pandang baru (Kuota 3x/hari)">
+      <button onclick="requestAiExplanation('${qid}', ${idx}, true, ${isWhyWrong})" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900/60 dark:hover:bg-indigo-800 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold flex items-center gap-1 transition shadow-xs" title="Generate ulang sudut pandang baru (Kuota 5x per soal/hari)">
         <i class="ph-bold ph-arrow-clockwise"></i> Generate Ulang
       </button>
     </div>

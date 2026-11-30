@@ -472,19 +472,20 @@ export async function onRequestPost(context) {
         }
       }
 
-      // RATELIMIT CHECK (3x Generate Baru per Hari untuk Menghemat Token)
+      // RATELIMIT CHECK (5x Generate Baru per Soal per Hari)
       // Identifier berdasarkan user_id (email Google) atau Client IP address
       const clientIp = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "unknown_ip";
       const userIdentifier = body.user_id || userTelemetry?.email || clientIp;
       // Key tanggal format YYYY-MM-DD WIB (UTC+7)
       const nowWib = new Date(Date.now() + 7 * 3600 * 1000);
       const dateKey = nowWib.toISOString().split("T")[0];
-      const DAILY_LIMIT = 3;
+      const DAILY_LIMIT = 5; // Per SOAL per peserta per hari (bukan per akun)
+      const rateIdentifier = `${userIdentifier}|${qid}${isWhyWrong ? '|w' : ''}`;
 
       const rateCheck = await executeD1(
         env,
         `SELECT count FROM cpns_ai_rate_limits WHERE identifier = ? AND date_key = ?`,
-        [userIdentifier, dateKey]
+        [rateIdentifier, dateKey]
       );
 
       const currentUsage = (rateCheck.results && rateCheck.results[0]?.count) ? parseInt(rateCheck.results[0].count) : 0;
@@ -492,7 +493,7 @@ export async function onRequestPost(context) {
       if (currentUsage >= DAILY_LIMIT) {
         return jsonResponse({
           success: false,
-          error: `Batas kuota harian tercapai. Setiap peserta dibatasi maksimal ${DAILY_LIMIT}x generate AI baru per hari agar server dan token tetap terjaga. Anda dapat membaca ribuan soal lain yang pembahasannya sudah tersimpan di database. Silakan kembali lagi besok!`,
+          error: `Batas kuota harian tercapai. Soal ini sudah mencapai batas ${DAILY_LIMIT}x generate AI baru hari ini. Batas dihitung per soal, jadi soal lain tetap bisa di-generate (masih 0 jika belum pernah). Silakan kembali lagi besok untuk soal ini!`,
           is_rate_limited: true,
           daily_limit: DAILY_LIMIT,
           used: currentUsage,
@@ -767,7 +768,7 @@ Sajikan bedah soal mendalam (Deep Pedagogical Storytelling & Rujukan Buku) agar 
          ON CONFLICT(identifier, date_key) DO UPDATE SET
            count = count + 1,
            last_request = CURRENT_TIMESTAMP`,
-          [userIdentifier, dateKey]
+          [rateIdentifier, dateKey]
         );
 
         const newUsage = currentUsage + 1;
