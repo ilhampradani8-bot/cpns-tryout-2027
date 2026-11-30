@@ -270,6 +270,80 @@
     header.cat-mode-navbar .cat-header-btn i {
       font-size: 1rem !important;
     }
+
+    /* 3D PARALLAX FEATURE CARDS (HOMEPAGE) */
+    .feature-card-wrap {
+      perspective: 900px;
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+    .feature-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background-color: #0b1120;
+      overflow: hidden;
+      border-radius: 1.25rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+      transform-style: preserve-3d;
+    }
+    .feature-card-wrap:hover .feature-card {
+      box-shadow: 0 0 35px 2px rgba(99, 102, 241, 0.35), 0 25px 50px -12px rgba(0, 0, 0, 0.8), inset 0 0 0 1.5px rgba(255, 255, 255, 0.3);
+    }
+    .feature-card-bg {
+      position: absolute;
+      top: -15%;
+      left: -15%;
+      width: 130%;
+      height: 130%;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: cover;
+      opacity: 0.45;
+      transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.5s ease;
+      pointer-events: none;
+    }
+    .feature-card-wrap:hover .feature-card-bg {
+      opacity: 0.8;
+    }
+    .feature-card-info {
+      position: absolute;
+      inset: 0;
+      padding: 0.875rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: linear-gradient(to top, rgba(11, 17, 32, 0.98) 0%, rgba(11, 17, 32, 0.8) 45%, rgba(11, 17, 32, 0.15) 80%, transparent 100%);
+      z-index: 2;
+      color: #fff;
+      transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    @media (min-width: 1024px) {
+      .feature-card-info {
+        padding: 1.5rem;
+        transform: translateY(28%);
+      }
+      .feature-card-wrap:hover .feature-card-info {
+        transform: translateY(0);
+      }
+      .feature-card-info p {
+        opacity: 0;
+        transition: opacity 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+      }
+      .feature-card-wrap:hover .feature-card-info p {
+        opacity: 1;
+      }
+    }
+    @media (max-width: 1023px) {
+      .feature-card-info {
+        transform: translateY(0);
+      }
+      .feature-card-info p {
+        opacity: 0.95;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -1093,7 +1167,7 @@
           </div>
         </div>
 
-        <!-- SECTION: FITUR UNGGULAN & ALGORITMA CERDAS -->
+        <!-- SECTION: FITUR UNGGULAN & ALGORITMA CERDAS (3D PARALLAX CARDS) -->
         <div class="pt-6 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -1103,72 +1177,98 @@
               <h3 class="text-xl font-black text-slate-900 dark:text-slate-100">Fitur Lengkap untuk Persiapan Maksimal</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Semua instrumen yang Anda butuhkan untuk mencapai passing grade tertinggi SKD CPNS.</p>
             </div>
+            <span class="text-[11px] font-bold text-slate-400 hidden sm:inline-flex items-center gap-1">
+              <i class="ph-bold ph-cursor"></i> Sorot kursor untuk efek 3D Parallax
+            </span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- Fitur 1: Pembahasan + AI -->
-            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-md transition space-y-3 flex flex-col justify-between">
-              <div>
-                <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl mb-3">
-                  <i class="ph-bold ph-brain"></i>
+          <!-- 4 Cards: 2x2 on Mobile (Semua terlihat bersamaan tanpa scroll ke bawah), 1x4 on Desktop -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+            
+            <!-- Card 1: Pembahasan + AI -->
+            <div class="feature-card-wrap h-[190px] sm:h-[240px] lg:h-[335px]">
+              <div class="feature-card">
+                <div class="feature-card-bg" style="background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80');"></div>
+                <div class="feature-card-info">
+                  <div class="mb-1.5 sm:mb-2">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-500/30 text-indigo-300 border border-indigo-400/40 text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
+                      <i class="ph-bold ph-sparkle text-amber-300"></i> AI Deep Think
+                    </span>
+                  </div>
+                  <h4 class="text-xs sm:text-sm lg:text-base font-black text-white leading-tight flex items-center gap-1.5 drop-shadow-sm">
+                    <i class="ph-bold ph-brain text-indigo-400 text-sm lg:text-base shrink-0"></i>
+                    <span>Pembahasan + AI</span>
+                  </h4>
+                  <p class="text-[10px] sm:text-xs text-slate-300 mt-1 sm:mt-2 leading-relaxed drop-shadow line-clamp-2 sm:line-clamp-3 lg:line-clamp-none">
+                    Bedah komprehensif konsep, rujukan pasal UUD 1945 resmi, dan trik eliminasi pengecoh cepat.
+                  </p>
                 </div>
-                <h4 class="font-bold text-sm text-slate-900 dark:text-slate-100">Pembahasan + AI Interaktif</h4>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  Penjelasan terstruktur per butir soal, dilengkapi tombol salin ringkasan ke catatan belajar dan bedah deep breakdown AI.
-                </p>
-              </div>
-              <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
-                <i class="ph-bold ph-check-circle"></i> 100% Permanen di Database
               </div>
             </div>
 
-            <!-- Fitur 2: Personalisasi Grafik -->
-            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-md transition space-y-3 flex flex-col justify-between">
-              <div>
-                <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl mb-3">
-                  <i class="ph-bold ph-chart-line-up"></i>
+            <!-- Card 2: Grafik & Kestabilan -->
+            <div class="feature-card-wrap h-[190px] sm:h-[240px] lg:h-[335px]">
+              <div class="feature-card">
+                <div class="feature-card-bg" style="background-image: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80');"></div>
+                <div class="feature-card-info">
+                  <div class="mb-1.5 sm:mb-2">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-500/30 text-blue-300 border border-blue-400/40 text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
+                      <i class="ph-bold ph-clock"></i> Detik / Soal
+                    </span>
+                  </div>
+                  <h4 class="text-xs sm:text-sm lg:text-base font-black text-white leading-tight flex items-center gap-1.5 drop-shadow-sm">
+                    <i class="ph-bold ph-chart-line-up text-blue-400 text-sm lg:text-base shrink-0"></i>
+                    <span>Grafik & Kestabilan</span>
+                  </h4>
+                  <p class="text-[10px] sm:text-xs text-slate-300 mt-1 sm:mt-2 leading-relaxed drop-shadow line-clamp-2 sm:line-clamp-3 lg:line-clamp-none">
+                    Radar chart 3 subtes, monitoring waktu per soal, serta grafik kestabilan ritme berpikir real-time.
+                  </p>
                 </div>
-                <h4 class="font-bold text-sm text-slate-900 dark:text-slate-100">Grafik & Kestabilan Menjawab</h4>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  Personalisasi radar chart 3 subtes, monitoring waktu per soal, serta grafik kestabilan ritme berpikir Anda dari awal hingga akhir.
-                </p>
-              </div>
-              <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-[11px] font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
-                <i class="ph-bold ph-check-circle"></i> Analisis Detik per Soal
               </div>
             </div>
 
-            <!-- Fitur 3: Evaluasi Sempurna di Pembahasan -->
-            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-md transition space-y-3 flex flex-col justify-between">
-              <div>
-                <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl mb-3">
-                  <i class="ph-bold ph-crosshair"></i>
+            <!-- Card 3: Evaluasi Diagnostik -->
+            <div class="feature-card-wrap h-[190px] sm:h-[240px] lg:h-[335px]">
+              <div class="feature-card">
+                <div class="feature-card-bg" style="background-image: url('https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80');"></div>
+                <div class="feature-card-info">
+                  <div class="mb-1.5 sm:mb-2">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
+                      <i class="ph-bold ph-check"></i> Remedial Presisi
+                    </span>
+                  </div>
+                  <h4 class="text-xs sm:text-sm lg:text-base font-black text-white leading-tight flex items-center gap-1.5 drop-shadow-sm">
+                    <i class="ph-bold ph-crosshair text-emerald-400 text-sm lg:text-base shrink-0"></i>
+                    <span>Evaluasi Sempurna</span>
+                  </h4>
+                  <p class="text-[10px] sm:text-xs text-slate-300 mt-1 sm:mt-2 leading-relaxed drop-shadow line-clamp-2 sm:line-clamp-3 lg:line-clamp-none">
+                    Deteksi otomatis materi paling sering salah dijawab dan panduan perbaikan terarah sebelum ujian.
+                  </p>
                 </div>
-                <h4 class="font-bold text-sm text-slate-900 dark:text-slate-100">Evaluasi Sempurna di Pembahasan</h4>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  Identifikasi materi dan indikator yang paling sering salah dijawab secara otomatis, lengkap dengan rekomendasi remedial terarah.
-                </p>
-              </div>
-              <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                <i class="ph-bold ph-check-circle"></i> Diagnostik Kelemahan
               </div>
             </div>
 
-            <!-- Fitur 4: Algoritma Learner Mutakhir -->
-            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-md transition space-y-3 flex flex-col justify-between">
-              <div>
-                <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl mb-3">
-                  <i class="ph-bold ph-arrows-clockwise"></i>
+            <!-- Card 4: Algoritma Learner Mutakhir -->
+            <div class="feature-card-wrap h-[190px] sm:h-[240px] lg:h-[335px]">
+              <div class="feature-card">
+                <div class="feature-card-bg" style="background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80');"></div>
+                <div class="feature-card-info">
+                  <div class="mb-1.5 sm:mb-2">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-500/30 text-purple-300 border border-purple-400/40 text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
+                      <i class="ph-bold ph-arrows-clockwise"></i> Retensi Memori
+                    </span>
+                  </div>
+                  <h4 class="text-xs sm:text-sm lg:text-base font-black text-white leading-tight flex items-center gap-1.5 drop-shadow-sm">
+                    <i class="ph-bold ph-brain text-purple-400 text-sm lg:text-base shrink-0"></i>
+                    <span>Algoritma Learner</span>
+                  </h4>
+                  <p class="text-[10px] sm:text-xs text-slate-300 mt-1 sm:mt-2 leading-relaxed drop-shadow line-clamp-2 sm:line-clamp-3 lg:line-clamp-none">
+                    Soal yang telah dikuasai tidak diulang; soal salah dijadwalkan ulang pada tryout berikutnya.
+                  </p>
                 </div>
-                <h4 class="font-bold text-sm text-slate-900 dark:text-slate-100">Algoritma Learner Mutakhir</h4>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  Soal yang telah dikuasai dengan benar tidak akan berulang membosankan; soal yang salah atau ragu diprioritaskan muncul kembali di tryout berikutnya.
-                </p>
-              </div>
-              <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-[11px] font-bold text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
-                <i class="ph-bold ph-check-circle"></i> Penguncian Retensi Memori
               </div>
             </div>
+
           </div>
         </div>
 
@@ -2640,7 +2740,7 @@
   </footer>
 
   <!-- Application Engine -->
-  <script src="js/app.js?v=2027_v46"></script>
+  <script src="js/app.js?v=2027_v47"></script>
 
   <!-- MODAL PERSETUJUAN PRIVASI & CACHE EVALUASI (SETUJUI 1x SELAMANYA) -->
   <div id="modal-cache-consent" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-4 transition-all">

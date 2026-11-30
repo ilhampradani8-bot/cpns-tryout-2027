@@ -96,6 +96,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   updateFormasiUI();
   renderSessionHistory();
   loadLeaderboard();
+  initParallaxFeatureCards();
 
   // Listen to popstate and route navigation without #
   window.addEventListener('popstate', handleCleanRouteNavigation);
@@ -4698,4 +4699,54 @@ function acceptCacheConsent() {
     modal.classList.add('hidden');
     modal.classList.remove('flex');
   }
+}
+
+// 25. 3D PARALLAX FEATURE CARDS INTERACTION (HOMEPAGE)
+function initParallaxFeatureCards() {
+  const wraps = document.querySelectorAll('.feature-card-wrap');
+  wraps.forEach((wrap) => {
+    const card = wrap.querySelector('.feature-card');
+    const bg = wrap.querySelector('.feature-card-bg');
+    let width = 0;
+    let height = 0;
+    let mouseLeaveTimeout = null;
+
+    wrap.addEventListener('mouseenter', () => {
+      width = wrap.offsetWidth;
+      height = wrap.offsetHeight;
+      if (mouseLeaveTimeout) clearTimeout(mouseLeaveTimeout);
+    });
+
+    wrap.addEventListener('mousemove', (e) => {
+      if (window.matchMedia('(hover: none)').matches || window.innerWidth < 1024) return;
+      if (!width || !height) {
+        width = wrap.offsetWidth;
+        height = wrap.offsetHeight;
+      }
+      const rect = wrap.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left - width / 2;
+      const mouseY = e.clientY - rect.top - height / 2;
+      const mousePX = mouseX / (width / 2);
+      const mousePY = mouseY / (height / 2);
+
+      const rX = mousePX * 16;
+      const rY = mousePY * -16;
+      const tX = mousePX * -20;
+      const tY = mousePY * -20;
+
+      if (card) {
+        card.style.transform = `rotateY(${rX.toFixed(2)}deg) rotateX(${rY.toFixed(2)}deg)`;
+      }
+      if (bg) {
+        bg.style.transform = `translateX(${tX.toFixed(2)}px) translateY(${tY.toFixed(2)}px)`;
+      }
+    });
+
+    wrap.addEventListener('mouseleave', () => {
+      mouseLeaveTimeout = setTimeout(() => {
+        if (card) card.style.transform = 'rotateY(0deg) rotateX(0deg)';
+        if (bg) bg.style.transform = 'translateX(0px) translateY(0px)';
+      }, 100);
+    });
+  });
 }
