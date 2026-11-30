@@ -2576,8 +2576,8 @@ function renderReviewList() {
             <i class="ph-bold ph-lightbulb text-amber-500 text-sm"></i> Pembahasan Resmi:
           </div>
           <div class="flex items-center gap-2">
-            ${(!isCorrect && userAns) ? `
-              <button onclick="requestAiExplanation('${q.id}', ${idx}, false, true)" id="btn-ai-wrong-${idx}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/80 font-bold text-xs flex items-center gap-1.5 transition shadow-xs" title="Analisis mengapa pilihan Anda (${userAns}) salah">
+            ${(!isCorrect) ? `
+              <button onclick="requestAiExplanation('${q.id}', ${idx}, false, true)" id="btn-ai-wrong-${idx}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/80 font-bold text-xs flex items-center gap-1.5 transition shadow-xs" title="Analisis evaluasi kekeliruan jawaban Anda">
                 <i class="ph-bold ph-question text-rose-500"></i>
                 <span>Kenapa Saya Salah?</span>
               </button>
