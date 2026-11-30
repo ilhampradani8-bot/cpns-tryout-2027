@@ -526,6 +526,118 @@
     .chart-3d-card:hover .chart-3d-bar span {
       opacity: 1;
     }
+
+    /* EXPANDING ACCORDION COLUMNS CARDS (HOMEPAGE) */
+    .acc-gallery {
+      position: relative;
+      display: grid;
+      gap: 0.875rem;
+      width: 100%;
+      transition: all 450ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    @media (min-width: 1024px) {
+      .acc-gallery-3 {
+        grid-template-columns: 1fr 1fr 1fr;
+        min-height: 340px;
+      }
+      .acc-gallery-3:has(.acc-b1:hover) { grid-template-columns: 2.8fr 1fr 1fr; }
+      .acc-gallery-3:has(.acc-b2:hover) { grid-template-columns: 1fr 2.8fr 1fr; }
+      .acc-gallery-3:has(.acc-b3:hover) { grid-template-columns: 1fr 1fr 2.8fr; }
+
+      .acc-gallery-5 {
+        grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+        min-height: 380px;
+      }
+      .acc-gallery-5:has(.acc-b1:hover) { grid-template-columns: 3.2fr 1fr 1fr 1fr 1fr; }
+      .acc-gallery-5:has(.acc-b2:hover) { grid-template-columns: 1fr 3.2fr 1fr 1fr 1fr; }
+      .acc-gallery-5:has(.acc-b3:hover) { grid-template-columns: 1fr 1fr 3.2fr 1fr 1fr; }
+      .acc-gallery-5:has(.acc-b4:hover) { grid-template-columns: 1fr 1fr 1fr 3.2fr 1fr; }
+      .acc-gallery-5:has(.acc-b5:hover) { grid-template-columns: 1fr 1fr 1fr 1fr 3.2fr; }
+
+      .acc-gallery .acc-item:nth-child(odd) {
+        transform: translateY(-8px);
+      }
+      .acc-gallery .acc-item:nth-child(even) {
+        transform: translateY(8px);
+      }
+      .acc-gallery:hover .acc-item {
+        filter: grayscale(85%) opacity(35%);
+      }
+      .acc-gallery .acc-item:hover {
+        filter: grayscale(0%) opacity(100%);
+        transform: translateY(0) scale(1.015);
+        z-index: 10;
+      }
+    }
+    .acc-item {
+      position: relative;
+      background-position: center;
+      background-size: cover;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      transition: all 450ms cubic-bezier(0.23, 1, 0.32, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.25rem;
+      cursor: pointer;
+    }
+    @media (max-width: 1023px) {
+      .acc-gallery-3 {
+        grid-template-columns: 1fr;
+      }
+      .acc-gallery-5 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .acc-gallery-5 .acc-b5 {
+        grid-column: span 2;
+      }
+      .acc-item {
+        min-height: 150px;
+        padding: 1rem;
+      }
+    }
+    .acc-item-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(11, 17, 32, 0.96) 0%, rgba(11, 17, 32, 0.75) 45%, rgba(11, 17, 32, 0.2) 80%, transparent 100%);
+      transition: opacity 400ms ease;
+      z-index: 1;
+    }
+    .acc-item:hover .acc-item-overlay {
+      background: linear-gradient(to top, rgba(11, 17, 32, 0.98) 0%, rgba(11, 17, 32, 0.8) 55%, rgba(11, 17, 32, 0.1) 100%);
+    }
+    .acc-item-content {
+      position: relative;
+      z-index: 2;
+      color: #fff;
+      transition: transform 400ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    @media (min-width: 1024px) {
+      .acc-item .acc-item-desc {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transform: translateY(12px);
+        transition: all 400ms cubic-bezier(0.23, 1, 0.32, 1);
+      }
+      .acc-item:hover .acc-item-desc {
+        max-height: 200px;
+        opacity: 1;
+        transform: translateY(0);
+        transition-delay: 100ms;
+      }
+    }
+    @media (max-width: 1023px) {
+      .acc-item .acc-item-desc {
+        opacity: 0.95;
+        margin-top: 0.35rem;
+        font-size: 11px;
+        line-height: 1.4;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -1228,57 +1340,72 @@
           </div>
         </div>
 
-        <!-- SECTION: TRUST BADGES & PILAR KEUNGGULAN (100% GRATIS, STABIL TERUJI, STANDAR HOTS 2027) -->
+        <!-- SECTION: TRUST BADGES & PILAR KEUNGGULAN (ACCORDION EXPANDING IMAGE CARDS) -->
         <div class="pt-6 space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <!-- 100% Gratis -->
-            <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/50 dark:from-emerald-950/20 dark:to-teal-950/10 border border-emerald-200/80 dark:border-emerald-800/40 relative overflow-hidden group hover:shadow-md transition">
-              <div class="flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-xl shrink-0 shadow-md shadow-emerald-500/20 group-hover:scale-105 transition">
-                  <i class="ph-bold ph-seal-percent"></i>
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
+              <i class="ph-bold ph-shield-check text-blue-500"></i> Komitmen Kualitas & Integritas Tryout
+            </h3>
+            <span class="text-[11px] text-slate-400 hidden sm:inline-flex items-center gap-1 font-medium">
+              <i class="ph-bold ph-cursor"></i> Sorot kartu untuk membaca detail lengkap
+            </span>
+          </div>
+
+          <div class="acc-gallery acc-gallery-3">
+            <!-- Box 1: 100% Gratis -->
+            <div class="acc-item acc-b1" style="background-image: url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=800&q=80');">
+              <div class="acc-item-overlay"></div>
+              <div class="acc-item-content">
+                <div class="mb-1.5">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 text-[10px] font-black uppercase tracking-wider">
+                    <i class="ph-bold ph-seal-percent"></i> Bebas Akses Penuh
+                  </span>
                 </div>
-                <div>
-                  <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-extrabold text-[10px] uppercase tracking-wide mb-1">
-                    Bebas Akses Penuh
-                  </div>
-                  <h4 class="text-sm font-black text-slate-900 dark:text-slate-100">100% Gratis Tanpa Paywall</h4>
-                  <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                <h4 class="text-base sm:text-lg font-black text-white leading-tight drop-shadow-sm flex items-center gap-1.5">
+                  <span>100% Gratis Tanpa Paywall</span>
+                </h4>
+                <div class="acc-item-desc">
+                  <p class="text-xs text-slate-200 mt-1.5 leading-relaxed drop-shadow">
                     Nikmati seluruh paket simulasi CAT 110 soal, bank materi 1.856+ butir, mode drill, hingga analisis evaluasi tanpa biaya sepeser pun.
                   </p>
                 </div>
               </div>
             </div>
 
-            <!-- Stabil & Sudah Diuji Lengkap -->
-            <div class="p-5 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50/50 dark:from-blue-950/20 dark:to-indigo-950/10 border border-blue-200/80 dark:border-blue-800/40 relative overflow-hidden group hover:shadow-md transition">
-              <div class="flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl shrink-0 shadow-md shadow-blue-500/20 group-hover:scale-105 transition">
-                  <i class="ph-bold ph-shield-check"></i>
+            <!-- Box 2: Stabil & Sudah Diuji Semua Soal -->
+            <div class="acc-item acc-b2" style="background-image: url('https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80');">
+              <div class="acc-item-overlay"></div>
+              <div class="acc-item-content">
+                <div class="mb-1.5">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-500/30 text-blue-300 border border-blue-400/40 text-[10px] font-black uppercase tracking-wider">
+                    <i class="ph-bold ph-shield-check"></i> Tervalidasi Sistematis
+                  </span>
                 </div>
-                <div>
-                  <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-extrabold text-[10px] uppercase tracking-wide mb-1">
-                    Tervalidasi Sistematis
-                  </div>
-                  <h4 class="text-sm font-black text-slate-900 dark:text-slate-100">Stabil & Sudah Diuji Semua Soal</h4>
-                  <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                <h4 class="text-base sm:text-lg font-black text-white leading-tight drop-shadow-sm flex items-center gap-1.5">
+                  <span>Stabil & Sudah Diuji Semua Soal</span>
+                </h4>
+                <div class="acc-item-desc">
+                  <p class="text-xs text-slate-200 mt-1.5 leading-relaxed drop-shadow">
                     Seluruh 1.856+ butir soal telah melalui pengujian integritas kunci jawaban, normalisasi format opsi, bebas typo, dan zero-bug runtime.
                   </p>
                 </div>
               </div>
             </div>
 
-            <!-- HOTS 2027 -->
-            <div class="p-5 rounded-2xl bg-gradient-to-br from-rose-50 to-orange-50/50 dark:from-rose-950/20 dark:to-orange-950/10 border border-rose-200/80 dark:border-rose-800/40 relative overflow-hidden group hover:shadow-md transition">
-              <div class="flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center text-xl shrink-0 shadow-md shadow-rose-500/20 group-hover:scale-105 transition">
-                  <i class="ph-bold ph-fire"></i>
+            <!-- Box 3: Standar HOTS 2027 Terkini -->
+            <div class="acc-item acc-b3" style="background-image: url('https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=800&q=80');">
+              <div class="acc-item-overlay"></div>
+              <div class="acc-item-content">
+                <div class="mb-1.5">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/30 text-rose-300 border border-rose-400/40 text-[10px] font-black uppercase tracking-wider">
+                    <i class="ph-bold ph-fire"></i> Silabus Mutakhir
+                  </span>
                 </div>
-                <div>
-                  <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 font-extrabold text-[10px] uppercase tracking-wide mb-1">
-                    Silabus Mutakhir
-                  </div>
-                  <h4 class="text-sm font-black text-slate-900 dark:text-slate-100">Standar HOTS 2027 Terkini</h4>
-                  <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                <h4 class="text-base sm:text-lg font-black text-white leading-tight drop-shadow-sm flex items-center gap-1.5">
+                  <span>Standar HOTS 2027 Terkini</span>
+                </h4>
+                <div class="acc-item-desc">
+                  <p class="text-xs text-slate-200 mt-1.5 leading-relaxed drop-shadow">
                     Dirancang dengan penalaran analitis tingkat tinggi, silogisme majemuk, penalaran figural serial, serta studi kasus integritas ASN 2027.
                   </p>
                 </div>
@@ -1454,100 +1581,125 @@
           </div>
         </div>
 
-        <!-- SECTION: KESESUAIAN STANDAR RESMI BKN & INFRASTRUKTUR -->
+        <!-- SECTION: KESESUAIAN STANDAR RESMI BKN & INFRASTRUKTUR (ACCORDION EXPANDING IMAGE CARDS) -->
         <div class="pt-6">
-          <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-slate-50 via-white to-slate-50 dark:from-slate-900/80 dark:via-slate-900 dark:to-slate-950 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800/80 pb-5">
+          <div class="p-6 sm:p-8 rounded-3xl bg-slate-950 text-white border border-slate-800 shadow-xl space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
               <div class="space-y-1">
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-extrabold text-[11px] uppercase tracking-wider">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 font-extrabold text-[11px] uppercase tracking-wider">
                   <i class="ph-bold ph-certificate"></i> Standar KepmenPAN-RB & BKN
                 </div>
-                <h3 class="text-xl font-black text-slate-900 dark:text-slate-100">Kesesuaian Presisi dengan Sistem CAT BKN</h3>
+                <h3 class="text-xl font-black text-white">Kesesuaian Presisi dengan Sistem CAT BKN</h3>
               </div>
-              <div class="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
-                <i class="ph-bold ph-shield-check text-emerald-500 text-lg"></i>
+              <div class="flex items-center gap-2 text-xs font-bold text-slate-300">
+                <i class="ph-bold ph-shield-check text-emerald-400 text-lg"></i>
                 <span>Standar Passing Grade Terverifikasi</span>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              <!-- Item 1: Formasi & Pembobotan -->
-              <div class="flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg shrink-0 border border-blue-200 dark:border-blue-800/50">
-                  <i class="ph-bold ph-sliders"></i>
-                </div>
-                <div class="space-y-1">
-                  <h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">Formasi & Pembobotan Standar BKN</h4>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Struktur 110 Soal (TWK 30, TIU 35, TKP 45) dengan pembobotan sah: TWK & TIU benar +5 salah 0, TKP skala 1–5, dan ambang batas kelulusan resmi.
-                  </p>
-                </div>
-              </div>
-
-              <!-- Item 2: HOTS & Numerik Terbaru -->
-              <div class="flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg shrink-0 border border-amber-200 dark:border-amber-800/50">
-                  <i class="ph-bold ph-calculator"></i>
-                </div>
-                <div class="space-y-1">
-                  <h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">Soal HOTS & Penjumlahan Numerik Terbaru</h4>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Variasi hitung cepat pecahan, deret angka bertingkat, perbandingan kuantitatif x vs y, dan analogi 3 kata sesuai kisi-kisi teranyar.
-                  </p>
+            <!-- 5 Expanding Accordion Boxes -->
+            <div class="acc-gallery acc-gallery-5">
+              
+              <!-- Box 1: Formasi & Pembobotan -->
+              <div class="acc-item acc-b1" style="background-image: url('https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=800&q=80');">
+                <div class="acc-item-overlay"></div>
+                <div class="acc-item-content">
+                  <div class="mb-1.5">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-500/30 text-blue-300 border border-blue-400/40 text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
+                      <i class="ph-bold ph-sliders"></i> Standar BKN
+                    </span>
+                  </div>
+                  <h4 class="text-sm sm:text-base font-black text-white leading-tight drop-shadow-sm flex items-center gap-1.5">
+                    <span>Formasi & Pembobotan</span>
+                  </h4>
+                  <div class="acc-item-desc">
+                    <p class="text-[11px] sm:text-xs text-slate-200 mt-1 leading-relaxed drop-shadow">
+                      Struktur 110 Soal (TWK 30, TIU 35, TKP 45) dengan pembobotan sah: TWK/TIU benar +5 salah 0, TKP skala 1–5, dan passing grade resmi BKN.
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <!-- Item 3: UI Asli CAT BKN -->
-              <div class="flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-lg shrink-0 border border-indigo-200 dark:border-indigo-800/50">
-                  <i class="ph-bold ph-desktop"></i>
-                </div>
-                <div class="space-y-1">
-                  <h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">UI Asli Simulasi CAT BKN</h4>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Palet navigasi nomor warna (Hijau: Terjawab, Kuning: Ragu-ragu, Abu-abu: Belum), timer 100 menit akurat, dan tata letak persis tes nyata.
-                  </p>
-                </div>
-              </div>
-
-              <!-- Item 4: Fitur Netra Inklusif -->
-              <div class="flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center text-lg shrink-0 border border-teal-200 dark:border-teal-800/50">
-                  <i class="ph-bold ph-speaker-high"></i>
-                </div>
-                <div class="space-y-1">
-                  <h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">Tersedia Fitur Netra (Inklusif)</h4>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Dilengkapi tombol "Bacakan Soal" audio SpeechSynthesis bahasa Indonesia, mode kontras tinggi, dan pembesaran font ramah tunanetra.
-                  </p>
+              <!-- Box 2: HOTS & Numerik Terbaru -->
+              <div class="acc-item acc-b2" style="background-image: url('https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=800&q=80');">
+                <div class="acc-item-overlay"></div>
+                <div class="acc-item-content">
+                  <div class="mb-1.5">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/30 text-amber-300 border border-amber-400/40 text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
+                      <i class="ph-bold ph-calculator"></i> Silabus 2027
+                    </span>
+                  </div>
+                  <h4 class="text-sm sm:text-base font-black text-white leading-tight drop-shadow-sm flex items-center gap-1.5">
+                    <span>HOTS & Numerik Terbaru</span>
+                  </h4>
+                  <div class="acc-item-desc">
+                    <p class="text-[11px] sm:text-xs text-slate-200 mt-1 leading-relaxed drop-shadow">
+                      Variasi hitung cepat pecahan, deret angka bertingkat, perbandingan kuantitatif x vs y, dan analogi 3 kata sesuai kisi-kisi BKN teranyar.
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <!-- Item 5: Cloudflare Anti Lag -->
-              <div class="flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 flex items-center justify-center text-lg shrink-0 border border-orange-200 dark:border-orange-800/50">
-                  <i class="ph-bold ph-lightning"></i>
-                </div>
-                <div class="space-y-1">
-                  <h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">Cloudflare Anti-Laggy Edge Network</h4>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Ditenagai edge serverless Cloudflare di 300+ kota dengan latensi super rendah (&lt;25ms), anti buffering, dan bebas server down.
-                  </p>
+              <!-- Box 3: UI Asli Simulasi CAT BKN -->
+              <div class="acc-item acc-b3" style="background-image: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80');">
+                <div class="acc-item-overlay"></div>
+                <div class="acc-item-content">
+                  <div class="mb-1.5">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-300 border border-indigo-400/40 text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
+                      <i class="ph-bold ph-desktop"></i> Real CAT BKN
+                    </span>
+                  </div>
+                  <h4 class="text-sm sm:text-base font-black text-white leading-tight drop-shadow-sm flex items-center gap-1.5">
+                    <span>UI Asli Simulasi CAT</span>
+                  </h4>
+                  <div class="acc-item-desc">
+                    <p class="text-[11px] sm:text-xs text-slate-200 mt-1 leading-relaxed drop-shadow">
+                      Palet nomor navigasi warna (Hijau: Terjawab, Kuning: Ragu-ragu, Abu-abu: Belum), tombol konfirmasi, dan tata letak persis tes nyata.
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <!-- Item 6: Real-time 100 Menit Timer -->
-              <div class="flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center text-lg shrink-0 border border-purple-200 dark:border-purple-800/50">
-                  <i class="ph-bold ph-clock"></i>
-                </div>
-                <div class="space-y-1">
-                  <h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">Timer 100 Menit & Auto-Submit</h4>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Penghitungan mundur otomatis per detik dengan peringatan waktu kritis (5 menit terakhir) serta pengumpulan jawaban otomatis saat habis.
-                  </p>
+              <!-- Box 4: Fitur Netra Inklusif -->
+              <div class="acc-item acc-b4" style="background-image: url('https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=800&q=80');">
+                <div class="acc-item-overlay"></div>
+                <div class="acc-item-content">
+                  <div class="mb-1.5">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-500/30 text-teal-300 border border-teal-400/40 text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
+                      <i class="ph-bold ph-speaker-high"></i> Inklusivitas
+                    </span>
+                  </div>
+                  <h4 class="text-sm sm:text-base font-black text-white leading-tight drop-shadow-sm flex items-center gap-1.5">
+                    <span>Tersedia Fitur Netra</span>
+                  </h4>
+                  <div class="acc-item-desc">
+                    <p class="text-[11px] sm:text-xs text-slate-200 mt-1 leading-relaxed drop-shadow">
+                      Dilengkapi tombol "Bacakan Soal" audio SpeechSynthesis bahasa Indonesia, mode kontras tinggi, dan pembesaran font ramah tunanetra.
+                    </p>
+                  </div>
                 </div>
               </div>
+
+              <!-- Box 5: Cloudflare Anti-Laggy Network -->
+              <div class="acc-item acc-b5" style="background-image: url('https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80');">
+                <div class="acc-item-overlay"></div>
+                <div class="acc-item-content">
+                  <div class="mb-1.5">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-orange-500/30 text-orange-300 border border-orange-400/40 text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
+                      <i class="ph-bold ph-lightning"></i> Edge Network
+                    </span>
+                  </div>
+                  <h4 class="text-sm sm:text-base font-black text-white leading-tight drop-shadow-sm flex items-center gap-1.5">
+                    <span>Cloudflare Anti-Laggy</span>
+                  </h4>
+                  <div class="acc-item-desc">
+                    <p class="text-[11px] sm:text-xs text-slate-200 mt-1 leading-relaxed drop-shadow">
+                      Edge serverless Cloudflare di 300+ kota dengan latensi &lt;25ms, timer 100 menit auto-submit, bebas buffering dan 100% anti server down.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
             </div>
           </div>
         </div>
@@ -2977,7 +3129,7 @@
   </footer>
 
   <!-- Application Engine -->
-  <script src="js/app.js?v=2027_v48"></script>
+  <script src="js/app.js?v=2027_v49"></script>
 
   <!-- MODAL PERSETUJUAN PRIVASI & CACHE EVALUASI (SETUJUI 1x SELAMANYA) -->
   <div id="modal-cache-consent" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-4 transition-all">
