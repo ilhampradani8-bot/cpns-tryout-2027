@@ -914,28 +914,80 @@ async function loadBankData() {
     }
     const data = await res.json();
 
+    let rawQuestions = [];
     if (data.questions && Array.isArray(data.questions)) {
-      bankData = {
-        total: data.total || data.questions.length,
-        questions: data.questions,
-        q2027: data.questions.filter(q => q.edition === '2027'),
-        qKlasik: data.questions.filter(q => q.edition === '2024-2025'),
-        twk: data.questions.filter(q => q.category === 'TWK'),
-        tiu: data.questions.filter(q => q.category === 'TIU'),
-        tkp: data.questions.filter(q => q.category === 'TKP')
-      };
+      rawQuestions = data.questions;
     } else {
-      const allQs = data.all || [];
-      bankData = {
-        total: allQs.length,
-        questions: allQs,
-        q2027: allQs,
-        qKlasik: [],
-        twk: data.twk || allQs.filter(q => q.category === 'TWK'),
-        tiu: data.tiu || allQs.filter(q => q.category === 'TIU'),
-        tkp: data.tkp || allQs.filter(q => q.category === 'TKP')
-      };
+      rawQuestions = data.all || [];
     }
+
+    // Normalisasi & Koreksi Otomatis Kategori Soal (Anti-Tertukar TWK/TIU/TKP)
+    const normalizedQuestions = rawQuestions.map(q => {
+      if (!q || !q.id) return q;
+      const clone = { ...q };
+      const qid = String(clone.id);
+
+      // 1. Soal TIU yang sebelumnya sempat salah terlabeli TWK di pretest / posttest
+      // pretest-2 (PRAWACANA antonim), pretest-5 & posttest-6 (silogisme premis), pretest-12 (debit), pretest-23 & posttest-28 (aritmetika pedagang/penjahit), posttest-15 (hitung aljabar), posttest-72 (FPB/KPK buah)
+      if (['pretest-2', 'pretest-5', 'pretest-12', 'pretest-23', 'posttest-6', 'posttest-15', 'posttest-28', 'posttest-72'].includes(qid)) {
+        clone.category = 'TIU';
+        clone.subtest = 'Tes Intelegensia Umum';
+      }
+
+      // 2. Koreksi 3 butir soal klasik yang pertanyaannya terpotong/tercampur
+      if (qid === 'klasik_skd_set8_003') {
+        clone.category = 'TIU';
+        clone.subtest = 'Materi TIU Klasik';
+        clone.question = 'Nilai t dari persamaan 57 + 2t = 8(t+1) + 25 adalah...';
+        clone.explanation = '57 + 2t = 8t + 8 + 25 => 57 + 2t = 8t + 33 => 6t = 24 => t = 4 (Opsi C).';
+      } else if (qid === 'klasik_skd_set8_005') {
+        clone.category = 'TIU';
+        clone.subtest = 'Materi TIU Klasik';
+        clone.question = 'Seorang pedagang menjual sekarung pepaya seharga Rp 450.000. Jika mendapat untung 25%, berapa rupiah kah harga pembelian sekarung pepaya tersebut?';
+        clone.explanation = 'Harga Beli = 100/125 x Rp 450.000 = Rp 360.000 (Opsi A).';
+      } else if (qid === 'klasik_skd_set9_002') {
+        clone.category = 'TIU';
+        clone.subtest = 'Materi TIU Klasik';
+        clone.question = 'Nilai y dari persamaan 8 + 4y = 2(y+3) + 8 adalah...';
+        clone.explanation = '8 + 4y = 2y + 6 + 8 => 4y - 2y = 14 - 8 => 2y = 6 => y = 3 (Opsi C).';
+      }
+
+      // 3. Normalisasi soal Situasi Kerja / Karakteristik Pribadi (TKP) pada pretest & posttest yang memiliki tabel poin 1-5
+      const expl = clone.explanation || '';
+      if ((qid.startsWith('pretest-') || qid.startsWith('posttest-')) && !['pretest-2', 'pretest-5', 'pretest-12', 'pretest-23', 'posttest-6', 'posttest-15', 'posttest-28', 'posttest-72'].includes(qid)) {
+        if (expl.toLowerCase().includes('pilihan jawaban poin nilai') || expl.toLowerCase().includes('topik:')) {
+          clone.category = 'TKP';
+          clone.subtest = 'Tes Karakteristik Pribadi';
+
+          // Ekstrak poin lengkap 1-5 jika di database hanya tercatat poin biner
+          if (expl.includes('Pilihan Jawaban Poin Nilai')) {
+            const tablePart = expl.split('Pilihan Jawaban Poin Nilai')[1].trim().split('\n');
+            const realPoints = {};
+            tablePart.forEach(line => {
+              const parts = line.trim().split(/\s+/);
+              if (parts.length >= 2 && ['A', 'B', 'C', 'D', 'E'].includes(parts[0]) && !isNaN(parseInt(parts[1]))) {
+                realPoints[parts[0]] = parseInt(parts[1]);
+              }
+            });
+            if (Object.keys(realPoints).length >= 4) {
+              clone.points = realPoints;
+            }
+          }
+        }
+      }
+
+      return clone;
+    });
+
+    bankData = {
+      total: normalizedQuestions.length,
+      questions: normalizedQuestions,
+      q2027: normalizedQuestions.filter(q => q.edition === '2027'),
+      qKlasik: normalizedQuestions.filter(q => q.edition === '2024-2025'),
+      twk: normalizedQuestions.filter(q => q.category === 'TWK'),
+      tiu: normalizedQuestions.filter(q => q.category === 'TIU'),
+      tkp: normalizedQuestions.filter(q => q.category === 'TKP')
+    };
 
     loadLocalSettingsAndProgress();
     updateMasteryDashboardUI();
