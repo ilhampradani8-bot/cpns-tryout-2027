@@ -508,6 +508,43 @@
       }
     }
 
+    /* Column Wrapper & Bottom Labels for 3D Bar Pillars */
+    .chart-3d-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transform-style: preserve-3d;
+      margin: 0 4px;
+    }
+    @media (min-width: 640px) {
+      .chart-3d-col {
+        margin: 0 8px;
+      }
+    }
+    .chart-3d-bottom-label {
+      transform: translateZ(15px);
+      margin-top: 12px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #64748b;
+      text-align: center;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      transition: color 0.3s;
+    }
+    .dark .chart-3d-bottom-label {
+      color: #94a3b8;
+    }
+    .chart-3d-card.is-tilted .chart-3d-bottom-label {
+      transform: translateZ(35px) translateY(8px);
+      color: #1e293b;
+      font-weight: 900;
+    }
+    .dark .chart-3d-card.is-tilted .chart-3d-bottom-label {
+      color: #f1f5f9;
+    }
+
     /* EXPANDING ACCORDION COLUMNS CARDS (HOMEPAGE) */
     .acc-gallery {
       position: relative;
@@ -2286,20 +2323,11 @@
 
               <!-- Interactive Metric Switcher Pill -->
               <div class="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700/80 text-xs font-bold">
-                <button onclick="set3DChartMetric('TOTAL')" id="btn-c3d-metric-TOTAL" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs transition">
-                  Total SKD
+                <button onclick="set3DChartMetric('COMPREHENSIVE')" id="btn-c3d-metric-COMPREHENSIVE" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs transition">
+                  Ringkasan Lengkap (TWK-TIU-TKP)
                 </button>
-                <button onclick="set3DChartMetric('TWK')" id="btn-c3d-metric-TWK" class="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
-                  TWK
-                </button>
-                <button onclick="set3DChartMetric('TIU')" id="btn-c3d-metric-TIU" class="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
-                  TIU
-                </button>
-                <button onclick="set3DChartMetric('TKP')" id="btn-c3d-metric-TKP" class="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
-                  TKP
-                </button>
-                <button onclick="set3DChartMetric('SPEED')" id="btn-c3d-metric-SPEED" class="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition" title="Kecepatan Rata-rata per Soal (Detik)">
-                  ⏱️ Pace/Soal
+                <button onclick="set3DChartMetric('TOTAL')" id="btn-c3d-metric-TOTAL" class="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                  Tren 7 Sesi Terakhir
                 </button>
               </div>
             </div>
@@ -2326,15 +2354,51 @@
             <div class="chart-3d-stage">
               <div class="chart-3d-card is-tilted" id="analytics-3d-card">
                 
-                <!-- 7 3D Pillar Bars -->
+                <!-- 7 3D Pillar Bars with Dedicated Columns & Bottom Labels -->
                 <div class="chart-3d-container" id="chart-3d-bars-container">
-                  <div class="chart-3d-bar bar1" id="c3d-bar-0" data-label="S1"><span id="c3d-val-0">0</span></div>
-                  <div class="chart-3d-bar bar2" id="c3d-bar-1" data-label="S2"><span id="c3d-val-1">0</span></div>
-                  <div class="chart-3d-bar bar3" id="c3d-bar-2" data-label="S3"><span id="c3d-val-2">0</span></div>
-                  <div class="chart-3d-bar bar4" id="c3d-bar-3" data-label="S4"><span id="c3d-val-3">0</span></div>
-                  <div class="chart-3d-bar bar5" id="c3d-bar-4" data-label="S5"><span id="c3d-val-4">0</span></div>
-                  <div class="chart-3d-bar bar6" id="c3d-bar-5" data-label="S6"><span id="c3d-val-5">0</span></div>
-                  <div class="chart-3d-bar bar7" id="c3d-bar-6" data-label="S7"><span id="c3d-val-6">0</span></div>
+                  
+                  <!-- Bar 0 -->
+                  <div class="chart-3d-col">
+                    <div class="chart-3d-bar bar1" id="c3d-bar-0" data-label="TWK"><span id="c3d-val-0">0</span></div>
+                    <span class="chart-3d-bottom-label" id="c3d-lbl-0">TWK</span>
+                  </div>
+
+                  <!-- Bar 1 -->
+                  <div class="chart-3d-col">
+                    <div class="chart-3d-bar bar2" id="c3d-bar-1" data-label="TIU"><span id="c3d-val-1">0</span></div>
+                    <span class="chart-3d-bottom-label" id="c3d-lbl-1">TIU</span>
+                  </div>
+
+                  <!-- Bar 2 -->
+                  <div class="chart-3d-col">
+                    <div class="chart-3d-bar bar3" id="c3d-bar-2" data-label="TKP"><span id="c3d-val-2">0</span></div>
+                    <span class="chart-3d-bottom-label" id="c3d-lbl-2">TKP</span>
+                  </div>
+
+                  <!-- Bar 3 -->
+                  <div class="chart-3d-col">
+                    <div class="chart-3d-bar bar4" id="c3d-bar-3" data-label="TOTAL"><span id="c3d-val-3">0</span></div>
+                    <span class="chart-3d-bottom-label" id="c3d-lbl-3">Total SKD</span>
+                  </div>
+
+                  <!-- Bar 4 -->
+                  <div class="chart-3d-col">
+                    <div class="chart-3d-bar bar5" id="c3d-bar-4" data-label="RATA"><span id="c3d-val-4">0</span></div>
+                    <span class="chart-3d-bottom-label" id="c3d-lbl-4">Rata-rata</span>
+                  </div>
+
+                  <!-- Bar 5 -->
+                  <div class="chart-3d-col">
+                    <div class="chart-3d-bar bar6" id="c3d-bar-5" data-label="TOP"><span id="c3d-val-5">0</span></div>
+                    <span class="chart-3d-bottom-label" id="c3d-lbl-5">Skor Top</span>
+                  </div>
+
+                  <!-- Bar 6 -->
+                  <div class="chart-3d-col">
+                    <div class="chart-3d-bar bar7" id="c3d-bar-6" data-label="PACE"><span id="c3d-val-6">0</span></div>
+                    <span class="chart-3d-bottom-label" id="c3d-lbl-6">Pace/Soal</span>
+                  </div>
+
                 </div>
 
               </div>
@@ -3451,7 +3515,7 @@
   </div>
 
   <!-- Application Engine -->
-  <script src="js/app.js?v=2027_v53"></script>
+  <script src="js/app.js?v=2027_v54"></script>
 
   <!-- MODAL PERSETUJUAN PRIVASI & CACHE EVALUASI (SETUJUI 1x SELAMANYA) -->
   <div id="modal-cache-consent" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-4 transition-all">

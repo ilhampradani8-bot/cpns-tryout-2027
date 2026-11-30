@@ -4789,13 +4789,13 @@ function toggle3DChartTilt() {
   }
 }
 
-let current3DChartMetric = 'TOTAL';
+let current3DChartMetric = 'COMPREHENSIVE';
 
 function set3DChartMetric(metric) {
   current3DChartMetric = metric;
 
   // Toggle active button pill style
-  const metrics = ['TOTAL', 'TWK', 'TIU', 'TKP', 'SPEED'];
+  const metrics = ['COMPREHENSIVE', 'TOTAL'];
   metrics.forEach(m => {
     const btn = document.getElementById(`btn-c3d-metric-${m}`);
     if (btn) {
@@ -4813,98 +4813,126 @@ function set3DChartMetric(metric) {
 function update3DIsometricChart() {
   const history = userProgress.history || [];
   
-  // Konfigurasi dinamis berdasarkan metrik yang dipilih pengguna
-  let maxScale = 550;
-  let metricTitle = 'Tren Skor Total Tryout (SKD)';
-  let metricSubtitle = 'Visualisasi pertumbuhan nilai akumulasi SKD (Passing Grade: 311)';
-  let unitLabel = 'Poin (Maks 550)';
-  let valueSuffix = '';
-
-  if (current3DChartMetric === 'TWK') {
-    maxScale = 150;
-    metricTitle = 'Tren Performa Tes Wawasan Kebangsaan (TWK)';
-    metricSubtitle = 'Skor TWK 30 soal x 5 poin (Passing Grade BKN: 65)';
-    unitLabel = 'Poin TWK (Maks 150)';
-  } else if (current3DChartMetric === 'TIU') {
-    maxScale = 175;
-    metricTitle = 'Tren Performa Tes Inteligensi Umum (TIU)';
-    metricSubtitle = 'Skor TIU 35 soal x 5 poin (Passing Grade BKN: 80)';
-    unitLabel = 'Poin TIU (Maks 175)';
-  } else if (current3DChartMetric === 'TKP') {
-    maxScale = 225;
-    metricTitle = 'Tren Performa Tes Karakteristik Pribadi (TKP)';
-    metricSubtitle = 'Skor TKP 45 soal skala 1–5 (Passing Grade BKN: 166)';
-    unitLabel = 'Poin TKP (Maks 225)';
-  } else if (current3DChartMetric === 'SPEED') {
-    maxScale = 90; // 90 detik maksimal standar
-    metricTitle = 'Tren Kecepatan Pengerjaan Rata-rata Per Soal';
-    metricSubtitle = 'Durasi rata-rata yang Anda habiskan per butir soal (Target BKN: ≤54 detik)';
-    unitLabel = 'Detik per Soal';
-    valueSuffix = 's';
-  }
-
-  // Update header text in UI
   const elTitle = document.getElementById('chart-3d-metric-title');
   const elSubtitle = document.getElementById('chart-3d-metric-subtitle');
   const elUnit = document.getElementById('chart-3d-unit-label');
-  if (elTitle) elTitle.textContent = metricTitle;
-  if (elSubtitle) elSubtitle.textContent = metricSubtitle;
-  if (elUnit) elUnit.textContent = unitLabel;
 
-  // Ambil data riil dari riwayat user
-  let recentData = [];
-  if (history.length > 0) {
-    // Urutkan riwayat dari yang terlama ke yang paling baru
-    const sorted = [...history].sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
-    
-    recentData = sorted.slice(-7).map((s, i) => {
-      let val = 0;
-      if (current3DChartMetric === 'TOTAL') {
+  // MODE 1: RINGKASAN LENGKAP 7 BATANG SPESIFIK (TWK, TIU, TKP, TOTAL, RATA-RATA, SKOR TOP, PACE/SOAL)
+  if (current3DChartMetric === 'COMPREHENSIVE') {
+    if (elTitle) elTitle.textContent = 'Komparasi Komprehensif Metrik Performa Anda';
+    if (elSubtitle) elSubtitle.textContent = 'Analisis terperinci subtes TWK, TIU, TKP, akumulasi total, nilai rata-rata, skor puncak, dan ritme waktu.';
+    if (elUnit) elUnit.textContent = 'Poin BKN & Detik (Multivariabel)';
+
+    // Hitung rata-rata nilai riil dari seluruh riwayat pengerjaan user
+    let userTwk = 0, userTiu = 0, userTkp = 0, userTotal = 0, userTop = 0, userAvg = 0;
+    let userPace = 48; // standar default 48 detik
+
+    if (history.length > 0) {
+      let sumTwk = 0, sumTiu = 0, sumTkp = 0, sumTotal = 0;
+      let totalTimeSec = 0, countTimeQ = 0;
+
+      history.forEach(s => {
         const twk = s.twkScore || s.twk || 0;
         const tiu = s.tiuScore || s.tiu || 0;
         const tkp = s.tkpScore || s.tkp || 0;
-        val = s.totalScore || (twk + tiu + tkp);
-      } else if (current3DChartMetric === 'TWK') {
-        val = s.twkScore || s.twk || 0;
-      } else if (current3DChartMetric === 'TIU') {
-        val = s.tiuScore || s.tiu || 0;
-      } else if (current3DChartMetric === 'TKP') {
-        val = s.tkpScore || s.tkp || 0;
-      } else if (current3DChartMetric === 'SPEED') {
-        // Hitung rata-rata detik per soal dari session.timeSpent
-        let totalSec = 0;
-        let countQ = 0;
+        const tot = s.totalScore || (twk + tiu + tkp);
+
+        sumTwk += twk;
+        sumTiu += tiu;
+        sumTkp += tkp;
+        sumTotal += tot;
+        if (tot > userTop) userTop = tot;
+
         if (s.timeSpent && Object.keys(s.timeSpent).length > 0) {
           Object.values(s.timeSpent).forEach(sec => {
             if (typeof sec === 'number' && sec > 0) {
-              totalSec += sec;
-              countQ++;
+              totalTimeSec += sec;
+              countTimeQ++;
             }
           });
         }
-        val = countQ > 0 ? Math.round(totalSec / countQ) : 48;
+      });
+
+      userTwk = Math.round(sumTwk / history.length);
+      userTiu = Math.round(sumTiu / history.length);
+      userTkp = Math.round(sumTkp / history.length);
+      userTotal = Math.round(sumTotal / history.length);
+      userAvg = userTotal;
+      if (countTimeQ > 0) {
+        userPace = Math.round(totalTimeSec / countTimeQ);
+      }
+    } else {
+      // Baseline jika belum ada riwayat pengerjaan
+      userTwk = 95;
+      userTiu = 110;
+      userTkp = 185;
+      userTotal = 390;
+      userAvg = 390;
+      userTop = 445;
+      userPace = 52;
+    }
+
+    // Definisi 7 Batang Riil
+    const barDefinitions = [
+      { id: 0, label: 'TWK', name: 'TWK', value: userTwk, max: 150, suffix: '', sub: 'Kebangsaan' },
+      { id: 1, label: 'TIU', name: 'TIU', value: userTiu, max: 175, suffix: '', sub: 'Numerik/Logika' },
+      { id: 2, label: 'TKP', name: 'TKP', value: userTkp, max: 225, suffix: '', sub: 'Kepribadian' },
+      { id: 3, label: 'TOTAL', name: 'Total SKD', value: userTotal, max: 550, suffix: '', sub: 'Akumulasi' },
+      { id: 4, label: 'RATA', name: 'Rata-rata', value: userAvg, max: 550, suffix: '', sub: 'Rerata Sesi' },
+      { id: 5, label: 'TOP', name: 'Skor Top', value: userTop, max: 550, suffix: '', sub: 'Rekor Puncak' },
+      { id: 6, label: 'PACE', name: 'Pace/Soal', value: userPace, max: 90, suffix: 's', sub: 'Detik/Soal' }
+    ];
+
+    barDefinitions.forEach(item => {
+      const bar = document.getElementById(`c3d-bar-${item.id}`);
+      const valEl = document.getElementById(`c3d-val-${item.id}`);
+      const lblEl = document.getElementById(`c3d-lbl-${item.id}`);
+
+      if (bar && valEl) {
+        bar.setAttribute('data-label', item.label);
+        const barHeight = Math.max(25, Math.min(130, Math.round((item.value / item.max) * 130)));
+        bar.style.height = `${barHeight}px`;
+        bar.style.marginTop = `${-barHeight}px`;
+        valEl.textContent = `${item.value}${item.suffix}`;
       }
 
-      const sessionLabel = s.packetType ? (s.packetType.includes('TIU') ? 'TIU' : (s.packetType.includes('TWK') ? 'TWK' : 'CAT')) : `S${i+1}`;
-      return { value: val, label: sessionLabel };
+      if (lblEl) {
+        lblEl.innerHTML = `<span>${item.name}</span><br><span class="text-[9px] text-slate-400 font-normal">${item.sub}</span>`;
+      }
+    });
+
+    const elAvg = document.getElementById('chart-3d-avg-score');
+    const elHigh = document.getElementById('chart-3d-highest-score');
+    if (elAvg) elAvg.textContent = `${userAvg}`;
+    if (elHigh) elHigh.textContent = `${userTop}`;
+    return;
+  }
+
+  // MODE 2: TREN RIWAYAT 7 SESI TERAKHIR
+  if (elTitle) elTitle.textContent = 'Tren 7 Sesi Tryout Terakhir';
+  if (elSubtitle) elSubtitle.textContent = 'Perjalanan nilai total SKD Anda dari sesi pengerjaan ke sesi pengerjaan berikutnya.';
+  if (elUnit) elUnit.textContent = 'Poin Total (Maks 550)';
+
+  let recentData = [];
+  if (history.length > 0) {
+    const sorted = [...history].sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+    recentData = sorted.slice(-7).map((s, i) => {
+      const twk = s.twkScore || s.twk || 0;
+      const tiu = s.tiuScore || s.tiu || 0;
+      const tkp = s.tkpScore || s.tkp || 0;
+      const tot = s.totalScore || (twk + tiu + tkp);
+      const label = s.packetType ? (s.packetType.includes('TIU') ? 'TIU' : (s.packetType.includes('TWK') ? 'TWK' : 'CAT')) : `S${i+1}`;
+      return { value: tot, label: label, name: `Sesi ${i+1}` };
     });
   }
 
-  // Jika user belum punya 7 sesi riil, lengkapi dengan kurva estimasi belajar adaptif
-  const baselineEstimates = {
-    TOTAL: [325, 360, 395, 420, 440, 465, 490],
-    TWK: [75, 85, 95, 105, 115, 120, 130],
-    TIU: [85, 95, 110, 120, 130, 140, 155],
-    TKP: [165, 175, 185, 192, 198, 205, 212],
-    SPEED: [65, 60, 56, 52, 48, 45, 42]
-  };
-
-  const fallbackList = baselineEstimates[current3DChartMetric] || baselineEstimates.TOTAL;
+  const baselineProgression = [325, 360, 395, 420, 440, 465, 490];
   while (recentData.length < 7) {
     const missingIdx = 7 - recentData.length - 1;
     recentData.unshift({
-      value: fallbackList[missingIdx] || 100,
-      label: `S${missingIdx + 1}`
+      value: baselineProgression[missingIdx] || 320,
+      label: `S${missingIdx + 1}`,
+      name: `Sesi ${missingIdx + 1}`
     });
   }
 
@@ -4918,23 +4946,26 @@ function update3DIsometricChart() {
 
     const bar = document.getElementById(`c3d-bar-${idx}`);
     const valEl = document.getElementById(`c3d-val-${idx}`);
-    if (bar && valEl) {
-      // Perbarui label sesi pada bagian atas pilar
-      bar.setAttribute('data-label', item.label || `S${idx + 1}`);
+    const lblEl = document.getElementById(`c3d-lbl-${idx}`);
 
-      // Hitung tinggi pilar secara proporsional (antara 25px hingga 130px)
-      const barHeight = Math.max(22, Math.min(130, Math.round((val / maxScale) * 130)));
+    if (bar && valEl) {
+      bar.setAttribute('data-label', item.label);
+      const barHeight = Math.max(25, Math.min(130, Math.round((val / 550) * 130)));
       bar.style.height = `${barHeight}px`;
       bar.style.marginTop = `${-barHeight}px`;
-      valEl.textContent = `${val}${valueSuffix}`;
+      valEl.textContent = `${val}`;
+    }
+
+    if (lblEl) {
+      lblEl.innerHTML = `<span>${item.name}</span><br><span class="text-[9px] text-slate-400 font-normal">Sesi</span>`;
     }
   });
 
   const avgVal = Math.round(totalValSum / recentData.length);
   const elAvg = document.getElementById('chart-3d-avg-score');
   const elHigh = document.getElementById('chart-3d-highest-score');
-  if (elAvg) elAvg.textContent = `${avgVal}${valueSuffix}`;
-  if (elHigh) elHigh.textContent = `${highestVal}${valueSuffix}`;
+  if (elAvg) elAvg.textContent = `${avgVal}`;
+  if (elHigh) elHigh.textContent = `${highestVal}`;
 }
 
 // 21. CURVED NOTCH ANIMATED BOTTOM NAVIGATION CONTROLLER (MAURICIO BUCARDO STYLE)
