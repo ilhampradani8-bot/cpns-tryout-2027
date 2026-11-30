@@ -527,33 +527,52 @@ Berikan pembahasan komprehensif beserta analisis opsi pengecohnya.`;
       }
 
       let aiText = "";
-      try {
-        const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${groqKey}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            model: model,
-            messages: [
-              { role: "system", content: promptSystem },
-              { role: "user", content: promptUser }
-            ],
-            temperature: 0.3,
-            max_tokens: 950
-          })
-        });
+      const modelsToTry = [model, "openai/gpt-oss-120b", "allam-2-7b"];
+      let lastErr = null;
 
-        if (!groqRes.ok) {
-          const errBody = await groqRes.text();
-          throw new Error(`Groq API returned ${groqRes.status}: ${errBody}`);
+      for (const m of modelsToTry) {
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 12000); // 12s timeout
+
+          const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${groqKey}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              model: m,
+              messages: [
+                { role: "system", content: promptSystem },
+                { role: "user", content: promptUser }
+              ],
+              temperature: 0.3,
+              max_tokens: 950
+            }),
+            signal: controller.signal
+          });
+          clearTimeout(timeout);
+
+          if (!groqRes.ok) {
+            const errBody = await groqRes.text();
+            throw new Error(`Groq status ${groqRes.status}: ${errBody}`);
+          }
+
+          const groqJson = await groqRes.json();
+          aiText = groqJson.choices?.[0]?.message?.content || "";
+          if (aiText) break; // Berhasil
+        } catch (err) {
+          lastErr = err;
+          console.warn(`Model ${m} failed:`, err.message);
         }
+      }
 
-        const groqJson = await groqRes.json();
-        aiText = groqJson.choices?.[0]?.message?.content || "Gagal menghasilkan penjelasan AI.";
-      } catch (err) {
-        return jsonResponse({ success: false, error: `Groq AI Error: ${err.message}` }, 502);
+      if (!aiText) {
+        return jsonResponse({
+          success: false,
+          error: `Groq AI Error: ${lastErr ? lastErr.message : 'Semua model sedang padat. Silakan klik Coba Lagi.'}`
+        }, 502);
       }
 
       // Jika bukan mode why_wrong, simpan permanen ke Cloudflare D1 per butir soal (Master Caching)
