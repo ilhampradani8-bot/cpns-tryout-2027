@@ -401,17 +401,18 @@
       justify-content: center;
       align-items: center;
       width: 100%;
-      padding: 1.25rem 0;
+      max-width: 100%;
+      padding: 1.5rem 0 2.5rem 0;
       user-select: none;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
+      overflow: hidden; /* Scroll kanan-kiri dihilangkan 100% */
     }
 
     .chart-3d-card {
       position: relative;
       background: transparent;
       width: 100%;
-      min-width: 320px;
+      max-width: 100%;
+      min-width: 0; /* Hapus batasan min-width agar pas di semua HP */
       border-radius: 0;
       border: none;
       perspective: 2000px;
@@ -421,13 +422,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 1.5rem 0.5rem 2.5rem 0.5rem;
+      padding: 1rem 0.25rem 2.5rem 0.25rem;
       transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     @media (min-width: 640px) {
       .chart-3d-card {
-        padding: 1.5rem 1rem 2.5rem 1rem;
+        padding: 1.5rem 1rem 3rem 1rem;
       }
     }
     .dark .chart-3d-card {
@@ -453,13 +454,21 @@
     .chart-3d-container {
       display: flex;
       align-items: flex-end;
-      justify-content: center;
+      justify-content: space-evenly;
+      width: 100%;
+      max-width: 100%;
       transform-style: preserve-3d;
       transform: translateZ(20px);
-      height: 160px;
-      margin: 1.5rem 0 2.25rem 0;
+      height: 220px; /* Lebih tinggi & proporsional */
+      margin: 1.5rem 0 2.5rem 0;
       transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
       z-index: 3;
+    }
+
+    @media (min-width: 640px) {
+      .chart-3d-container {
+        height: 260px; /* Lebih besar di PC/laptop */
+      }
     }
 
     .chart-3d-card.is-tilted .chart-3d-container {
@@ -630,38 +639,50 @@
       align-items: center;
       justify-content: flex-end;
       transform-style: preserve-3d;
-      margin: 0 2px;
+      flex: 1;
+      max-width: 48px;
+      margin: 0 1px;
     }
 
     @media (min-width: 480px) {
       .chart-3d-col {
-        margin: 0 4px;
+        margin: 0 3px;
+        max-width: 60px;
       }
     }
+
     @media (min-width: 640px) {
       .chart-3d-col {
         margin: 0 8px;
+        max-width: 80px;
       }
     }
 
     .chart-3d-bottom-label {
-      transform: translateZ(10px) translateY(32px);
-      margin-top: 24px;
-      padding-top: 8px;
-      font-size: 9px;
+      transform: translateZ(10px) translateY(38px);
+      margin-top: 26px;
+      padding-top: 6px;
+      font-size: 8px;
       font-weight: 800;
       color: #64748b;
       text-align: center;
-      letter-spacing: 0.01em;
+      letter-spacing: -0.01em;
       white-space: nowrap;
-      line-height: 1.3;
+      line-height: 1.25;
       transition: color 0.3s, transform 0.4s ease;
       pointer-events: none;
     }
 
+    @media (min-width: 480px) {
+      .chart-3d-bottom-label {
+        font-size: 9.5px;
+        letter-spacing: 0.01em;
+      }
+    }
+
     @media (min-width: 640px) {
       .chart-3d-bottom-label {
-        font-size: 10px;
+        font-size: 11px;
         letter-spacing: 0.02em;
         line-height: 1.35;
       }
@@ -671,14 +692,14 @@
     }
 
     .chart-3d-card.is-tilted .chart-3d-bottom-label {
-      transform: translateZ(25px) translateY(42px);
+      transform: translateZ(25px) translateY(48px);
       color: #1e293b;
       font-weight: 900;
     }
 
     @media (max-width: 639px) {
       .chart-3d-card.is-tilted .chart-3d-bottom-label {
-        transform: translateZ(20px) translateY(34px);
+        transform: translateZ(20px) translateY(42px);
       }
     }
     .dark .chart-3d-card.is-tilted .chart-3d-bottom-label {
@@ -3070,143 +3091,124 @@
         </div><!-- End #analytics-content-web -->
 
         <!-- TAB CONTENT 2: DIAGNOSTIK PERSONAL & PERILAKU PESERTA -->
-        <div id="analytics-content-personal" class="space-y-6">
+        <div id="analytics-content-personal" class="space-y-4 sm:space-y-6">
           <!-- SECTION 2: ANALITIK PERSONAL & REKOMENDASI BELAJAR (DEEP BEHAVIORAL DIAGNOSTIC) -->
           <div
-            class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+            class="bg-transparent sm:bg-white sm:dark:bg-slate-900 rounded-none sm:rounded-3xl p-0 sm:p-8 border-0 sm:border border-slate-200 dark:border-slate-800 shadow-none sm:shadow-sm space-y-4 sm:space-y-6">
             <div
-              class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+              class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div>
                 <div class="flex items-center gap-2">
                   <span
-                    class="text-xs uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center gap-1.5">
+                    class="text-[11px] sm:text-xs uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center gap-1.5">
                     <i class="ph-bold ph-brain"></i> Personal Diagnostic
                   </span>
                   <span id="personal-analytics-user-tag" class="text-xs font-mono text-slate-400"></span>
                 </div>
-                <h2 class="text-2xl font-black text-slate-900 dark:text-slate-100 mt-2">Diagnostik Personal & Analisis
-                  Perilaku Ujian</h2>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-1.5">Diagnostik Personal & Analisis Perilaku Ujian</h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Peta penguasaan materi, diagnosis kelemahan spesifik, kecepatan rata-rata per butir soal, dan korelasi
-                  kemampuan terhadap tingkat kesulitan soal.
+                  Peta penguasaan materi, diagnosis kelemahan spesifik, kecepatan rata-rata per butir soal, dan korelasi kemampuan terhadap tingkat kesulitan soal.
                 </p>
               </div>
 
               <button onclick="renderPersonalAnalytics(true)"
-                class="self-start sm:self-auto px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900 text-blue-600 dark:text-blue-400 font-bold text-xs transition flex items-center gap-1.5">
+                class="self-start sm:self-auto px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900 text-blue-600 dark:text-blue-400 font-bold text-xs transition flex items-center gap-1.5 shadow-xs">
                 <i class="ph-bold ph-arrows-clockwise"></i>
                 <span>Perbarui Analisis Saya</span>
               </button>
             </div>
 
-            <!-- Behavioral Stats Grid: Waktu Per Soal, Akurasi, dan Efisiensi Pengerjaan -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Behavioral Stats Grid: Kompak 2x2 di Mobile, Full-Width Tanpa Border Tebal -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
               <!-- Stat 1: Kecepatan Rata-rata Per Soal -->
               <div
-                class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 space-y-1.5">
+                class="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/60 space-y-1">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Rata-rata Waktu / Soal</span>
+                  <span class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider">Waktu / Soal</span>
                   <div
-                    class="w-7 h-7 rounded-lg bg-sky-100 dark:bg-sky-950 text-sky-600 flex items-center justify-center text-sm">
+                    class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-sky-100 dark:bg-sky-950 text-sky-600 flex items-center justify-center text-xs sm:text-sm">
                     <i class="ph-bold ph-timer"></i>
                   </div>
                 </div>
-                <div class="text-2xl font-black text-slate-900 dark:text-slate-100" id="behavior-avg-time">-- dtk</div>
-                <p class="text-[11px] text-slate-400" id="behavior-time-status">Ideal BKN: ≤ 54 detik/soal</p>
+                <div class="text-lg sm:text-2xl font-black text-slate-900 dark:text-slate-100" id="behavior-avg-time">-- dtk</div>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 truncate" id="behavior-time-status">Ideal: ≤ 54 dtk</p>
               </div>
 
               <!-- Stat 2: Efisiensi Soal Sulit vs Mudah -->
               <div
-                class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 space-y-1.5">
+                class="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/60 space-y-1">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Korelasi Ketahanan Soal
-                    Sulit</span>
+                  <span class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider">Soal Sulit</span>
                   <div
-                    class="w-7 h-7 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 flex items-center justify-center text-sm">
+                    class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 flex items-center justify-center text-xs sm:text-sm">
                     <i class="ph-bold ph-chart-polar"></i>
                   </div>
                 </div>
-                <div class="text-2xl font-black text-indigo-600 dark:text-indigo-400" id="behavior-difficulty-index">--%
+                <div class="text-lg sm:text-2xl font-black text-indigo-600 dark:text-indigo-400" id="behavior-difficulty-index">--%
                 </div>
-                <p class="text-[11px] text-slate-400">Rasio akurasi soal panjang/HOTS</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">Rasio akurasi HOTS</p>
               </div>
 
               <!-- Stat 3: Soal Tuntas Dikuasai -->
               <div
-                class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 space-y-1.5">
+                class="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/60 space-y-1">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Sudah Dikuasai</span>
+                  <span class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider">Dikuasai</span>
                   <div
-                    class="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center text-sm">
+                    class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center text-xs sm:text-sm">
                     <i class="ph-bold ph-check-fat"></i>
                   </div>
                 </div>
-                <div class="text-2xl font-black text-emerald-600 dark:text-emerald-400" id="behavior-mastered-count">0
+                <div class="text-lg sm:text-2xl font-black text-emerald-600 dark:text-emerald-400" id="behavior-mastered-count">0
                   Butir</div>
-                <p class="text-[11px] text-slate-400">Dijawab benar pada sesi latihan</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">Dijawab benar</p>
               </div>
 
               <!-- Stat 4: Butuh Pengulangan / Pernah Salah -->
               <div
-                class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 space-y-1.5">
+                class="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/60 space-y-1">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Butuh Pendalaman</span>
+                  <span class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider">Pendalaman</span>
                   <div
-                    class="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center text-sm">
+                    class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center text-xs sm:text-sm">
                     <i class="ph-bold ph-warning-octagon"></i>
                   </div>
                 </div>
-                <div class="text-2xl font-black text-rose-600 dark:text-rose-400" id="behavior-weak-count">0 Butir</div>
-                <p class="text-[11px] text-slate-400">Riwayat salah & belum tuntas</p>
+                <div class="text-lg sm:text-2xl font-black text-rose-600 dark:text-rose-400" id="behavior-weak-count">0 Butir</div>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">Perlu diulang</p>
               </div>
             </div>
 
             <!-- SECTION: 3D DYNAMIC SCORE & METRICS PROGRESSION (CLEAN FULL-WIDTH LIGHT & INTERACTIVE) -->
-            <div
-              class="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-5 w-full">
+            <div class="pt-4 sm:pt-6 border-t border-slate-200 dark:border-slate-800 space-y-4 sm:space-y-5 w-full">
               <div
-                class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+                class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="space-y-1">
                   <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse"></span>
                     <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100"
                       id="chart-3d-metric-title">Komparasi Komprehensif Metrik Performa Anda</h3>
                   </div>
-                  <p class="text-xs text-slate-500 dark:text-slate-400" id="chart-3d-metric-subtitle">Analisis terperinci
-                    subtes TWK, TIU, TKP, akumulasi total, nilai rata-rata, skor puncak, dan ritme waktu.</p>
-                </div>
-
-                <!-- Interactive Metric Switcher Pill -->
-                <div
-                  class="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700/80 text-xs font-bold">
-                  <button onclick="set3DChartMetric('COMPREHENSIVE')" id="btn-c3d-metric-COMPREHENSIVE"
-                    class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs transition">
-                    Ringkasan Lengkap (TWK-TIU-TKP)
-                  </button>
-                  <button onclick="set3DChartMetric('TOTAL')" id="btn-c3d-metric-TOTAL"
-                    class="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
-                    Tren 7 Sesi Terakhir
-                  </button>
+                  <p class="text-xs text-slate-500 dark:text-slate-400" id="chart-3d-metric-subtitle">Analisis terperinci 7 pilar performa: TWK, TIU, TKP, akumulasi total, nilai rata-rata, rekor top, dan ritme waktu.</p>
                 </div>
               </div>
 
               <!-- Dynamic Stats Bar -->
-              <div class="flex items-center justify-between text-xs px-1">
-                <div class="flex items-center gap-2">
-                  <span class="text-[11px] text-slate-400 font-medium">Satuan Nilai:</span>
-                  <span class="font-bold text-slate-700 dark:text-slate-300" id="chart-3d-unit-label">Poin (Maks
-                    550)</span>
+              <div class="flex items-center justify-between text-xs px-0.5">
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                  <span class="text-[11px] text-slate-400 font-medium">Satuan:</span>
+                  <span class="font-bold text-slate-700 dark:text-slate-300 text-[11px] sm:text-xs" id="chart-3d-unit-label">Poin & Detik</span>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 sm:gap-3">
                   <div
-                    class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                    <span class="text-[11px] text-slate-400 font-medium">Rata-rata:</span>
-                    <span class="font-black text-blue-600 dark:text-blue-400" id="chart-3d-avg-score">0</span>
+                    class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                    <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">Rerata:</span>
+                    <span class="font-black text-blue-600 dark:text-blue-400 text-xs sm:text-sm" id="chart-3d-avg-score">0</span>
                   </div>
                   <div
-                    class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
-                    <span class="text-[11px] text-emerald-600/70 font-medium">Tertinggi:</span>
-                    <span class="font-black" id="chart-3d-highest-score">0</span>
+                    class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
+                    <span class="text-[10px] sm:text-[11px] text-emerald-600/70 font-medium">Top:</span>
+                    <span class="font-black text-xs sm:text-sm" id="chart-3d-highest-score">0</span>
                   </div>
                 </div>
               </div>
@@ -3270,15 +3272,15 @@
             </div>
 
             <!-- 2-Column Deep Breakdown: Rekomendasi Modul vs Peta Penguasaan Subtopik -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-6 pt-2">
 
               <!-- LEFT: Rekomendasi Materi yang Harus Dipelajari Mendalam (Actionable Insights) -->
               <div
-                class="p-6 rounded-2xl bg-gradient-to-br from-rose-50/50 to-orange-50/30 dark:from-rose-950/20 dark:to-orange-950/10 border border-rose-200/80 dark:border-rose-900/40 space-y-4">
-                <div class="flex items-center justify-between border-b border-rose-200/60 dark:border-rose-900/40 pb-3">
+                class="p-4 sm:p-6 rounded-xl sm:rounded-2xl bg-gradient-to-br from-rose-50/50 to-orange-50/30 dark:from-rose-950/20 dark:to-orange-950/10 border border-rose-200/80 dark:border-rose-900/40 space-y-3 sm:space-y-4">
+                <div class="flex items-center justify-between border-b border-rose-200/60 dark:border-rose-900/40 pb-2.5">
                   <div class="flex items-center gap-2">
-                    <i class="ph-bold ph-crosshair text-rose-600 text-lg"></i>
-                    <h3 class="font-bold text-slate-900 dark:text-slate-100 text-sm">Materi yang Harus Dipelajari
+                    <i class="ph-bold ph-crosshair text-rose-600 text-base sm:text-lg"></i>
+                    <h3 class="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm">Materi yang Harus Dipelajari
                       Mendalam</h3>
                   </div>
                   <span
@@ -3286,10 +3288,10 @@
                     Belajar</span>
                 </div>
 
-                <div id="personal-weak-topics-list" class="space-y-3 text-xs">
+                <div id="personal-weak-topics-list" class="space-y-2.5 text-xs">
                   <!-- Dynamically populated -->
-                  <div class="text-center py-6 text-slate-400">
-                    <i class="ph-bold ph-hourglass text-2xl mb-1 text-slate-300"></i>
+                  <div class="text-center py-4 text-slate-400">
+                    <i class="ph-bold ph-hourglass text-xl mb-1 text-slate-300"></i>
                     <p>Selesaikan 1 sesi latihan atau simulasi untuk melihat rekomendasi kelemahan spesifik Anda.</p>
                   </div>
                 </div>
@@ -3297,22 +3299,22 @@
 
               <!-- RIGHT: Peta Penguasaan Materi Berhasil Dikuasai (Mastery Map) -->
               <div
-                class="p-6 rounded-2xl bg-gradient-to-br from-emerald-50/50 to-teal-50/30 dark:from-emerald-950/20 dark:to-teal-950/10 border border-emerald-200/80 dark:border-emerald-900/40 space-y-4">
+                class="p-4 sm:p-6 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-50/50 to-teal-50/30 dark:from-emerald-950/20 dark:to-teal-950/10 border border-emerald-200/80 dark:border-emerald-900/40 space-y-3 sm:space-y-4">
                 <div
-                  class="flex items-center justify-between border-b border-emerald-200/60 dark:border-emerald-900/40 pb-3">
+                  class="flex items-center justify-between border-b border-emerald-200/60 dark:border-emerald-900/40 pb-2.5">
                   <div class="flex items-center gap-2">
-                    <i class="ph-bold ph-seal-check text-emerald-600 text-lg"></i>
-                    <h3 class="font-bold text-slate-900 dark:text-slate-100 text-sm">Materi yang Sudah Anda Kuasai</h3>
+                    <i class="ph-bold ph-seal-check text-emerald-600 text-base sm:text-lg"></i>
+                    <h3 class="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm">Materi yang Sudah Anda Kuasai</h3>
                   </div>
                   <span
                     class="text-[10px] px-2 py-0.5 rounded-md bg-emerald-200/60 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-bold">Siap
                     Tempur</span>
                 </div>
 
-                <div id="personal-mastered-topics-list" class="space-y-3 text-xs">
+                <div id="personal-mastered-topics-list" class="space-y-2.5 text-xs">
                   <!-- Dynamically populated -->
-                  <div class="text-center py-6 text-slate-400">
-                    <i class="ph-bold ph-hourglass text-2xl mb-1 text-slate-300"></i>
+                  <div class="text-center py-4 text-slate-400">
+                    <i class="ph-bold ph-hourglass text-xl mb-1 text-slate-300"></i>
                     <p>Materi dengan akurasi ≥ 80% akan otomatis dipetakan di sini.</p>
                   </div>
                 </div>
@@ -3322,8 +3324,8 @@
 
             <!-- Behavioral Diagnostic Detail: Rasio Kecepatan vs Tingkat Kesulitan -->
             <div
-              class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 space-y-3">
-              <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+              class="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/60 space-y-3">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                 <i class="ph-bold ph-gauge text-blue-600"></i> Diagnosis Perilaku Manajemen Waktu CAT
               </h3>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs pt-1">
@@ -4665,7 +4667,7 @@
   </div>
 
   <!-- Application Engine -->
-  <script src="js/app.js?v=2027_v61"></script>
+  <script src="js/app.js?v=2027_v62"></script>
 
   <!-- MODAL PERSETUJUAN PRIVASI & CACHE EVALUASI (SETUJUI 1x SELAMANYA) -->
   <div id="modal-cache-consent"

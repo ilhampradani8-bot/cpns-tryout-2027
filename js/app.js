@@ -4962,27 +4962,6 @@ function toggle3DChartTilt() {
   }
 }
 
-let current3DChartMetric = 'COMPREHENSIVE';
-
-function set3DChartMetric(metric) {
-  current3DChartMetric = metric;
-
-  // Toggle active button pill style
-  const metrics = ['COMPREHENSIVE', 'TOTAL'];
-  metrics.forEach(m => {
-    const btn = document.getElementById(`btn-c3d-metric-${m}`);
-    if (btn) {
-      if (m === metric) {
-        btn.className = 'px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs transition';
-      } else {
-        btn.className = 'px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
-      }
-    }
-  });
-
-  update3DIsometricChart();
-}
-
 function update3DIsometricChart() {
   const history = userProgress.history || [];
   
@@ -4990,155 +4969,93 @@ function update3DIsometricChart() {
   const elSubtitle = document.getElementById('chart-3d-metric-subtitle');
   const elUnit = document.getElementById('chart-3d-unit-label');
 
-  // MODE 1: RINGKASAN LENGKAP 7 BATANG SPESIFIK (TWK, TIU, TKP, TOTAL, RATA-RATA, SKOR TOP, PACE/SOAL)
-  if (current3DChartMetric === 'COMPREHENSIVE') {
-    if (elTitle) elTitle.textContent = 'Komparasi Komprehensif Metrik Performa Anda';
-    if (elSubtitle) elSubtitle.textContent = 'Analisis terperinci subtes TWK, TIU, TKP, akumulasi total, nilai rata-rata, skor puncak, dan ritme waktu.';
-    if (elUnit) elUnit.textContent = 'Poin BKN & Detik (Multivariabel)';
+  if (elTitle) elTitle.textContent = 'Komparasi Komprehensif Metrik Performa Anda';
+  if (elSubtitle) elSubtitle.textContent = 'Analisis terperinci 7 pilar performa: subtes TWK, TIU, TKP, akumulasi total, nilai rata-rata, rekor top, dan ritme waktu.';
+  if (elUnit) elUnit.textContent = 'Poin BKN & Detik (Multivariabel)';
 
-    // Hitung rata-rata nilai riil dari seluruh riwayat pengerjaan user
-    let userTwk = 0, userTiu = 0, userTkp = 0, userTotal = 0, userTop = 0, userAvg = 0;
-    let userPace = 48; // standar default 48 detik
+  // Hitung rata-rata nilai riil dari seluruh riwayat pengerjaan user
+  let userTwk = 0, userTiu = 0, userTkp = 0, userTotal = 0, userTop = 0, userAvg = 0;
+  let userPace = 48; // standar default 48 detik
 
-    if (history.length > 0) {
-      let sumTwk = 0, sumTiu = 0, sumTkp = 0, sumTotal = 0;
-      let totalTimeSec = 0, countTimeQ = 0;
-
-      history.forEach(s => {
-        const twk = s.twkScore || s.twk || 0;
-        const tiu = s.tiuScore || s.tiu || 0;
-        const tkp = s.tkpScore || s.tkp || 0;
-        const tot = s.totalScore || (twk + tiu + tkp);
-
-        sumTwk += twk;
-        sumTiu += tiu;
-        sumTkp += tkp;
-        sumTotal += tot;
-        if (tot > userTop) userTop = tot;
-
-        if (s.timeSpent && Object.keys(s.timeSpent).length > 0) {
-          Object.values(s.timeSpent).forEach(sec => {
-            if (typeof sec === 'number' && sec > 0) {
-              totalTimeSec += sec;
-              countTimeQ++;
-            }
-          });
-        }
-      });
-
-      userTwk = Math.round(sumTwk / history.length);
-      userTiu = Math.round(sumTiu / history.length);
-      userTkp = Math.round(sumTkp / history.length);
-      userTotal = Math.round(sumTotal / history.length);
-      userAvg = userTotal;
-      if (countTimeQ > 0) {
-        userPace = Math.round(totalTimeSec / countTimeQ);
-      }
-    } else {
-      // Baseline jika belum ada riwayat pengerjaan
-      userTwk = 95;
-      userTiu = 110;
-      userTkp = 185;
-      userTotal = 390;
-      userAvg = 390;
-      userTop = 445;
-      userPace = 52;
-    }
-
-    // Definisi 7 Batang Riil
-    const barDefinitions = [
-      { id: 0, label: 'TWK', name: 'TWK', value: userTwk, max: 150, suffix: '', sub: 'Kebangsaan' },
-      { id: 1, label: 'TIU', name: 'TIU', value: userTiu, max: 175, suffix: '', sub: 'Numerik/Logika' },
-      { id: 2, label: 'TKP', name: 'TKP', value: userTkp, max: 225, suffix: '', sub: 'Kepribadian' },
-      { id: 3, label: 'TOTAL', name: 'Total SKD', value: userTotal, max: 550, suffix: '', sub: 'Akumulasi' },
-      { id: 4, label: 'RATA', name: 'Rata-rata', value: userAvg, max: 550, suffix: '', sub: 'Rerata Sesi' },
-      { id: 5, label: 'TOP', name: 'Skor Top', value: userTop, max: 550, suffix: '', sub: 'Rekor Puncak' },
-      { id: 6, label: 'PACE', name: 'Pace/Soal', value: userPace, max: 90, suffix: 's', sub: 'Detik/Soal' }
-    ];
-
-    barDefinitions.forEach(item => {
-      const bar = document.getElementById(`c3d-bar-${item.id}`);
-      const valEl = document.getElementById(`c3d-val-${item.id}`);
-      const lblEl = document.getElementById(`c3d-lbl-${item.id}`);
-
-      if (bar && valEl) {
-        bar.setAttribute('data-label', item.label);
-        const barHeight = Math.max(25, Math.min(130, Math.round((item.value / item.max) * 130)));
-        bar.style.height = `${barHeight}px`;
-        bar.style.marginTop = `${-barHeight}px`;
-        valEl.textContent = `${item.value}${item.suffix}`;
-      }
-
-      if (lblEl) {
-        lblEl.innerHTML = `<span>${item.name}</span><br><span class="text-[9px] text-slate-400 font-normal">${item.sub}</span>`;
-      }
-    });
-
-    const elAvg = document.getElementById('chart-3d-avg-score');
-    const elHigh = document.getElementById('chart-3d-highest-score');
-    if (elAvg) elAvg.textContent = `${userAvg}`;
-    if (elHigh) elHigh.textContent = `${userTop}`;
-    return;
-  }
-
-  // MODE 2: TREN RIWAYAT 7 SESI TERAKHIR
-  if (elTitle) elTitle.textContent = 'Tren 7 Sesi Tryout Terakhir';
-  if (elSubtitle) elSubtitle.textContent = 'Perjalanan nilai total SKD Anda dari sesi pengerjaan ke sesi pengerjaan berikutnya.';
-  if (elUnit) elUnit.textContent = 'Poin Total (Maks 550)';
-
-  let recentData = [];
   if (history.length > 0) {
-    const sorted = [...history].sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
-    recentData = sorted.slice(-7).map((s, i) => {
+    let sumTwk = 0, sumTiu = 0, sumTkp = 0, sumTotal = 0;
+    let totalTimeSec = 0, countTimeQ = 0;
+
+    history.forEach(s => {
       const twk = s.twkScore || s.twk || 0;
       const tiu = s.tiuScore || s.tiu || 0;
       const tkp = s.tkpScore || s.tkp || 0;
       const tot = s.totalScore || (twk + tiu + tkp);
-      const label = s.packetType ? (s.packetType.includes('TIU') ? 'TIU' : (s.packetType.includes('TWK') ? 'TWK' : 'CAT')) : `S${i+1}`;
-      return { value: tot, label: label, name: `Sesi ${i+1}` };
+
+      sumTwk += twk;
+      sumTiu += tiu;
+      sumTkp += tkp;
+      sumTotal += tot;
+      if (tot > userTop) userTop = tot;
+
+      if (s.timeSpent && Object.keys(s.timeSpent).length > 0) {
+        Object.values(s.timeSpent).forEach(sec => {
+          if (typeof sec === 'number' && sec > 0) {
+            totalTimeSec += sec;
+            countTimeQ++;
+          }
+        });
+      }
     });
+
+    userTwk = Math.round(sumTwk / history.length);
+    userTiu = Math.round(sumTiu / history.length);
+    userTkp = Math.round(sumTkp / history.length);
+    userTotal = Math.round(sumTotal / history.length);
+    userAvg = userTotal;
+    if (countTimeQ > 0) {
+      userPace = Math.round(totalTimeSec / countTimeQ);
+    }
+  } else {
+    // Baseline jika belum ada riwayat pengerjaan
+    userTwk = 95;
+    userTiu = 110;
+    userTkp = 185;
+    userTotal = 390;
+    userAvg = 390;
+    userTop = 445;
+    userPace = 52;
   }
 
-  const baselineProgression = [325, 360, 395, 420, 440, 465, 490];
-  while (recentData.length < 7) {
-    const missingIdx = 7 - recentData.length - 1;
-    recentData.unshift({
-      value: baselineProgression[missingIdx] || 320,
-      label: `S${missingIdx + 1}`,
-      name: `Sesi ${missingIdx + 1}`
-    });
-  }
+  // Definisi 7 Pilar Metrik Nyata (TWK, TIU, TKP, TOTAL, RATA-RATA, TOP, PACE)
+  const barDefinitions = [
+    { id: 0, label: 'TWK', name: 'TWK', value: userTwk, max: 150, suffix: '', sub: 'Nasional' },
+    { id: 1, label: 'TIU', name: 'TIU', value: userTiu, max: 175, suffix: '', sub: 'Logika' },
+    { id: 2, label: 'TKP', name: 'TKP', value: userTkp, max: 225, suffix: '', sub: 'Pribadi' },
+    { id: 3, label: 'TOTAL', name: 'Total', value: userTotal, max: 550, suffix: '', sub: 'SKD' },
+    { id: 4, label: 'RATA', name: 'Rata2', value: userAvg, max: 550, suffix: '', sub: 'Rerata' },
+    { id: 5, label: 'TOP', name: 'Top', value: userTop, max: 550, suffix: '', sub: 'Rekor' },
+    { id: 6, label: 'PACE', name: 'Pace', value: userPace, max: 90, suffix: 's', sub: 'dtk/soal' }
+  ];
 
-  let totalValSum = 0;
-  let highestVal = 0;
-
-  recentData.forEach((item, idx) => {
-    const val = item.value;
-    totalValSum += val;
-    if (val > highestVal) highestVal = val;
-
-    const bar = document.getElementById(`c3d-bar-${idx}`);
-    const valEl = document.getElementById(`c3d-val-${idx}`);
-    const lblEl = document.getElementById(`c3d-lbl-${idx}`);
+  barDefinitions.forEach(item => {
+    const bar = document.getElementById(`c3d-bar-${item.id}`);
+    const valEl = document.getElementById(`c3d-val-${item.id}`);
+    const lblEl = document.getElementById(`c3d-lbl-${item.id}`);
 
     if (bar && valEl) {
       bar.setAttribute('data-label', item.label);
-      const barHeight = Math.max(25, Math.min(130, Math.round((val / 550) * 130)));
+      // Skala tinggi diperbesar hingga 180px agar lebih proporsional & gagah
+      const barHeight = Math.max(30, Math.min(180, Math.round((item.value / item.max) * 180)));
       bar.style.height = `${barHeight}px`;
       bar.style.marginTop = `${-barHeight}px`;
-      valEl.textContent = `${val}`;
+      valEl.textContent = `${item.value}${item.suffix}`;
     }
 
     if (lblEl) {
-      lblEl.innerHTML = `<span>${item.name}</span><br><span class="text-[9px] text-slate-400 font-normal">Sesi</span>`;
+      lblEl.innerHTML = `<span class="font-extrabold text-slate-700 dark:text-slate-200">${item.name}</span><br><span class="text-[8px] sm:text-[9px] text-slate-400 font-normal">${item.sub}</span>`;
     }
   });
 
-  const avgVal = Math.round(totalValSum / recentData.length);
   const elAvg = document.getElementById('chart-3d-avg-score');
   const elHigh = document.getElementById('chart-3d-highest-score');
-  if (elAvg) elAvg.textContent = `${avgVal}`;
-  if (elHigh) elHigh.textContent = `${highestVal}`;
+  if (elAvg) elAvg.textContent = `${userAvg}`;
+  if (elHigh) elHigh.textContent = `${userTop}`;
 }
 
 // 21. CURVED NOTCH ANIMATED BOTTOM NAVIGATION CONTROLLER (MAURICIO BUCARDO STYLE)
