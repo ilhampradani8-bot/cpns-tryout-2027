@@ -579,15 +579,39 @@ Berikan pembahasan komprehensif beserta analisis opsi pengecohnya.`;
           }
         }
 
-        // 2. JIKA BUKAN GAMBAR ATAU GEMINI VISION GAGAL: GUNAKAN GROQ DENGAN MULTI-MODEL FALLBACK
+        // 2. JIKA BUKAN GAMBAR ATAU GEMINI VISION GAGAL: GUNAKAN GROQ DENGAN AUTO-ROTASI & AUTO-FETCH MODEL LIST
         if (!aiText) {
-          const modelsToTry = [model, "openai/gpt-oss-120b", "allam-2-7b"];
+          let modelsToTry = [model, "openai/gpt-oss-120b", "allam-2-7b", "openai/gpt-oss-20b"];
+
+          // Ambil daftar model terkini langsung dari Groq API jika ingin rotasi otomatis
+          try {
+            const listRes = await fetch("https://api.groq.com/openai/v1/models", {
+              headers: { "Authorization": `Bearer ${groqKey}` }
+            });
+            if (listRes.ok) {
+              const listData = await listRes.json();
+              const activeIds = (listData.data || [])
+                .map(m => m.id)
+                .filter(id => !id.includes("whisper") && !id.includes("guard"));
+              if (activeIds.length > 0) {
+                // Prioritaskan model utama, lalu gabungkan dengan sisa model aktif yang tersedia di akun
+                const prioritized = [model, "openai/gpt-oss-120b", "allam-2-7b", "openai/gpt-oss-20b"];
+                const combined = [...new Set([...prioritized.filter(p => activeIds.includes(p)), ...activeIds])];
+                if (combined.length > 0) {
+                  modelsToTry = combined;
+                }
+              }
+            }
+          } catch (listErr) {
+            console.warn("Failed to fetch dynamic Groq model list, using fallback array:", listErr.message);
+          }
+
           let lastErr = null;
 
           for (const m of modelsToTry) {
             try {
               const controller = new AbortController();
-              const timeout = setTimeout(() => controller.abort(), 12000); // 12s timeout
+              const timeout = setTimeout(() => controller.abort(), 11000); // 11s timeout
 
               const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
                 method: "POST",
@@ -610,25 +634,50 @@ Berikan pembahasan komprehensif beserta analisis opsi pengecohnya.`;
 
               if (!groqRes.ok) {
                 const errBody = await groqRes.text();
-                throw new Error(`Groq status ${groqRes.status}: ${errBody}`);
+                // Deteksi rate limit (429) atau model overload (503/502) -> Putar ke model berikutnya
+                console.warn(`Model ${m} returned HTTP ${groqRes.status}. Memutar otomatis ke model berikutnya...`);
+                throw new Error(`Status ${groqRes.status}: ${errBody}`);
               }
 
               const groqJson = await groqRes.json();
               aiText = groqJson.choices?.[0]?.message?.content || "";
               if (aiText) {
                 modelUsed = m;
-                break; // Berhasil
+                break; // Berhasil!
               }
             } catch (err) {
               lastErr = err;
-              console.warn(`Model ${m} failed:`, err.message);
+              console.warn(`Model ${m} gagal, memutar ke kandidat berikutnya:`, err.message);
+            }
+          }
+
+          // Fallback darurat: Jika semua model teks Groq limit/down, gunakan Gemini Text
+          if (!aiText) {
+            try {
+              const geminiTextRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  contents: [{
+                    parts: [{ text: `${promptSystem}\n\n${promptUser}` }]
+                  }],
+                  generationConfig: { temperature: 0.3, maxOutputTokens: 950 }
+                })
+              });
+              if (geminiTextRes.ok) {
+                const gTextJson = await geminiTextRes.json();
+                aiText = gTextJson.candidates?.[0]?.content?.parts?.[0]?.text || "";
+                if (aiText) modelUsed = "gemini-3.5-flash-lite (Auto-Rescue)";
+              }
+            } catch (gErr) {
+              console.warn("Emergency Gemini Text fallback error:", gErr.message);
             }
           }
 
           if (!aiText) {
             return jsonResponse({
               success: false,
-              error: `AI Error: ${lastErr ? lastErr.message : 'Server sedang padat. Silakan klik Coba Lagi.'}`
+              error: `Semua model AI sedang mencapai limit beban. Silakan tunggu beberapa detik dan coba lagi.`
             }, 502);
           }
         }
