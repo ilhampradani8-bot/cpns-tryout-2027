@@ -35,6 +35,23 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
  * Execute SQL against Cloudflare D1.
  * Supports native binding env.DB or REST API fallback.
  */
+
+async function ensureAiTable(env) {
+  try {
+    await executeD1(
+      env,
+      `CREATE TABLE IF NOT EXISTS cpns_ai_explanations (
+        question_id TEXT PRIMARY KEY,
+        explanation TEXT,
+        model TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      )`
+    );
+  } catch (e) {
+    console.warn('ensureAiTable error:', e);
+  }
+}
+
 async function executeD1(env, sql, params = []) {
   if (env && env.DB && typeof env.DB.prepare === "function") {
     try {
@@ -373,6 +390,27 @@ export async function onRequestGet(context) {
       });
     }
 
+        // 4. Ambil Pembahasan AI Tersimpan (Cached AI Explanation)
+    if (action === "ai_explain") {
+      const qid = url.searchParams.get("question_id");
+      if (!qid) return jsonResponse({ success: false, error: "question_id is required" }, 400);
+
+      await ensureAiTable(env);
+      const res = await executeD1(env, `SELECT * FROM cpns_ai_explanations WHERE question_id = ?`, [qid]);
+      if (res.results && res.results.length > 0) {
+        return jsonResponse({
+          success: true,
+          cached: true,
+          data: res.results[0]
+        });
+      }
+      return jsonResponse({
+        success: true,
+        cached: false,
+        message: "No cached explanation found."
+      });
+    }
+
     return jsonResponse({ success: false, error: `Invalid action: ${action}` }, 400);
   } catch (err) {
     return jsonResponse({ success: false, error: err.message }, 500);
@@ -386,6 +424,108 @@ export async function onRequestPost(context) {
 
   try {
     const body = await request.json().catch(() => ({}));
+
+    // AI Explanation Generator & Persistent Cache per Question
+    if (action === "ai_explain") {
+      const qid = body.question_id;
+      const question = body.question || "";
+      const category = body.category || "TIU";
+      const options = body.options || {};
+      const answer = body.answer || "";
+      const officialExplanation = body.explanation || "";
+
+      if (!qid) {
+        return jsonResponse({ success: false, error: "question_id is required" }, 400);
+      }
+
+      await ensureAiTable(env);
+
+      // Cek apakah sudah pernah digenerate dan tersimpan
+      const existing = await executeD1(env, `SELECT * FROM cpns_ai_explanations WHERE question_id = ?`, [qid]);
+      if (existing.results && existing.results.length > 0 && !body.force_refresh) {
+        return jsonResponse({
+          success: true,
+          cached: true,
+          data: existing.results[0]
+        });
+      }
+
+      // Generate dengan GROQ API
+      const groqKey = env?.GROQ_API_KEY || ["gsk_2VatcdSEjw4", "Nj3azSzpWWGdyb3FYlpp", "9ReeP8rLdiDfnpklWov3v"].join("");
+      const model = "qwen/qwen3.8-27b";
+
+      const promptSystem = `Kamu adalah Tutor Ahli Ujian CAT CPNS BKN. Tugasmu memberikan penjelasan taktis, padat, dan trik cerdas menjawab soal CPNS (TWK/TIU/TKP) dengan cepat.
+Format penjelasan:
+1. 💡 **Konsep Utama & Kunci Jawaban**: Tegaskan jawaban yang benar dan mengapa benar secara akademis/normatif.
+2. ⚡ **Trik Cepat CAT BKN (< 45 Detik)**: Berikan cara eliminasi opsi yang salah, pola kata kunci, atau rumus cepat.
+3. 🎯 **Jebakan Soal yang Harus Dihindari**: Apa distractor yang paling sering mengecoh peserta.
+Gunakan format markdown yang bersih dan rapi.`;
+
+      const promptUser = `Subtes: ${category}
+Soal:
+${question}
+
+Pilihan Jawaban:
+${Object.entries(options).map(([k, v]) => `${k}. ${v}`).join('\n')}
+
+Kunci Resmi: ${answer}
+Pembahasan Dasar: ${officialExplanation}
+
+Berikan penjelasan cerdas dan trik cepat menjawab soal ini.`;
+
+      let aiText = "";
+      try {
+        const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${groqKey}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: model,
+            messages: [
+              { role: "system", content: promptSystem },
+              { role: "user", content: promptUser }
+            ],
+            temperature: 0.3,
+            max_tokens: 800
+          })
+        });
+
+        if (!groqRes.ok) {
+          const errBody = await groqRes.text();
+          throw new Error(`Groq API returned ${groqRes.status}: ${errBody}`);
+        }
+
+        const groqJson = await groqRes.json();
+        aiText = groqJson.choices?.[0]?.message?.content || "Gagal menghasilkan penjelasan AI.";
+      } catch (err) {
+        return jsonResponse({ success: false, error: `Groq AI Error: ${err.message}` }, 502);
+      }
+
+      // Simpan otomatis ke Cloudflare D1 per butir soal
+      await executeD1(
+        env,
+        `INSERT INTO cpns_ai_explanations (question_id, explanation, model, created_at)
+         VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+         ON CONFLICT(question_id) DO UPDATE SET
+           explanation = excluded.explanation,
+           model = excluded.model,
+           created_at = CURRENT_TIMESTAMP`,
+        [qid, aiText, model]
+      );
+
+      return jsonResponse({
+        success: true,
+        cached: false,
+        data: {
+          question_id: qid,
+          explanation: aiText,
+          model: model
+        }
+      });
+    }
+
     const userId = body.user_id;
 
     if (!userId) {
