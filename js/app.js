@@ -4641,6 +4641,9 @@ function renderPersonalAnalytics(forceRefresh = false) {
       `;
     }
   }
+
+  // Perbarui grafik 3D isometrik progres skor
+  update3DIsometricChart();
 }
 
 
@@ -4749,4 +4752,70 @@ function initParallaxFeatureCards() {
       }, 100);
     });
   });
+}
+
+// 26. 3D ISOMETRIC BAR CHART CONTROLLER (ANALYTICS PAGE)
+let is3DChartTilted = true;
+
+function toggle3DChartTilt() {
+  const card = document.getElementById('analytics-3d-card');
+  const label = document.getElementById('label-toggle-3d-chart');
+  if (!card) return;
+  is3DChartTilted = !is3DChartTilted;
+  if (is3DChartTilted) {
+    card.classList.add('is-tilted');
+    if (label) label.textContent = 'Perspektif 3D Tilted';
+  } else {
+    card.classList.remove('is-tilted');
+    if (label) label.textContent = 'Tampilan Datar (Flat)';
+  }
+}
+
+function update3DIsometricChart() {
+  const history = userProgress.history || [];
+  const maxScore = 550; // Skor maksimal SKD CPNS BKN
+  
+  // Ambil skor riil dari 7 sesi terakhir, atau gunakan kurva estimasi progresif
+  let recentScores = [];
+  if (history.length > 0) {
+    // Urutkan dari yang paling lama ke yang terbaru
+    const sorted = [...history].sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+    recentScores = sorted.slice(-7).map(s => {
+      const twk = s.twkScore || s.twk || 0;
+      const tiu = s.tiuScore || s.tiu || 0;
+      const tkp = s.tkpScore || s.tkp || 0;
+      const tot = s.totalScore || (twk + tiu + tkp);
+      return tot > 0 ? tot : 311;
+    });
+  }
+
+  // Jika sesi riil kurang dari 7, isi sisa bar dengan baseline kurva belajar
+  const benchmarkProgression = [320, 355, 390, 420, 435, 465, 495];
+  while (recentScores.length < 7) {
+    recentScores.unshift(benchmarkProgression[7 - recentScores.length - 1] || 315);
+  }
+
+  let totalScoreSum = 0;
+  let highestScore = 0;
+
+  recentScores.forEach((score, idx) => {
+    totalScoreSum += score;
+    if (score > highestScore) highestScore = score;
+
+    const bar = document.getElementById(`c3d-bar-${idx}`);
+    const val = document.getElementById(`c3d-val-${idx}`);
+    if (bar && val) {
+      // Tinggi pilar 3D proporsional (antara 25px hingga 125px)
+      const barHeight = Math.max(25, Math.round((score / maxScore) * 125));
+      bar.style.height = `${barHeight}px`;
+      bar.style.marginTop = `${-barHeight}px`;
+      val.textContent = score;
+    }
+  });
+
+  const avgScore = Math.round(totalScoreSum / recentScores.length);
+  const elAvg = document.getElementById('chart-3d-avg-score');
+  const elHigh = document.getElementById('chart-3d-highest-score');
+  if (elAvg) elAvg.textContent = avgScore;
+  if (elHigh) elHigh.textContent = highestScore;
 }

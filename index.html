@@ -344,6 +344,188 @@
         opacity: 0.95;
       }
     }
+
+    /* 3D ISOMETRIC BAR CHART (ANALYTICS PAGE) */
+    .chart-3d-stage {
+      perspective: 1200px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem 0;
+      user-select: none;
+    }
+    .chart-3d-card {
+      position: relative;
+      background: #090d16;
+      width: 100%;
+      max-width: 460px;
+      min-height: 330px;
+      border-radius: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      perspective: 2000px;
+      transform-style: preserve-3d;
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 1rem;
+      transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+      cursor: pointer;
+    }
+    .chart-3d-card.is-tilted {
+      transform: rotateX(55deg) translateY(20px);
+      box-shadow: 0 35px 50px -10px rgba(0, 0, 0, 0.85), 0 0 30px rgba(59, 130, 246, 0.25);
+    }
+    .chart-3d-photo {
+      position: absolute;
+      inset: 0;
+      border-radius: 1.5rem;
+      background: radial-gradient(circle at 50% 20%, rgba(30, 58, 138, 0.4) 0%, rgba(15, 23, 42, 0.95) 100%),
+                  url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80') center/cover no-repeat;
+      opacity: 0.35;
+      transform: translateZ(1px);
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+    .chart-3d-card:hover .chart-3d-photo,
+    .chart-3d-card.is-tilted .chart-3d-photo {
+      opacity: 0.55;
+    }
+    .chart-3d-card h2,
+    .chart-3d-card p,
+    .chart-3d-card h3 {
+      transform: translateZ(10px);
+      margin: 0;
+      text-align: center;
+      transition: transform 0.5s ease, opacity 0.5s ease;
+      z-index: 2;
+    }
+    .chart-3d-card.is-tilted h2 {
+      opacity: 0.2;
+      transform: translateZ(25px) translateY(-18px);
+    }
+    .chart-3d-card.is-tilted p {
+      opacity: 0.2;
+      transform: translateZ(25px) translateY(-12px);
+    }
+    .chart-3d-container {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transform: translateZ(20px);
+      height: 140px;
+      margin: 1.5rem 0 1rem 0;
+      transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+      z-index: 3;
+    }
+    .chart-3d-card.is-tilted .chart-3d-container {
+      transform: translateZ(50px) translateY(10px);
+    }
+    .chart-3d-bar {
+      will-change: height, margin-top;
+      width: 18px;
+      height: 10px;
+      transform: translateX(-9px) rotateX(-90deg) rotateY(-45deg);
+      transform-origin: 100% 100%;
+      transition: height 0.6s cubic-bezier(0.23, 1, 0.32, 1), margin-top 0.6s cubic-bezier(0.23, 1, 0.32, 1), transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+      transform-style: preserve-3d;
+      margin: 0 7px;
+      position: relative;
+      background: linear-gradient(to bottom, #ffffff 0%, #bae6fd 30%, #38bdf8 100%);
+      border-radius: 1px;
+    }
+    @media (min-width: 640px) {
+      .chart-3d-bar {
+        width: 24px;
+        transform: translateX(-12px) rotateX(-90deg) rotateY(-45deg);
+        margin: 0 10px;
+      }
+    }
+    .chart-3d-card.is-tilted .chart-3d-bar {
+      transform: translateX(-9px) rotateX(-90deg) rotateY(-25deg);
+    }
+    @media (min-width: 640px) {
+      .chart-3d-card.is-tilted .chart-3d-bar {
+        transform: translateX(-12px) rotateX(-90deg) rotateY(-25deg);
+      }
+    }
+    .chart-3d-bar::after {
+      display: block;
+      content: '';
+      height: 100%;
+      width: 18px;
+      position: absolute;
+      top: 0;
+      right: -18px;
+      transform: rotateY(90deg);
+      transform-origin: 0% 50%;
+      background: linear-gradient(to bottom, #bae6fd 0%, #0284c7 50%, #0369a1 100%);
+    }
+    @media (min-width: 640px) {
+      .chart-3d-bar::after {
+        width: 24px;
+        right: -24px;
+      }
+    }
+    .chart-3d-bar::before {
+      display: block;
+      content: attr(data-label);
+      height: 18px;
+      width: 18px;
+      position: absolute;
+      top: -18px;
+      left: 0;
+      background-color: #f8fafc;
+      transform: rotateX(90deg);
+      transform-origin: 0% 100%;
+      color: #0f172a;
+      text-align: center;
+      font-size: 10px;
+      line-height: 18px;
+      font-weight: 800;
+      font-family: monospace;
+    }
+    @media (min-width: 640px) {
+      .chart-3d-bar::before {
+        width: 24px;
+        height: 24px;
+        top: -24px;
+        font-size: 11px;
+        line-height: 24px;
+      }
+    }
+    .chart-3d-bar span {
+      position: absolute;
+      transform: rotateZ(-90deg);
+      transform-origin: 0% 100%;
+      top: 18px;
+      white-space: nowrap;
+      text-align: right;
+      left: 22px;
+      padding: 3px 6px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      font-family: monospace;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
+    }
+    @media (min-width: 640px) {
+      .chart-3d-bar span {
+        left: 28px;
+        font-size: 11px;
+      }
+    }
+    .chart-3d-card.is-tilted .chart-3d-bar span,
+    .chart-3d-card:hover .chart-3d-bar span {
+      opacity: 1;
+    }
   </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -1729,6 +1911,61 @@
             </div>
           </div>
 
+          <!-- SECTION: 3D ISOMETRIC PARALLAX CHART PERFORMA TRYOUT -->
+          <div class="p-6 rounded-3xl bg-slate-950 text-white border border-slate-800 shadow-xl space-y-4 relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+              <div class="space-y-1">
+                <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[10px] font-extrabold uppercase tracking-wider">
+                  <i class="ph-bold ph-chart-bar"></i> 3D Dynamic Visualizer
+                </div>
+                <h3 class="text-base sm:text-lg font-black text-white">Grafik 3D Dinamis Performa & Skor Tryout</h3>
+                <p class="text-xs text-slate-400">Pantau pertumbuhan skor dan ritme pengerjaan Anda dalam perspektif 3D isometrik.</p>
+              </div>
+              <button onclick="toggle3DChartTilt()" id="btn-toggle-3d-chart" class="self-start sm:self-auto px-3.5 py-1.5 rounded-xl bg-blue-600/80 hover:bg-blue-600 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-sm">
+                <i class="ph-bold ph-cube"></i>
+                <span id="label-toggle-3d-chart">Perspektif 3D Tilted</span>
+              </button>
+            </div>
+
+            <!-- The 3D Stage -->
+            <div class="chart-3d-stage">
+              <div class="chart-3d-card is-tilted" id="analytics-3d-card" onclick="toggle3DChartTilt()">
+                <div class="chart-3d-photo"></div>
+                
+                <div class="w-full text-center space-y-1">
+                  <h2 class="text-sm sm:text-base font-extrabold tracking-widest text-slate-200 uppercase">Progres Skor Tryout</h2>
+                  <p class="text-[10px] sm:text-xs font-semibold text-blue-400 uppercase tracking-wider">7 Sesi / Riwayat Terakhir</p>
+                </div>
+
+                <!-- 7 3D Pillar Bars -->
+                <div class="chart-3d-container" id="chart-3d-bars-container">
+                  <div class="chart-3d-bar bar1" id="c3d-bar-0" data-label="S1"><span id="c3d-val-0">340</span></div>
+                  <div class="chart-3d-bar bar2" id="c3d-bar-1" data-label="S2"><span id="c3d-val-1">375</span></div>
+                  <div class="chart-3d-bar bar3" id="c3d-bar-2" data-label="S3"><span id="c3d-val-2">410</span></div>
+                  <div class="chart-3d-bar bar4" id="c3d-bar-3" data-label="S4"><span id="c3d-val-3">445</span></div>
+                  <div class="chart-3d-bar bar5" id="c3d-bar-4" data-label="S5"><span id="c3d-val-4">430</span></div>
+                  <div class="chart-3d-bar bar6" id="c3d-bar-5" data-label="S6"><span id="c3d-val-5">470</span></div>
+                  <div class="chart-3d-bar bar7" id="c3d-bar-6" data-label="S7"><span id="c3d-val-6">495</span></div>
+                </div>
+
+                <div class="w-full flex items-center justify-between px-4 pt-2 border-t border-white/10 text-xs">
+                  <div class="text-left">
+                    <span class="block text-[10px] text-slate-400 uppercase font-bold">Rata-rata</span>
+                    <span class="font-black text-sm text-sky-300" id="chart-3d-avg-score">423</span>
+                  </div>
+                  <div class="text-center text-[10px] text-slate-400 font-medium hidden sm:block">
+                    <i class="ph-bold ph-hand-pointing"></i> Klik kartu untuk beralih mode 3D
+                  </div>
+                  <div class="text-right">
+                    <span class="block text-[10px] text-slate-400 uppercase font-bold">Tertinggi</span>
+                    <span class="font-black text-sm text-emerald-400" id="chart-3d-highest-score">495</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
           <!-- 2-Column Deep Breakdown: Rekomendasi Modul vs Peta Penguasaan Subtopik -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
             
@@ -2740,7 +2977,7 @@
   </footer>
 
   <!-- Application Engine -->
-  <script src="js/app.js?v=2027_v47"></script>
+  <script src="js/app.js?v=2027_v48"></script>
 
   <!-- MODAL PERSETUJUAN PRIVASI & CACHE EVALUASI (SETUJUI 1x SELAMANYA) -->
   <div id="modal-cache-consent" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-4 transition-all">
