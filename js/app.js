@@ -414,6 +414,16 @@ function updateProfileHeader() {
 
   const isLoggedIn = !!(userProfile.isGoogleAuth && userProfile.email);
 
+  // Button Masuk Google di navbar
+  const btnHeaderLogin = document.getElementById('btn-header-login-pill');
+  if (btnHeaderLogin) {
+    if (isLoggedIn) {
+      btnHeaderLogin.classList.add('hidden');
+    } else {
+      btnHeaderLogin.classList.remove('hidden');
+    }
+  }
+
   if (userHeaderContainer && googleBtnContainer) {
     if (isLoggedIn) {
       userHeaderContainer.classList.remove('hidden');
@@ -640,18 +650,50 @@ function openProfileModal() {
   const m = document.getElementById('modal-profile');
   if (!m) return;
 
+  const isLoggedIn = !!(userProfile.isGoogleAuth && userProfile.email);
+
   // Reset View Mode element states (Tampilkan fitur edit & upload untuk profil sendiri)
   const photoUploadLabel = document.getElementById('profile-photo-upload-label');
   if (photoUploadLabel) photoUploadLabel.classList.remove('hidden');
 
   const actionContainer = document.getElementById('dribbble-profile-action-container');
   if (actionContainer) {
-    actionContainer.innerHTML = `
-      <button type="button" id="btn-toggle-edit-profile" onclick="toggleEditProfileView()"
-        class="dribbble-profile-button">
-        Edit Profile
-      </button>
-    `;
+    if (isLoggedIn) {
+      actionContainer.innerHTML = `
+        <button type="button" id="btn-toggle-edit-profile" onclick="toggleEditProfileView()"
+          class="dribbble-profile-button">
+          Edit Profile
+        </button>
+      `;
+    } else {
+      actionContainer.innerHTML = `
+        <button type="button" id="btn-toggle-edit-profile" onclick="toggleEditProfileView()"
+          class="dribbble-profile-button">
+          Masuk Akun
+        </button>
+      `;
+    }
+  }
+
+  // Box ajakan login untuk Guest
+  const guestLoginBox = document.getElementById('dribbble-guest-login-box');
+  if (guestLoginBox) {
+    if (!isLoggedIn) {
+      guestLoginBox.classList.remove('hidden');
+      const gBox = document.getElementById('dribbble-g_id_signin');
+      if (gBox && window.google && google.accounts && google.accounts.id) {
+        gBox.innerHTML = '';
+        google.accounts.id.renderButton(gBox, {
+          theme: 'outline',
+          size: 'large',
+          shape: 'pill',
+          text: 'signin_with',
+          width: 250
+        });
+      }
+    } else {
+      guestLoginBox.classList.add('hidden');
+    }
   }
 
   const subtestContainer = document.getElementById('dribbble-candidate-subtests');
@@ -665,9 +707,15 @@ function openProfileModal() {
   if (avatarImg) {
     avatarImg.src = userProfile.avatar || 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5JAlrVz9vd9IingQ8dQYX6PHLYSVGVg8qEHiVGSM7IQ&s=10';
   }
-  if (nameEl) nameEl.textContent = userProfile.name || 'Calon ASN Hebat';
+  if (nameEl) {
+    nameEl.textContent = userProfile.name || (isLoggedIn ? 'Calon ASN Hebat' : 'Mode Tamu (Belum Login)');
+  }
   if (instansiEl) {
-    instansiEl.textContent = userProfile.instansi ? `Target: ${userProfile.instansi}` : `Jalur: Formasi ${userProfile.formasi || 'UMUM'}`;
+    if (isLoggedIn) {
+      instansiEl.textContent = userProfile.instansi ? `Target: ${userProfile.instansi}` : `Jalur: Formasi ${userProfile.formasi || 'UMUM'}`;
+    } else {
+      instansiEl.textContent = 'Klik "Masuk Akun" untuk sinkron cloud';
+    }
   }
 
   // 2. Dribbble 3 Stats Calculation
@@ -1082,6 +1130,15 @@ async function handleGoogleCredentialResponse(response) {
       // 3. Refresh realtime leaderboard & history view
       loadLeaderboard();
       renderSessionHistory();
+
+      // 4. Jika ada ujian yang tertunda menunggu login, otomatis lanjutkan
+      if (typeof pendingExamConfig !== 'undefined' && pendingExamConfig) {
+        closeLoginSuggestionModal();
+        closePreExamModal();
+        const cfg = pendingExamConfig;
+        pendingExamConfig = null;
+        startExam(cfg.packetType, cfg.options);
+      }
 
       // Notifikasi popup dihilangkan sesuai preferensi pengguna
     }
@@ -3991,8 +4048,15 @@ function openPreExamModal(packetType) {
   const nameEl = document.getElementById('pre-exam-user-name');
   const idEl = document.getElementById('pre-exam-user-id');
   const avatarEl = document.getElementById('pre-exam-avatar');
-  if (nameEl) nameEl.textContent = userProfile.name;
-  if (idEl) idEl.textContent = `User ID: ${userProfile.email || 'guest_' + (userProfile.name || 'asn').toLowerCase().replace(/\s+/g, '_')}`;
+  const isUserLoggedIn = !!(userProfile.isGoogleAuth && userProfile.email);
+  if (nameEl) nameEl.textContent = userProfile.name || (isUserLoggedIn ? 'Calon ASN' : 'Peserta Mandiri');
+  if (idEl) {
+    if (isUserLoggedIn) {
+      idEl.textContent = 'Status: Akun Google Terhubung (Nilai Tersimpan)';
+    } else {
+      idEl.textContent = 'Status: Mode Tamu (Belum Login)';
+    }
+  }
   if (avatarEl) {
     if (userProfile.avatar) {
       avatarEl.innerHTML = `<img src="${userProfile.avatar}" class="w-full h-full object-cover">`;
@@ -4231,6 +4295,8 @@ function onPreExamQCountChange(val) {
   if (qDisplay) qDisplay.textContent = `${val || 0} Soal`;
 }
 
+let pendingExamConfig = null;
+
 function confirmAndStartExam() {
   const isOfficialCAT = (pendingPreExamPacket === 'full_simulation' || pendingPreExamPacket === 'posttest');
   const isDisabilitas = userProfile.formasi === 'DISABILITAS';
@@ -4245,9 +4311,7 @@ function confirmAndStartExam() {
   const editionMode = document.getElementById('pre-exam-edition-select')?.value || 'PRIORITY_2027';
   const subtype = document.getElementById('pre-exam-subtype-select')?.value || 'ALL';
 
-  closePreExamModal();
-
-  startExam(pendingPreExamPacket, {
+  const examOptions = {
     isUntimed,
     durationMinutes,
     targetQCount,
@@ -4255,7 +4319,70 @@ function confirmAndStartExam() {
     includeMastered,
     editionMode,
     subtype
-  });
+  };
+
+  const isLoggedIn = !!(userProfile.isGoogleAuth && userProfile.email);
+
+  // Jika pengunjung belum login Google, tampilkan popup saran login agar nilai tersimpan ke cloud
+  if (!isLoggedIn) {
+    pendingExamConfig = {
+      packetType: pendingPreExamPacket,
+      options: examOptions
+    };
+    openLoginSuggestionModal();
+    return;
+  }
+
+  closePreExamModal();
+  startExam(pendingPreExamPacket, examOptions);
+}
+
+function openLoginSuggestionModal() {
+  const modal = document.getElementById('modal-login-suggestion');
+  if (!modal) {
+    // Fallback jika modal tidak ditemukan
+    if (pendingExamConfig) {
+      closePreExamModal();
+      startExam(pendingExamConfig.packetType, pendingExamConfig.options);
+      pendingExamConfig = null;
+    }
+    return;
+  }
+
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+
+  // Render Google Sign In button inside suggestion modal
+  const gBox = document.getElementById('pre-exam-g_id_signin');
+  if (gBox && window.google && google.accounts && google.accounts.id) {
+    gBox.innerHTML = '';
+    google.accounts.id.renderButton(gBox, {
+      theme: 'outline',
+      size: 'large',
+      shape: 'pill',
+      text: 'signin_with',
+      width: 250
+    });
+  }
+}
+
+function closeLoginSuggestionModal() {
+  const modal = document.getElementById('modal-login-suggestion');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+}
+
+function proceedStartExamAsGuest() {
+  closeLoginSuggestionModal();
+  closePreExamModal();
+  if (pendingExamConfig) {
+    startExam(pendingExamConfig.packetType, pendingExamConfig.options);
+    pendingExamConfig = null;
+  } else {
+    startExam(pendingPreExamPacket || 'full_simulation');
+  }
 }
 
 // 20. SESSION HISTORY PER ACCOUNT ENGINE
@@ -4263,13 +4390,9 @@ let activeHistoryFilter = 'ALL';
 
 function renderSessionHistory() {
   const container = document.getElementById('session-history-container');
-  const userDisplay = document.getElementById('history-user-display');
   const countAll = document.getElementById('count-hist-all');
   const countPassed = document.getElementById('count-hist-passed');
   const countFailed = document.getElementById('count-hist-failed');
-
-  const userId = userProfile.email || 'guest_' + (userProfile.name || 'asn').toLowerCase().replace(/\s+/g, '_');
-  if (userDisplay) userDisplay.textContent = userId;
 
   const history = userProgress.history || [];
   const passedCount = history.filter(h => h.isAllPassed || h.isPractice).length;

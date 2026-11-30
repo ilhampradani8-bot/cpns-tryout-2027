@@ -382,7 +382,8 @@ export async function onRequestGet(context) {
           tkpScore: best.tkpScore || 0,
           isAllPassed: !!best.isAllPassed,
           date: best.date || row.updated_at,
-          isAnonymous: isHidden
+          isAnonymous: isHidden,
+          totalExams: history.length
         });
       });
 
