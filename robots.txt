@@ -1,10 +1,13 @@
 User-agent: *
 Allow: /
+Allow: /images/
+Allow: /pdf/
+Allow: /css/
+Allow: /js/
 Disallow: /data/
 Disallow: /data/*.json
 Disallow: /api/
 Disallow: /auth_info/
 
-# Do not index raw examination bank questions or API dumps
-# Only index the modern web simulation portal and its educational pages
+# Global XML Sitemap for Search Engines
 Sitemap: https://tryout.ilhampradani.me/sitemap.xml
