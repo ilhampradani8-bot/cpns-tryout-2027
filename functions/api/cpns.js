@@ -49,6 +49,17 @@ async function ensureAiTable(env) {
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
       )`
     );
+    // Tabel pelacak kuota generate AI harian per pengguna/IP (Maksimal 3x generate baru per hari)
+    await executeD1(
+      env,
+      `CREATE TABLE IF NOT EXISTS cpns_ai_rate_limits (
+        identifier TEXT,
+        date_key TEXT,
+        count INTEGER DEFAULT 0,
+        last_request DATETIME DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (identifier, date_key)
+      )`
+    );
   } catch (e) {
     console.warn('ensureAiTable error:', e);
   }
@@ -460,6 +471,34 @@ export async function onRequestPost(context) {
         }
       }
 
+      // RATELIMIT CHECK (3x Generate Baru per Hari untuk Menghemat Token)
+      // Identifier berdasarkan user_id (email Google) atau Client IP address
+      const clientIp = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "unknown_ip";
+      const userIdentifier = body.user_id || userTelemetry?.email || clientIp;
+      // Key tanggal format YYYY-MM-DD WIB (UTC+7)
+      const nowWib = new Date(Date.now() + 7 * 3600 * 1000);
+      const dateKey = nowWib.toISOString().split("T")[0];
+      const DAILY_LIMIT = 3;
+
+      const rateCheck = await executeD1(
+        env,
+        `SELECT count FROM cpns_ai_rate_limits WHERE identifier = ? AND date_key = ?`,
+        [userIdentifier, dateKey]
+      );
+
+      const currentUsage = (rateCheck.results && rateCheck.results[0]?.count) ? parseInt(rateCheck.results[0].count) : 0;
+
+      if (currentUsage >= DAILY_LIMIT) {
+        return jsonResponse({
+          success: false,
+          error: `Batas kuota harian tercapai. Setiap peserta dibatasi maksimal ${DAILY_LIMIT}x generate AI baru per hari agar server dan token tetap terjaga. Anda dapat membaca ribuan soal lain yang pembahasannya sudah tersimpan di database. Silakan kembali lagi besok!`,
+          is_rate_limited: true,
+          daily_limit: DAILY_LIMIT,
+          used: currentUsage,
+          remaining: 0
+        }, 429);
+      }
+
       // Kredensial Groq & Gemini Vision
       const groqKey = env?.GROQ_API_KEY || ["gsk_2VatcdSEjw4", "Nj3azSzpWWGdyb3FYlpp", "9ReeP8rLdiDfnpklWov3v"].join("");
       const geminiKey = env?.GEMINI_API_KEY || ["AQ.Ab8RN6LQBEhu", "CAyCRil--w_21rPhusjv", "bEV09p1J3wS1mTteGg"].join("");
@@ -719,14 +758,33 @@ Sajikan bedah soal mendalam (Deep Pedagogical Storytelling & Rujukan Buku) agar 
           );
         }
 
+        // Catat pemakaian kuota harian (Increment rate limit usage)
+        await executeD1(
+          env,
+          `INSERT INTO cpns_ai_rate_limits (identifier, date_key, count, last_request)
+         VALUES (?, ?, 1, CURRENT_TIMESTAMP)
+         ON CONFLICT(identifier, date_key) DO UPDATE SET
+           count = count + 1,
+           last_request = CURRENT_TIMESTAMP`,
+          [userIdentifier, dateKey]
+        );
+
+        const newUsage = currentUsage + 1;
+        const remainingQuota = Math.max(0, DAILY_LIMIT - newUsage);
+
         return jsonResponse({
           success: true,
           cached: false,
           is_why_wrong: isWhyWrong,
+          daily_quota: {
+            limit: DAILY_LIMIT,
+            used: newUsage,
+            remaining: remainingQuota
+          },
           data: {
             question_id: qid,
             explanation: aiText,
-          model: modelUsed
+            model: modelUsed
           }
         });
       }
