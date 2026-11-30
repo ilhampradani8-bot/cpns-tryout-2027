@@ -1407,16 +1407,75 @@
       min-height: 48px;
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 639px) {
+      .dribbble-profile-card {
+        padding: 1.25rem 1rem 1.5rem 1rem !important;
+        padding-top: 48px !important;
+        margin-top: 44px !important;
+        margin-bottom: 24px !important;
+        width: 100% !important;
+        max-width: calc(100vw - 28px) !important;
+        box-sizing: border-box !important;
+      }
       .dribbble-profile-picture {
-        height: 96px;
-        width: 96px;
-        top: -46px;
-        left: 20px;
-        border-width: 6px;
+        height: 84px !important;
+        width: 84px !important;
+        top: -42px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        border-width: 6px !important;
       }
       .dribbble-profile-header {
-        padding-left: 104px;
+        padding-left: 0 !important;
+        margin-top: 4px !important;
+        margin-bottom: 14px !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        gap: 8px !important;
+        min-height: auto !important;
+        width: 100% !important;
+      }
+      .dribbble-profile-account {
+        text-align: center !important;
+        padding-right: 0 !important;
+        width: 100% !important;
+      }
+      .dribbble-profile-account h4 {
+        max-width: 100% !important;
+        text-align: center !important;
+        font-size: 1rem !important;
+      }
+      .dribbble-profile-account span {
+        max-width: 100% !important;
+        text-align: center !important;
+      }
+      .dribbble-profile-edit {
+        margin: 2px auto 0 !important;
+      }
+      .dribbble-profile-button {
+        font-size: 11px !important;
+        padding: 6px 16px !important;
+      }
+      .dribbble-profile-stats {
+        padding-top: 12px !important;
+        margin-top: 4px !important;
+        width: 100% !important;
+        justify-content: space-between !important;
+      }
+      .dribbble-profile-stat {
+        padding: 6px 2px !important;
+        gap: 6px !important;
+      }
+      .dribbble-profile-value {
+        font-size: 18px !important;
+      }
+      .dribbble-profile-key {
+        font-size: 9.5px !important;
+      }
+      .dribbble-profile-icon {
+        font-size: 1.15em !important;
       }
     }
 
@@ -1519,8 +1578,14 @@
     }
 
     html, body {
-      overflow-x: hidden;
-      max-width: 100vw;
+      overflow-x: hidden !important;
+      max-width: 100vw !important;
+      width: 100% !important;
+      position: relative;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
     }
   </style>
 </head>
@@ -1791,7 +1856,7 @@
   </aside>
 
   <!-- MAIN CONTAINER -->
-  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col justify-center pb-24 md:pb-8">
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 lg:p-8 flex flex-col justify-center pb-24 md:pb-8 overflow-x-hidden">
 
     <!-- 1. SCREEN: WELCOME / LOBBY (PILIH PAKET UJIAN & PROFIL FORMASI) -->
     <section id="screen-lobby" class="space-y-8 animate-fade-in">
@@ -3216,14 +3281,14 @@
 
         <!-- Sub-Navigation Tabs: Analitik Web vs Personal Diagnostik -->
         <div
-          class="flex items-center gap-2 bg-slate-200/80 dark:bg-slate-800/80 p-1.5 rounded-2xl border border-slate-300 dark:border-slate-700/80 w-fit text-xs font-bold shadow-xs">
+          class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-2 bg-slate-200/80 dark:bg-slate-800/80 p-1.5 rounded-2xl border border-slate-300 dark:border-slate-700/80 w-full sm:w-fit text-xs font-bold shadow-xs">
           <button id="tab-analytics-personal" onclick="switchAnalyticsSubTab('personal')"
-            class="px-4 py-2 rounded-xl transition flex items-center gap-2 bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm">
+            class="px-3.5 py-2 rounded-xl transition flex items-center justify-center gap-2 bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm">
             <i class="ph-bold ph-brain text-base"></i>
             <span>Diagnostik Personal & Perilaku</span>
           </button>
           <button id="tab-analytics-web" onclick="switchAnalyticsSubTab('web')"
-            class="px-4 py-2 rounded-xl transition flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            class="px-3.5 py-2 rounded-xl transition flex items-center justify-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
             <i class="ph-bold ph-chart-line-up text-base"></i>
             <span>Telemetri & Analitik Web</span>
           </button>
@@ -3805,7 +3870,7 @@
       </div>
 
       <!-- Main Spacious Confirmation Card (Clean Card Floating in Front of Sky) -->
-      <div class="relative z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl p-6 sm:p-10 border border-slate-200/80 dark:border-slate-800 shadow-2xl space-y-8">
+      <div class="relative z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl p-4 sm:p-8 lg:p-10 border border-slate-200/80 dark:border-slate-800 shadow-2xl space-y-6 sm:space-y-8">
         
         <!-- Header Banner -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
@@ -4304,7 +4369,7 @@
           </p>
         </div>
 
-        <div class="z-10 bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 text-center min-w-[200px]">
+        <div class="z-10 bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 text-center w-full md:w-auto sm:min-w-[200px]">
           <span class="text-xs uppercase font-bold tracking-wider opacity-80 block">Total Skor Anda</span>
           <span id="result-total-score" class="text-4xl sm:text-5xl font-black tracking-tight block my-1">432</span>
           <span id="result-max-score-sub" class="text-xs opacity-75">dari Skor Maksimal 550</span>
@@ -4551,16 +4616,16 @@
 
   <!-- MODAL 1: DRIBBBLE ANIMATED PROFILE STATS & EDIT PROFILE POPUP (dribbble.com/shots/4883028-Profile-Stats) -->
   <div id="modal-profile"
-    class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md hidden items-center justify-center p-4 pt-16 pb-12 overflow-y-auto"
+    class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md hidden justify-center items-start overflow-y-auto p-3 sm:p-4 py-8 sm:py-12"
     onclick="if(event.target === this) closeProfileModal()">
 
     <!-- Dribbble Card Container (.profile with popUp animation & overflow-visible) -->
     <div
-      class="dribbble-profile-card relative w-full max-w-[500px] my-auto mt-14 sm:mt-16 bg-white dark:bg-slate-900 rounded-[28px] p-6 sm:p-8 pt-8 sm:pt-10 shadow-2xl border border-slate-100 dark:border-slate-800 text-slate-800 dark:text-slate-100 transition-all overflow-visible">
+      class="dribbble-profile-card relative w-full max-w-[500px] mx-auto my-auto mt-12 sm:mt-16 bg-white dark:bg-slate-900 rounded-[28px] p-6 sm:p-8 pt-8 sm:pt-10 shadow-2xl border border-slate-100 dark:border-slate-800 text-slate-800 dark:text-slate-100 transition-all overflow-visible">
 
       <!-- Close Button (Top-Right) -->
       <button onclick="closeProfileModal()" type="button" title="Tutup"
-        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center text-sm transition z-20">
+        class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center text-sm transition z-30">
         <i class="ph-bold ph-x"></i>
       </button>
 
@@ -5041,7 +5106,7 @@
   </div>
 
   <!-- Application Engine -->
-  <script src="js/app.js?v=2027_v68"></script>
+  <script src="js/app.js?v=2027_v69"></script>
 
   <!-- MODAL PERSETUJUAN PRIVASI & CACHE EVALUASI (SETUJUI 1x SELAMANYA) -->
   <div id="modal-cache-consent"
