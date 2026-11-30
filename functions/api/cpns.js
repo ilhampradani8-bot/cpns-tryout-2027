@@ -7,7 +7,7 @@
  */
 
 const CF_ACCOUNT_ID = "cd95efc74562ac2f0c0d9759d06d7d89";
-const D1_DATABASE_ID = "4287e278-9c81-4854-8c34-0227cd404964";
+const D1_DATABASE_ID = "d2d582a9-e0c3-4ea4-9dce-4881c9cfb167";
 
 function getApiToken(env) {
   if (env && (env.CLOUDFLARE_API_TOKEN || env.CF_API_TOKEN)) {
