@@ -2592,7 +2592,7 @@ function renderReviewList() {
           <div class="flex items-center justify-between gap-2 border-b border-indigo-200/60 dark:border-indigo-800/60 pb-2 mb-2.5">
             <div class="flex items-center gap-1.5 font-bold text-indigo-900 dark:text-indigo-300">
               <i class="ph-bold ph-robot text-indigo-600 dark:text-indigo-400 text-sm"></i>
-              <span>Tutor AI CPNS (Qwen 3.8B Fast Groq)</span>
+              <span>Tutor AI CPNS</span>
             </div>
             <span id="ai-badge-${idx}" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300"></span>
           </div>
