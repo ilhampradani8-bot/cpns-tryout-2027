@@ -1374,7 +1374,9 @@ function cleanTextForSpeech(raw) {
   return String(raw || '')
     .replace(/\$\$?([^$]+)\$\$?/g, '$1')
     .replace(/\\[a-zA-Z]+/g, ' ')
-    .replace(/[#*_~`{}[\]|]/g, ' ')
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, ' ')
+    .replace(/->|=>/g, ', ')
+    .replace(/[#*_~`{}[\]|<>]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -1413,7 +1415,7 @@ function splitSpeechChunks(text, maxLen = 175) {
     }
   }
   if (buf.trim()) chunks.push(buf.trim());
-  return chunks;
+  return chunks.filter(c => /[a-zA-Z0-9]/.test(c));
 }
 
 function speakWithBrowserWebSpeech(chunks, token) {
@@ -1502,47 +1504,69 @@ function speakExplanationText(rawText, btnId, defaultLabel = 'Suara') {
     attachInlineStopButton(btn);
   }
 
-  const chunks = splitSpeechChunks(cleaned, 175);
+  const chunks = splitSpeechChunks(cleaned, 185);
+  if (chunks.length === 0) {
+    resetAllExplanationTtsButtons();
+    return;
+  }
+
+  // Reuse single unlocked Audio element so long multi-chunk playback never gets blocked or dropped
+  const audio = new Audio();
+  window._activeTtsAudio = audio;
   let idx = 0;
 
-  function playNextChunk() {
+  function playChunkAt(chunkIndex, attempt = 0) {
     if (window._ttsCancelToken !== token) return;
-    if (idx >= chunks.length) {
+    if (chunkIndex >= chunks.length) {
       window._activeTtsAudio = null;
       resetAllExplanationTtsButtons();
       return;
     }
 
-    const chunkText = chunks[idx++];
+    const chunkText = chunks[chunkIndex];
     const audioUrl = `/api/cpns?action=tts&q=${encodeURIComponent(chunkText)}`;
-    const audio = new Audio(audioUrl);
-    window._activeTtsAudio = audio;
 
-    // Preload next chunk in background for seamless playback
-    if (idx < chunks.length) {
-      const nextPreload = new Audio(`/api/cpns?action=tts&q=${encodeURIComponent(chunks[idx])}`);
-      nextPreload.preload = 'auto';
+    // Lightweight cache warm-up for next chunk (browser HTTP cache) without extra Audio elements
+    if (chunkIndex + 1 < chunks.length) {
+      fetch(`/api/cpns?action=tts&q=${encodeURIComponent(chunks[chunkIndex + 1])}`).catch(() => { });
     }
 
-    audio.onended = () => playNextChunk();
-    audio.onerror = () => {
+    const handleChunkFailure = () => {
       if (window._ttsCancelToken !== token) return;
-      // Fallback to browser Web Speech API if edge audio fails
-      window._activeTtsAudio = null;
-      speakWithBrowserWebSpeech(chunks.slice(idx - 1), token);
+      if (attempt < 1) {
+        setTimeout(() => playChunkAt(chunkIndex, attempt + 1), 350);
+        return;
+      }
+      // If browser has OS speech voices, try Web Speech for remaining chunks; otherwise skip failed chunk and continue
+      const voices = ('speechSynthesis' in window) ? window.speechSynthesis.getVoices() : [];
+      if (voices && voices.length > 0 && chunkIndex === 0) {
+        window._activeTtsAudio = null;
+        speakWithBrowserWebSpeech(chunks.slice(chunkIndex), token);
+      } else {
+        idx = chunkIndex + 1;
+        playChunkAt(idx, 0);
+      }
     };
 
+    audio.onended = () => {
+      if (window._ttsCancelToken !== token) return;
+      idx = chunkIndex + 1;
+      playChunkAt(idx, 0);
+    };
+    audio.onerror = handleChunkFailure;
+
+    audio.src = audioUrl;
+    audio.load();
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        if (window._ttsCancelToken !== token) return;
-        window._activeTtsAudio = null;
-        speakWithBrowserWebSpeech(chunks.slice(idx - 1), token);
+      playPromise.catch((err) => {
+        if (err && err.name === 'AbortError') return;
+        handleChunkFailure();
       });
     }
   }
 
-  playNextChunk();
+  playChunkAt(0, 0);
 }
 
 function speakReviewExplanation(idx) {
