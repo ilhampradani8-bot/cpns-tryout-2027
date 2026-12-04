@@ -1339,6 +1339,14 @@ function resetAllExplanationTtsButtons() {
   if (inlineStop && inlineStop.parentNode) {
     inlineStop.parentNode.removeChild(inlineStop);
   }
+  const seekBar = document.getElementById('tts-player-bar');
+  if (seekBar && seekBar.parentNode) {
+    seekBar.parentNode.removeChild(seekBar);
+  }
+  window._ttsPlayChunkFn = null;
+  window._ttsChunks = null;
+  window._ttsCurrentIdx = 0;
+  window._ttsIsDragging = false;
   if (window._activeExplTtsBtnId) {
     const prevBtn = document.getElementById(window._activeExplTtsBtnId);
     if (prevBtn) {
@@ -1349,6 +1357,100 @@ function resetAllExplanationTtsButtons() {
     window._activeExplTtsBtnId = null;
   }
   window._ttsState = 'idle';
+}
+
+function detectTtsSectionMarkers(chunks) {
+  const markers = [];
+  const seenNums = new Set();
+  chunks.forEach((c, i) => {
+    const m = c.match(/(?:^|\.\s+)([1-9])\.\s+([A-Za-z][^\n]{2,25})/);
+    if (m) {
+      const num = parseInt(m[1], 10);
+      if (!seenNums.has(num) && (seenNums.size === 0 || num === seenNums.size + 1)) {
+        seenNums.add(num);
+        markers.push({ idx: i, label: `${num}` });
+      }
+    }
+  });
+  if (markers.length >= 2) return markers;
+  if (chunks.length >= 4) {
+    return [
+      { idx: 0, label: 'Awal' },
+      { idx: Math.floor(chunks.length * 0.33), label: '33%' },
+      { idx: Math.floor(chunks.length * 0.66), label: '66%' }
+    ];
+  }
+  return [];
+}
+
+function renderTtsSeekBar(targetBtn, chunks) {
+  const old = document.getElementById('tts-player-bar');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  if (!targetBtn || !chunks || chunks.length <= 1) return;
+
+  const card = targetBtn.closest('.rounded-2xl');
+  if (!card) return;
+
+  const markers = detectTtsSectionMarkers(chunks);
+  const markersHtml = markers.length > 0
+    ? `<div class="flex flex-wrap items-center gap-1">${markers.map(m =>
+        `<button type="button" onclick="jumpToTtsChunk(${m.idx})" data-tts-marker="${m.idx}" class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-[10px] font-bold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">${m.label}</button>`
+      ).join('')}</div>`
+    : '';
+
+  const bar = document.createElement('div');
+  bar.id = 'tts-player-bar';
+  bar.className = 'my-2.5 p-2.5 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-blue-200/80 dark:border-blue-800/60 shadow-xs space-y-1.5';
+  bar.innerHTML = `
+    <div class="flex items-center justify-between gap-2 text-[11px]">
+      <span id="tts-seek-status" class="font-semibold text-blue-700 dark:text-blue-300 truncate">1/${chunks.length} • ${escapeHtml(chunks[0].slice(0, 48))}...</span>
+      ${markersHtml}
+    </div>
+    <input type="range" id="tts-seek-slider" min="0" max="${chunks.length - 1}" value="0"
+      onmousedown="window._ttsIsDragging=true" ontouchstart="window._ttsIsDragging=true"
+      onmouseup="window._ttsIsDragging=false" ontouchend="window._ttsIsDragging=false"
+      oninput="onTtsSeekInput(this.value)" onchange="jumpToTtsChunk(this.value)"
+      class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-600">
+  `;
+
+  const headerDiv = card.firstElementChild;
+  if (headerDiv && headerDiv.nextSibling) {
+    card.insertBefore(bar, headerDiv.nextSibling);
+  } else {
+    card.prepend(bar);
+  }
+}
+
+function updateTtsSeekBarUI(chunkIndex) {
+  const chunks = window._ttsChunks;
+  if (!chunks || !chunks[chunkIndex]) return;
+  const slider = document.getElementById('tts-seek-slider');
+  const status = document.getElementById('tts-seek-status');
+  if (slider && !window._ttsIsDragging) {
+    slider.value = chunkIndex;
+  }
+  if (status) {
+    const preview = chunks[chunkIndex].slice(0, 52);
+    status.textContent = `${chunkIndex + 1}/${chunks.length} • ${preview}${chunks[chunkIndex].length > 52 ? '...' : ''}`;
+  }
+}
+
+function onTtsSeekInput(val) {
+  const idx = parseInt(val, 10) || 0;
+  const chunks = window._ttsChunks;
+  const status = document.getElementById('tts-seek-status');
+  if (status && chunks && chunks[idx]) {
+    const preview = chunks[idx].slice(0, 52);
+    status.textContent = `${idx + 1}/${chunks.length} • ${preview}${chunks[idx].length > 52 ? '...' : ''}`;
+  }
+}
+
+function jumpToTtsChunk(val) {
+  window._ttsIsDragging = false;
+  const targetIdx = parseInt(val, 10) || 0;
+  if (typeof window._ttsPlayChunkFn === 'function') {
+    window._ttsPlayChunkFn(targetIdx);
+  }
 }
 
 function attachInlineStopButton(targetBtn) {
@@ -1510,18 +1612,27 @@ function speakExplanationText(rawText, btnId, defaultLabel = 'Suara') {
     return;
   }
 
+  window._ttsChunks = chunks;
+  window._ttsCurrentIdx = 0;
+  renderTtsSeekBar(btn, chunks);
+
   // Reuse single unlocked Audio element so long multi-chunk playback never gets blocked or dropped
   const audio = new Audio();
   window._activeTtsAudio = audio;
+  let activeToken = token;
   let idx = 0;
 
   function playChunkAt(chunkIndex, attempt = 0) {
-    if (window._ttsCancelToken !== token) return;
+    if (window._ttsCancelToken !== activeToken) return;
     if (chunkIndex >= chunks.length) {
       window._activeTtsAudio = null;
       resetAllExplanationTtsButtons();
       return;
     }
+
+    idx = chunkIndex;
+    window._ttsCurrentIdx = chunkIndex;
+    updateTtsSeekBarUI(chunkIndex);
 
     const chunkText = chunks[chunkIndex];
     const audioUrl = `/api/cpns?action=tts&q=${encodeURIComponent(chunkText)}`;
@@ -1532,16 +1643,15 @@ function speakExplanationText(rawText, btnId, defaultLabel = 'Suara') {
     }
 
     const handleChunkFailure = () => {
-      if (window._ttsCancelToken !== token) return;
+      if (window._ttsCancelToken !== activeToken) return;
       if (attempt < 1) {
         setTimeout(() => playChunkAt(chunkIndex, attempt + 1), 350);
         return;
       }
-      // If browser has OS speech voices, try Web Speech for remaining chunks; otherwise skip failed chunk and continue
       const voices = ('speechSynthesis' in window) ? window.speechSynthesis.getVoices() : [];
       if (voices && voices.length > 0 && chunkIndex === 0) {
         window._activeTtsAudio = null;
-        speakWithBrowserWebSpeech(chunks.slice(chunkIndex), token);
+        speakWithBrowserWebSpeech(chunks.slice(chunkIndex), activeToken);
       } else {
         idx = chunkIndex + 1;
         playChunkAt(idx, 0);
@@ -1549,7 +1659,7 @@ function speakExplanationText(rawText, btnId, defaultLabel = 'Suara') {
     };
 
     audio.onended = () => {
-      if (window._ttsCancelToken !== token) return;
+      if (window._ttsCancelToken !== activeToken) return;
       idx = chunkIndex + 1;
       playChunkAt(idx, 0);
     };
@@ -1565,6 +1675,22 @@ function speakExplanationText(rawText, btnId, defaultLabel = 'Suara') {
       });
     }
   }
+
+  window._ttsPlayChunkFn = (targetIdx) => {
+    activeToken = (window._ttsCancelToken = (window._ttsCancelToken || 0) + 1);
+    audio.onended = null;
+    audio.onerror = null;
+    try { audio.pause(); } catch (e) { }
+    window._ttsState = 'playing';
+    if (btn) {
+      btn.classList.remove('bg-amber-500', 'border-amber-500');
+      btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
+      btn.title = 'Jeda';
+      btn.innerHTML = TTS_PAUSE_SVG;
+    }
+    const clamped = Math.max(0, Math.min(chunks.length - 1, targetIdx));
+    playChunkAt(clamped, 0);
+  };
 
   playChunkAt(0, 0);
 }
