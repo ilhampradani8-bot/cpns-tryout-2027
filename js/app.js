@@ -1314,6 +1314,7 @@ function resetTtsButtonUI() {
 
 function stopTTS() {
   window._ttsCancelToken = (window._ttsCancelToken || 0) + 1;
+  window._ttsState = 'idle';
   if (window._activeTtsAudio) {
     try {
       window._activeTtsAudio.pause();
@@ -1329,17 +1330,44 @@ function stopTTS() {
 }
 
 const TTS_SPEAKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
-const TTS_STOP_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 animate-pulse"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>`;
+const TTS_PAUSE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>`;
+const TTS_PLAY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+const TTS_STOP_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`;
 
 function resetAllExplanationTtsButtons() {
+  const inlineStop = document.getElementById('btn-tts-stop-inline');
+  if (inlineStop && inlineStop.parentNode) {
+    inlineStop.parentNode.removeChild(inlineStop);
+  }
   if (window._activeExplTtsBtnId) {
     const prevBtn = document.getElementById(window._activeExplTtsBtnId);
     if (prevBtn) {
-      prevBtn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
+      prevBtn.classList.remove('bg-blue-600', 'bg-amber-500', 'text-white', 'border-blue-600', 'border-amber-500');
+      prevBtn.title = 'Suara';
       prevBtn.innerHTML = TTS_SPEAKER_SVG;
     }
     window._activeExplTtsBtnId = null;
   }
+  window._ttsState = 'idle';
+}
+
+function attachInlineStopButton(targetBtn) {
+  const existing = document.getElementById('btn-tts-stop-inline');
+  if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+  if (!targetBtn || !targetBtn.parentNode) return;
+
+  const stopBtn = document.createElement('button');
+  stopBtn.id = 'btn-tts-stop-inline';
+  stopBtn.type = 'button';
+  stopBtn.title = 'Stop';
+  stopBtn.setAttribute('aria-label', 'Stop');
+  stopBtn.className = 'w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 flex items-center justify-center transition shadow-xs';
+  stopBtn.innerHTML = TTS_STOP_SVG;
+  stopBtn.onclick = (e) => {
+    e.stopPropagation();
+    stopTTS();
+  };
+  targetBtn.insertAdjacentElement('afterend', stopBtn);
 }
 
 function cleanTextForSpeech(raw) {
@@ -1419,22 +1447,59 @@ function speakWithBrowserWebSpeech(chunks, token) {
   setTimeout(nextWeb, 80);
 }
 
-function speakExplanationText(rawText, btnId, defaultLabel = 'Dengarkan') {
-  const wasSameButtonActive = (window._activeExplTtsBtnId === btnId) && (!!window._activeTtsAudio || ('speechSynthesis' in window && window.speechSynthesis.speaking));
+function speakExplanationText(rawText, btnId, defaultLabel = 'Suara') {
+  const btn = document.getElementById(btnId);
+
+  // Toggle Pause / Play (Lanjutan) jika tombol yang sama sedang aktif
+  if (window._activeExplTtsBtnId === btnId) {
+    if (window._ttsState === 'playing') {
+      if (window._activeTtsAudio) {
+        try { window._activeTtsAudio.pause(); } catch (e) { }
+      } else if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.pause(); } catch (e) { }
+      }
+      window._ttsState = 'paused';
+      if (btn) {
+        btn.classList.remove('bg-blue-600', 'border-blue-600');
+        btn.classList.add('bg-amber-500', 'text-white', 'border-amber-500');
+        btn.title = 'Lanjutkan';
+        btn.innerHTML = TTS_PLAY_SVG;
+      }
+      return;
+    }
+
+    if (window._ttsState === 'paused') {
+      if (window._activeTtsAudio) {
+        try { window._activeTtsAudio.play().catch(() => { }); } catch (e) { }
+      } else if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.resume(); } catch (e) { }
+      }
+      window._ttsState = 'playing';
+      if (btn) {
+        btn.classList.remove('bg-amber-500', 'border-amber-500');
+        btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
+        btn.title = 'Jeda';
+        btn.innerHTML = TTS_PAUSE_SVG;
+      }
+      return;
+    }
+  }
+
   stopTTS();
-  if (wasSameButtonActive) return;
 
   const cleaned = cleanTextForSpeech(rawText);
   if (!cleaned) return;
 
   const token = (window._ttsCancelToken = (window._ttsCancelToken || 0) + 1);
   window._activeExplTtsBtnId = btnId;
+  window._ttsState = 'playing';
 
-  const btn = document.getElementById(btnId);
   if (btn) {
     btn.dataset.defaultLabel = defaultLabel;
     btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
-    btn.innerHTML = TTS_STOP_SVG;
+    btn.title = 'Jeda';
+    btn.innerHTML = TTS_PAUSE_SVG;
+    attachInlineStopButton(btn);
   }
 
   const chunks = splitSpeechChunks(cleaned, 175);
