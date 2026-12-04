@@ -1616,9 +1616,6 @@ function speakExplanationText(rawText, btnId, defaultLabel = 'Suara') {
   window._ttsCurrentIdx = 0;
   renderTtsSeekBar(btn, chunks);
 
-  // Reuse single unlocked Audio element so long multi-chunk playback never gets blocked or dropped
-  const audio = new Audio();
-  window._activeTtsAudio = audio;
   let activeToken = token;
   let idx = 0;
 
@@ -1637,7 +1634,19 @@ function speakExplanationText(rawText, btnId, defaultLabel = 'Suara') {
     const chunkText = chunks[chunkIndex];
     const audioUrl = `/api/cpns?action=tts&q=${encodeURIComponent(chunkText)}`;
 
-    // Lightweight cache warm-up for next chunk (browser HTTP cache) without extra Audio elements
+    // Cleanly stop previous Audio instance before creating next
+    if (window._activeTtsAudio) {
+      try {
+        window._activeTtsAudio.onended = null;
+        window._activeTtsAudio.onerror = null;
+        window._activeTtsAudio.pause();
+      } catch (e) { }
+    }
+
+    const audio = new Audio(audioUrl);
+    window._activeTtsAudio = audio;
+
+    // Lightweight cache warm-up for next chunk (browser HTTP cache)
     if (chunkIndex + 1 < chunks.length) {
       fetch(`/api/cpns?action=tts&q=${encodeURIComponent(chunks[chunkIndex + 1])}`).catch(() => { });
     }
@@ -1648,14 +1657,9 @@ function speakExplanationText(rawText, btnId, defaultLabel = 'Suara') {
         setTimeout(() => playChunkAt(chunkIndex, attempt + 1), 350);
         return;
       }
-      const voices = ('speechSynthesis' in window) ? window.speechSynthesis.getVoices() : [];
-      if (voices && voices.length > 0 && chunkIndex === 0) {
-        window._activeTtsAudio = null;
-        speakWithBrowserWebSpeech(chunks.slice(chunkIndex), activeToken);
-      } else {
-        idx = chunkIndex + 1;
-        playChunkAt(idx, 0);
-      }
+      // Skip failed chunk and continue so playback never dies silently
+      idx = chunkIndex + 1;
+      playChunkAt(idx, 0);
     };
 
     audio.onended = () => {
@@ -1665,8 +1669,6 @@ function speakExplanationText(rawText, btnId, defaultLabel = 'Suara') {
     };
     audio.onerror = handleChunkFailure;
 
-    audio.src = audioUrl;
-    audio.load();
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.catch === 'function') {
       playPromise.catch((err) => {
@@ -1678,9 +1680,13 @@ function speakExplanationText(rawText, btnId, defaultLabel = 'Suara') {
 
   window._ttsPlayChunkFn = (targetIdx) => {
     activeToken = (window._ttsCancelToken = (window._ttsCancelToken || 0) + 1);
-    audio.onended = null;
-    audio.onerror = null;
-    try { audio.pause(); } catch (e) { }
+    if (window._activeTtsAudio) {
+      try {
+        window._activeTtsAudio.onended = null;
+        window._activeTtsAudio.onerror = null;
+        window._activeTtsAudio.pause();
+      } catch (e) { }
+    }
     window._ttsState = 'playing';
     if (btn) {
       btn.classList.remove('bg-amber-500', 'border-amber-500');
