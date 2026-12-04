@@ -4265,6 +4265,8 @@ function openPreExamModal(packetType) {
   if (durInput) durInput.value = defaultDuration;
   if (qInput) qInput.value = defaultCount;
   if (qDisplay) qDisplay.textContent = `${defaultCount} Soal`;
+  const qBoxLabel = document.getElementById('pre-exam-qcount-box-label');
+  if (qBoxLabel) qBoxLabel.textContent = `${defaultCount} Butir Soal`;
   if (untimedCb) untimedCb.checked = false;
   if (remedialCb) remedialCb.checked = false;
   const includeMasteredCb = document.getElementById('pre-exam-include-mastered');
@@ -4282,8 +4284,18 @@ function openPreExamModal(packetType) {
   const officialSubdesc = document.getElementById('pre-exam-official-subdesc');
 
   const isOfficialCAT = (packetType === 'full_simulation' || packetType === 'posttest');
+  const officialQCard = document.getElementById('pre-exam-official-qcount-card');
+  const customQCard = document.getElementById('pre-exam-custom-qcount-card');
 
   if (isOfficialCAT) {
+    if (officialQCard) officialQCard.classList.remove('hidden');
+    if (customQCard) customQCard.classList.add('hidden');
+    if (qInput) qInput.value = 110;
+    if (qDisplay) qDisplay.textContent = '110 Soal';
+    if (subSelect) {
+      subSelect.value = 'ALL';
+      subSelect.disabled = true;
+    }
     if (officialTimeCard) officialTimeCard.classList.remove('hidden');
     if (customTimeCard) customTimeCard.classList.add('hidden');
     if (officialTimeDisplay) officialTimeDisplay.textContent = `${defaultDuration}m`;
@@ -4302,6 +4314,9 @@ function openPreExamModal(packetType) {
       untimedCb.disabled = true;
     }
   } else {
+    if (officialQCard) officialQCard.classList.add('hidden');
+    if (customQCard) customQCard.classList.remove('hidden');
+    if (subSelect) subSelect.disabled = false;
     if (officialTimeCard) officialTimeCard.classList.add('hidden');
     if (customTimeCard) customTimeCard.classList.remove('hidden');
     if (untimedCb) untimedCb.disabled = false;
@@ -4359,23 +4374,25 @@ function updatePreExamLimitsForSubtype() {
       if (parseInt(qInput.value) > maxAvailable) {
         qInput.value = maxAvailable;
         if (qDisplay) qDisplay.textContent = `${maxAvailable} Soal`;
+        const qBoxLabel = document.getElementById('pre-exam-qcount-box-label');
+        if (qBoxLabel) qBoxLabel.textContent = `${maxAvailable} Butir Soal`;
       }
     }
     if (hint) {
-      hint.innerHTML = `<span class="text-blue-600 dark:text-blue-400 font-bold">Mode Drill Khusus:</span> Tersedia total <strong>${maxAvailable} Soal</strong> pada kategori ini. Anda dapat mengerjakan seluruhnya atau memilih jumlah parsial.`;
+      hint.innerHTML = `<span class="text-blue-600 dark:text-blue-400 font-bold">Mode Drill Khusus:</span> Tersedia total <strong>${maxAvailable} Soal</strong> pada kategori ini. Klik pilihan untuk konfirmasi via popup.`;
     }
     if (quickContainer) {
       if (maxAvailable <= 10) {
         quickContainer.innerHTML = `
-          <button type="button" onclick="setPreExamQCount(Math.min(5, ${maxAvailable}))" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold transition">5 Soal</button>
-          <button type="button" onclick="setPreExamQCount(${maxAvailable})" class="col-span-3 py-2 px-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 font-bold transition">Semua Soal (${maxAvailable} Figural Full)</button>
+          <button type="button" onclick="openQCountPickerModal(Math.min(5, ${maxAvailable}))" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold transition">5 Soal</button>
+          <button type="button" onclick="openQCountPickerModal(${maxAvailable})" class="col-span-3 py-2 px-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 font-bold transition">Semua Soal (${maxAvailable} Figural Full)</button>
         `;
       } else {
         quickContainer.innerHTML = `
-          <button type="button" onclick="setPreExamQCount(15)" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold transition">15 Soal</button>
-          <button type="button" onclick="setPreExamQCount(Math.min(30, ${maxAvailable}))" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold transition">30 Soal</button>
-          <button type="button" onclick="setPreExamQCount(Math.min(50, ${maxAvailable}))" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold transition">50 Soal</button>
-          <button type="button" onclick="setPreExamQCount(${maxAvailable})" class="py-2 px-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold transition">Semua (${maxAvailable} Soal)</button>
+          <button type="button" onclick="openQCountPickerModal(15)" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold transition">15 Soal</button>
+          <button type="button" onclick="openQCountPickerModal(Math.min(30, ${maxAvailable}))" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold transition">30 Soal</button>
+          <button type="button" onclick="openQCountPickerModal(Math.min(50, ${maxAvailable}))" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold transition">50 Soal</button>
+          <button type="button" onclick="openQCountPickerModal(${maxAvailable})" class="py-2 px-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold transition">Semua (${maxAvailable} Soal)</button>
         `;
       }
     }
@@ -4385,14 +4402,14 @@ function updatePreExamLimitsForSubtype() {
       qInput.max = 110;
     }
     if (hint) {
-      hint.textContent = 'Proporsi otomatis: 30 TWK • 35 TIU • 45 TKP (atau proporsional jika jumlah disesuaikan).';
+      hint.textContent = 'Klik "Ubah Jumlah" atau pilihan cepat untuk mengganti jumlah soal melalui popup konfirmasi.';
     }
     if (quickContainer) {
       quickContainer.innerHTML = `
-        <button type="button" onclick="setPreExamQCount(15)" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold transition">15 Soal</button>
-        <button type="button" onclick="setPreExamQCount(30)" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold transition">30 Soal</button>
-        <button type="button" onclick="setPreExamQCount(50)" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold transition">50 Soal</button>
-        <button type="button" onclick="setPreExamQCount(110)" class="py-2 px-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold transition">110 (Full CAT)</button>
+        <button type="button" onclick="openQCountPickerModal(15)" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold transition">15 Soal</button>
+        <button type="button" onclick="openQCountPickerModal(30)" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold transition">30 Soal</button>
+        <button type="button" onclick="openQCountPickerModal(50)" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold transition">50 Soal</button>
+        <button type="button" onclick="openQCountPickerModal(110)" class="py-2 px-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold transition">110 (Full)</button>
       `;
     }
   }
@@ -4410,13 +4427,85 @@ function setPreExamDuration(mins) {
 function setPreExamQCount(count) {
   const qInput = document.getElementById('pre-exam-qcount-input');
   const qDisplay = document.getElementById('pre-exam-qcount-display');
+  const qBoxLabel = document.getElementById('pre-exam-qcount-box-label');
   if (qInput) qInput.value = count;
   if (qDisplay) qDisplay.textContent = `${count} Soal`;
+  if (qBoxLabel) qBoxLabel.textContent = `${count} Butir Soal`;
 }
 
 function onPreExamQCountChange(val) {
   const qDisplay = document.getElementById('pre-exam-qcount-display');
+  const qBoxLabel = document.getElementById('pre-exam-qcount-box-label');
   if (qDisplay) qDisplay.textContent = `${val || 0} Soal`;
+  if (qBoxLabel) qBoxLabel.textContent = `${val || 0} Butir Soal`;
+}
+
+function openQCountPickerModal(presetVal) {
+  const isOfficialCAT = (pendingPreExamPacket === 'full_simulation' || pendingPreExamPacket === 'posttest');
+  if (isOfficialCAT) {
+    alert('Simulasi Lengkap Standar BKN terkunci 110 butir soal (30 TWK • 35 TIU • 45 TKP). Gunakan paket Latihan Khusus jika ingin memilih jumlah soal lain.');
+    return;
+  }
+
+  const modal = document.getElementById('modal-qcount-picker');
+  const pickerInput = document.getElementById('qcount-picker-input');
+  const maxInfo = document.getElementById('qcount-picker-max-info');
+  const presetsEl = document.getElementById('qcount-picker-presets');
+  const currentInput = document.getElementById('pre-exam-qcount-input');
+
+  const maxAllowed = parseInt(currentInput?.max) || 110;
+  const minAllowed = Math.min(5, maxAllowed);
+  const initialVal = Math.min(maxAllowed, Math.max(minAllowed, parseInt(presetVal ?? currentInput?.value) || 30));
+
+  if (pickerInput) {
+    pickerInput.min = minAllowed;
+    pickerInput.max = maxAllowed;
+    pickerInput.value = initialVal;
+  }
+  if (maxInfo) {
+    maxInfo.textContent = `Masukkan jumlah soal (${minAllowed} – ${maxAllowed} butir), lalu tekan Konfirmasi.`;
+  }
+  if (presetsEl) {
+    const p1 = Math.min(15, maxAllowed);
+    const p2 = Math.min(30, maxAllowed);
+    const p3 = Math.min(50, maxAllowed);
+    presetsEl.innerHTML = `
+      <button type="button" onclick="setPickerInputValue(${p1})" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 font-bold transition">${p1}</button>
+      <button type="button" onclick="setPickerInputValue(${p2})" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 font-bold transition">${p2}</button>
+      <button type="button" onclick="setPickerInputValue(${p3})" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 font-bold transition">${p3}</button>
+      <button type="button" onclick="setPickerInputValue(${maxAllowed})" class="py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-bold transition">Max (${maxAllowed})</button>
+    `;
+  }
+
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+}
+
+function closeQCountPickerModal() {
+  const modal = document.getElementById('modal-qcount-picker');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+}
+
+function setPickerInputValue(val) {
+  const pickerInput = document.getElementById('qcount-picker-input');
+  if (pickerInput) pickerInput.value = val;
+}
+
+function confirmQCountPicker() {
+  const pickerInput = document.getElementById('qcount-picker-input');
+  const currentInput = document.getElementById('pre-exam-qcount-input');
+  const maxAllowed = parseInt(currentInput?.max) || 110;
+  const minAllowed = Math.min(5, maxAllowed);
+  let val = parseInt(pickerInput?.value) || minAllowed;
+  val = Math.min(maxAllowed, Math.max(minAllowed, val));
+
+  setPreExamQCount(val);
+  closeQCountPickerModal();
 }
 
 let pendingExamConfig = null;
@@ -4429,11 +4518,15 @@ function confirmAndStartExam() {
   const durationMinutes = isOfficialCAT
     ? (isDisabilitas ? 130 : 100)
     : (parseInt(document.getElementById('pre-exam-duration-input')?.value) || (isDisabilitas ? 130 : 100));
-  const targetQCount = parseInt(document.getElementById('pre-exam-qcount-input')?.value) || 110;
+  const targetQCount = isOfficialCAT
+    ? 110
+    : (parseInt(document.getElementById('pre-exam-qcount-input')?.value) || 110);
   const remedialOnly = document.getElementById('pre-exam-remedial-only')?.checked || false;
   const includeMastered = document.getElementById('pre-exam-include-mastered')?.checked || false;
   const editionMode = document.getElementById('pre-exam-edition-select')?.value || 'PRIORITY_2027';
-  const subtype = document.getElementById('pre-exam-subtype-select')?.value || 'ALL';
+  const subtype = isOfficialCAT
+    ? 'ALL'
+    : (document.getElementById('pre-exam-subtype-select')?.value || 'ALL');
 
   const examOptions = {
     isUntimed,
