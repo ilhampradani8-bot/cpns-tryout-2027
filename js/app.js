@@ -1328,13 +1328,15 @@ function stopTTS() {
   resetAllExplanationTtsButtons();
 }
 
+const TTS_SPEAKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+const TTS_STOP_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 animate-pulse"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>`;
+
 function resetAllExplanationTtsButtons() {
   if (window._activeExplTtsBtnId) {
     const prevBtn = document.getElementById(window._activeExplTtsBtnId);
     if (prevBtn) {
-      const label = prevBtn.dataset.defaultLabel || 'Dengarkan';
       prevBtn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
-      prevBtn.innerHTML = `<i class="ph-bold ph-speaker-high text-blue-600 dark:text-blue-400"></i> <span>${label}</span>`;
+      prevBtn.innerHTML = TTS_SPEAKER_SVG;
     }
     window._activeExplTtsBtnId = null;
   }
@@ -1432,7 +1434,7 @@ function speakExplanationText(rawText, btnId, defaultLabel = 'Dengarkan') {
   if (btn) {
     btn.dataset.defaultLabel = defaultLabel;
     btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
-    btn.innerHTML = `<i class="ph-bold ph-stop-circle animate-pulse"></i> <span>Stop Suara</span>`;
+    btn.innerHTML = TTS_STOP_SVG;
   }
 
   const chunks = splitSpeechChunks(cleaned, 175);
@@ -1482,14 +1484,14 @@ function speakReviewExplanation(idx) {
   const q = currentExam && currentExam.questions ? currentExam.questions[idx] : null;
   if (!q) return;
   const text = q.explanation || 'Pembahasan resmi terdapat pada dokumen bank materi CPNS Paten.';
-  speakExplanationText(text, `btn-tts-expl-${idx}`, 'Dengarkan');
+  speakExplanationText(text, `btn-tts-expl-${idx}`, 'Suara');
 }
 
-function speakAiExplanation(idx) {
+function speakAiExplanation(idx, customBtnId) {
   const el = document.getElementById(`ai-text-body-${idx}`);
   if (!el) return;
   const text = el.innerText || el.textContent || '';
-  speakExplanationText(text, `btn-tts-ai-${idx}`, 'Bacakan');
+  speakExplanationText(text, customBtnId || `btn-tts-ai-${idx}`, 'Suara');
 }
 
 // 6. LOAD BANK DATA (SMART D1 & COMBINED DATASET)
@@ -3501,9 +3503,8 @@ function renderReviewList() {
             <i class="ph-bold ph-lightbulb text-amber-500 text-sm"></i> Pembahasan Resmi:
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="speakReviewExplanation(${idx})" id="btn-tts-expl-${idx}" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-xs flex items-center gap-1.5 transition shadow-xs" title="Bacakan pembahasan dengan suara (TTS)">
-              <i class="ph-bold ph-speaker-high text-blue-600 dark:text-blue-400"></i>
-              <span>Dengarkan</span>
+            <button onclick="speakReviewExplanation(${idx})" id="btn-tts-expl-${idx}" class="w-8 h-8 rounded-xl bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-slate-700 flex items-center justify-center transition shadow-xs" title="Suara" aria-label="Suara">
+              ${TTS_SPEAKER_SVG}
             </button>
             ${(!isCorrect) ? `
               <button onclick="requestAiExplanation('${q.id}', ${idx}, false, true)" id="btn-ai-wrong-${idx}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/80 font-bold text-xs flex items-center gap-1.5 transition shadow-xs" title="Analisis evaluasi kekeliruan jawaban Anda">
@@ -3527,6 +3528,9 @@ function renderReviewList() {
             <div class="flex items-center gap-1.5 font-bold text-indigo-900 dark:text-indigo-300">
               <i class="ph-bold ph-robot text-indigo-600 dark:text-indigo-400 text-sm"></i>
               <span id="ai-title-${idx}">Tutor AI CPNS</span>
+              <button onclick="speakAiExplanation(${idx}, 'btn-tts-ai-top-${idx}')" id="btn-tts-ai-top-${idx}" class="w-7 h-7 rounded-lg bg-white/90 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-700 flex items-center justify-center transition shadow-xs ml-1" title="Suara" aria-label="Suara">
+                ${TTS_SPEAKER_SVG}
+              </button>
             </div>
             <span id="ai-badge-${idx}" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300"></span>
           </div>
@@ -3927,8 +3931,8 @@ function displayAiExplanationContent(qid, idx, container, badgeElem, rawText, is
     <!-- Tombol Aksi di Bagian Bawah Pembahasan (Salin Penjelasan & Generate Ulang) -->
     <div class="pt-3 mt-3 border-t border-indigo-200/60 dark:border-indigo-800/60 flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="speakAiExplanation(${idx})" id="btn-tts-ai-${idx}" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] font-bold flex items-center gap-1 transition shadow-xs" title="Bacakan penjelasan AI dengan suara (TTS)">
-          <i class="ph-bold ph-speaker-high text-blue-600 dark:text-blue-400"></i> <span>Bacakan</span>
+        <button onclick="speakAiExplanation(${idx}, 'btn-tts-ai-${idx}')" id="btn-tts-ai-${idx}" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-700 flex items-center justify-center transition shadow-xs" title="Suara" aria-label="Suara">
+          ${TTS_SPEAKER_SVG}
         </button>
         <button onclick="copyAiExplanationText(${idx})" id="btn-copy-ai-${idx}" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] font-bold flex items-center gap-1 transition shadow-xs">
           <i class="ph-bold ph-copy"></i> <span>Salin Penjelasan</span>
