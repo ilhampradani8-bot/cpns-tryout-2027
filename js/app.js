@@ -1314,9 +1314,108 @@ function resetTtsButtonUI() {
 
 function stopTTS() {
   if ('speechSynthesis' in window) {
+    window._ttsCancelToken = (window._ttsCancelToken || 0) + 1;
     window.speechSynthesis.cancel();
     resetTtsButtonUI();
+    resetAllExplanationTtsButtons();
   }
+}
+
+function resetAllExplanationTtsButtons() {
+  if (window._activeExplTtsBtnId) {
+    const prevBtn = document.getElementById(window._activeExplTtsBtnId);
+    if (prevBtn) {
+      const label = prevBtn.dataset.defaultLabel || 'Dengarkan';
+      prevBtn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
+      prevBtn.innerHTML = `<i class="ph-bold ph-speaker-high text-blue-600 dark:text-blue-400"></i> <span>${label}</span>`;
+    }
+    window._activeExplTtsBtnId = null;
+  }
+}
+
+function cleanTextForSpeech(raw) {
+  return String(raw || '')
+    .replace(/\$\$?([^$]+)\$\$?/g, '$1')
+    .replace(/\\[a-zA-Z]+/g, ' ')
+    .replace(/[#*_~`{}[\]|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function speakExplanationText(rawText, btnId, defaultLabel = 'Dengarkan') {
+  if (!('speechSynthesis' in window)) {
+    alert('Browser Anda tidak mendukung Web Speech API Text-to-Speech.');
+    return;
+  }
+
+  const wasSameButtonActive = (window._activeExplTtsBtnId === btnId) && window.speechSynthesis.speaking;
+  stopTTS();
+  if (wasSameButtonActive) return;
+
+  const cleaned = cleanTextForSpeech(rawText);
+  if (!cleaned) return;
+
+  window.speechSynthesis.resume();
+  const token = (window._ttsCancelToken = (window._ttsCancelToken || 0) + 1);
+  window._activeExplTtsBtnId = btnId;
+
+  const btn = document.getElementById(btnId);
+  if (btn) {
+    btn.dataset.defaultLabel = defaultLabel;
+    btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
+    btn.innerHTML = `<i class="ph-bold ph-stop-circle animate-pulse"></i> <span>Stop Suara</span>`;
+  }
+
+  if (!cachedVoices || cachedVoices.length === 0) {
+    cachedVoices = window.speechSynthesis.getVoices();
+  }
+  const idVoice = cachedVoices.find(v => v.lang === 'id-ID' || v.lang === 'id_ID' || v.lang.startsWith('id'));
+
+  // Split into sentence chunks so long AI explanations never cut off mid-way in Chrome
+  const sentences = cleaned.split(/(?<=[.!?])\s+/).filter(Boolean);
+  const chunks = [];
+  let buf = '';
+  for (const s of sentences) {
+    if ((buf + ' ' + s).length > 180 && buf) {
+      chunks.push(buf.trim());
+      buf = s;
+    } else {
+      buf = buf ? `${buf} ${s}` : s;
+    }
+  }
+  if (buf.trim()) chunks.push(buf.trim());
+
+  let idx = 0;
+  function speakNext() {
+    if (window._ttsCancelToken !== token) return;
+    if (idx >= chunks.length) {
+      resetAllExplanationTtsButtons();
+      return;
+    }
+    const utt = new SpeechSynthesisUtterance(chunks[idx++]);
+    utt.lang = 'id-ID';
+    utt.rate = 1.0;
+    utt.pitch = 1.0;
+    if (idVoice) utt.voice = idVoice;
+    utt.onend = () => speakNext();
+    utt.onerror = () => resetAllExplanationTtsButtons();
+    window.speechSynthesis.speak(utt);
+  }
+  speakNext();
+}
+
+function speakReviewExplanation(idx) {
+  const q = currentExam && currentExam.questions ? currentExam.questions[idx] : null;
+  if (!q) return;
+  const text = q.explanation || 'Pembahasan resmi terdapat pada dokumen bank materi CPNS Paten.';
+  speakExplanationText(text, `btn-tts-expl-${idx}`, 'Dengarkan');
+}
+
+function speakAiExplanation(idx) {
+  const el = document.getElementById(`ai-text-body-${idx}`);
+  if (!el) return;
+  const text = el.innerText || el.textContent || '';
+  speakExplanationText(text, `btn-tts-ai-${idx}`, 'Bacakan');
 }
 
 // 6. LOAD BANK DATA (SMART D1 & COMBINED DATASET)
@@ -3327,7 +3426,11 @@ function renderReviewList() {
           <div class="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
             <i class="ph-bold ph-lightbulb text-amber-500 text-sm"></i> Pembahasan Resmi:
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="speakReviewExplanation(${idx})" id="btn-tts-expl-${idx}" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-xs flex items-center gap-1.5 transition shadow-xs" title="Bacakan pembahasan dengan suara (TTS)">
+              <i class="ph-bold ph-speaker-high text-blue-600 dark:text-blue-400"></i>
+              <span>Dengarkan</span>
+            </button>
             ${(!isCorrect) ? `
               <button onclick="requestAiExplanation('${q.id}', ${idx}, false, true)" id="btn-ai-wrong-${idx}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/80 font-bold text-xs flex items-center gap-1.5 transition shadow-xs" title="Analisis evaluasi kekeliruan jawaban Anda">
                 <i class="ph-bold ph-question text-rose-500"></i>
@@ -3749,7 +3852,10 @@ function displayAiExplanationContent(qid, idx, container, badgeElem, rawText, is
 
     <!-- Tombol Aksi di Bagian Bawah Pembahasan (Salin Penjelasan & Generate Ulang) -->
     <div class="pt-3 mt-3 border-t border-indigo-200/60 dark:border-indigo-800/60 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="speakAiExplanation(${idx})" id="btn-tts-ai-${idx}" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] font-bold flex items-center gap-1 transition shadow-xs" title="Bacakan penjelasan AI dengan suara (TTS)">
+          <i class="ph-bold ph-speaker-high text-blue-600 dark:text-blue-400"></i> <span>Bacakan</span>
+        </button>
         <button onclick="copyAiExplanationText(${idx})" id="btn-copy-ai-${idx}" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] font-bold flex items-center gap-1 transition shadow-xs">
           <i class="ph-bold ph-copy"></i> <span>Salin Penjelasan</span>
         </button>
