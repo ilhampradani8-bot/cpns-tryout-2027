@@ -1312,16 +1312,25 @@ function resetTtsButtonUI() {
   }
 }
 
+function revokeActiveTtsBlobUrl() {
+  if (window._activeTtsBlobUrl) {
+    try { URL.revokeObjectURL(window._activeTtsBlobUrl); } catch (e) { }
+    window._activeTtsBlobUrl = null;
+  }
+}
+
 function stopTTS() {
   window._ttsCancelToken = (window._ttsCancelToken || 0) + 1;
   window._ttsState = 'idle';
   if (window._activeTtsAudio) {
     try {
+      window._activeTtsAudio.onended = null;
+      window._activeTtsAudio.onerror = null;
       window._activeTtsAudio.pause();
-      window._activeTtsAudio.src = '';
+      window._activeTtsAudio.removeAttribute('src');
     } catch (e) { }
-    window._activeTtsAudio = null;
   }
+  revokeActiveTtsBlobUrl();
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
@@ -1616,77 +1625,89 @@ function speakExplanationText(rawText, btnId, defaultLabel = 'Suara') {
   window._ttsCurrentIdx = 0;
   renderTtsSeekBar(btn, chunks);
 
-  let activeToken = token;
-  let idx = 0;
+  // 1 persistent Audio element unlocked by user gesture, fed via fetch() -> Blob URL (no audio.load())
+  if (!window._ttsSharedAudioEl) {
+    window._ttsSharedAudioEl = new Audio();
+  }
+  const audio = window._ttsSharedAudioEl;
+  window._activeTtsAudio = audio;
 
-  function playChunkAt(chunkIndex, attempt = 0) {
+  const blobCache = new Map();
+  let activeToken = token;
+
+  function fetchChunkBlob(chunkIndex, attempt = 0) {
+    if (chunkIndex < 0 || chunkIndex >= chunks.length) return Promise.resolve(null);
+    if (blobCache.has(chunkIndex)) return blobCache.get(chunkIndex);
+
+    const url = `/api/cpns?action=tts&q=${encodeURIComponent(chunks[chunkIndex])}`;
+    const p = fetch(url)
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.blob();
+      })
+      .catch(err => {
+        blobCache.delete(chunkIndex);
+        if (attempt < 1) {
+          return new Promise(r => setTimeout(r, 300)).then(() => fetchChunkBlob(chunkIndex, attempt + 1));
+        }
+        throw err;
+      });
+    blobCache.set(chunkIndex, p);
+    return p;
+  }
+
+  async function playChunkAt(chunkIndex) {
     if (window._ttsCancelToken !== activeToken) return;
     if (chunkIndex >= chunks.length) {
-      window._activeTtsAudio = null;
+      revokeActiveTtsBlobUrl();
       resetAllExplanationTtsButtons();
       return;
     }
 
-    idx = chunkIndex;
     window._ttsCurrentIdx = chunkIndex;
     updateTtsSeekBarUI(chunkIndex);
 
-    const chunkText = chunks[chunkIndex];
-    const audioUrl = `/api/cpns?action=tts&q=${encodeURIComponent(chunkText)}`;
-
-    // Cleanly stop previous Audio instance before creating next
-    if (window._activeTtsAudio) {
-      try {
-        window._activeTtsAudio.onended = null;
-        window._activeTtsAudio.onerror = null;
-        window._activeTtsAudio.pause();
-      } catch (e) { }
-    }
-
-    const audio = new Audio(audioUrl);
-    window._activeTtsAudio = audio;
-
-    // Lightweight cache warm-up for next chunk (browser HTTP cache)
-    if (chunkIndex + 1 < chunks.length) {
-      fetch(`/api/cpns?action=tts&q=${encodeURIComponent(chunks[chunkIndex + 1])}`).catch(() => { });
-    }
-
-    const handleChunkFailure = () => {
+    try {
+      const blob = await fetchChunkBlob(chunkIndex);
       if (window._ttsCancelToken !== activeToken) return;
-      if (attempt < 1) {
-        setTimeout(() => playChunkAt(chunkIndex, attempt + 1), 350);
+      if (!blob || blob.size === 0) {
+        playChunkAt(chunkIndex + 1);
         return;
       }
-      // Skip failed chunk and continue so playback never dies silently
-      idx = chunkIndex + 1;
-      playChunkAt(idx, 0);
-    };
 
-    audio.onended = () => {
+      // Pre-buffer next 1 chunk in memory while current chunk plays
+      if (chunkIndex + 1 < chunks.length) {
+        fetchChunkBlob(chunkIndex + 1).catch(() => { });
+      }
+
+      revokeActiveTtsBlobUrl();
+      const blobUrl = URL.createObjectURL(blob);
+      window._activeTtsBlobUrl = blobUrl;
+
+      audio.onended = () => {
+        if (window._ttsCancelToken !== activeToken) return;
+        playChunkAt(chunkIndex + 1);
+      };
+      audio.onerror = () => {
+        if (window._ttsCancelToken !== activeToken) return;
+        playChunkAt(chunkIndex + 1);
+      };
+
+      audio.src = blobUrl;
+      await audio.play();
+    } catch (err) {
       if (window._ttsCancelToken !== activeToken) return;
-      idx = chunkIndex + 1;
-      playChunkAt(idx, 0);
-    };
-    audio.onerror = handleChunkFailure;
-
-    const playPromise = audio.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch((err) => {
-        if (err && err.name === 'AbortError') return;
-        handleChunkFailure();
-      });
+      if (err && err.name === 'AbortError') return;
+      // Skip failed chunk cleanly without killing playback
+      playChunkAt(chunkIndex + 1);
     }
   }
 
   window._ttsPlayChunkFn = (targetIdx) => {
     activeToken = (window._ttsCancelToken = (window._ttsCancelToken || 0) + 1);
-    if (window._activeTtsAudio) {
-      try {
-        window._activeTtsAudio.onended = null;
-        window._activeTtsAudio.onerror = null;
-        window._activeTtsAudio.pause();
-      } catch (e) { }
-    }
+    audio.onended = null;
+    audio.onerror = null;
+    try { audio.pause(); } catch (e) { }
     window._ttsState = 'playing';
     if (btn) {
       btn.classList.remove('bg-amber-500', 'border-amber-500');
@@ -1695,10 +1716,10 @@ function speakExplanationText(rawText, btnId, defaultLabel = 'Suara') {
       btn.innerHTML = TTS_PAUSE_SVG;
     }
     const clamped = Math.max(0, Math.min(chunks.length - 1, targetIdx));
-    playChunkAt(clamped, 0);
+    playChunkAt(clamped);
   };
 
-  playChunkAt(0, 0);
+  playChunkAt(0);
 }
 
 function speakReviewExplanation(idx) {
