@@ -94,6 +94,7 @@ function loadLocalSettingsAndProgress() {
           }
         }
       });
+      cleanHistory.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
       userProgress.history = cleanHistory;
     }
   } catch (err) {
@@ -4490,8 +4491,9 @@ function renderSessionHistory() {
     return;
   }
 
-  // Render from latest to oldest
-  container.innerHTML = filtered.slice().reverse().map((ses, idx) => {
+  // Render from latest to oldest (newest on top)
+  const sortedFiltered = filtered.slice().sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  container.innerHTML = sortedFiltered.map((ses, idx) => {
     const originalIdx = history.indexOf(ses);
     const dateStr = new Date(ses.date).toLocaleString('id-ID', {
       dateStyle: 'medium',
