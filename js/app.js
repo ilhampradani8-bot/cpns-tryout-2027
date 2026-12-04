@@ -2628,6 +2628,7 @@ function calculateResultsWithOfficialRules(saveSession = true) {
   let twkScore = 0, twkCorrect = 0, twkWrong = 0, twkCount = 0;
   let tiuScore = 0, tiuCorrect = 0, tiuWrong = 0, tiuCount = 0;
   let tkpScore = 0, tkpCount = 0, tkpTopChoice = 0;
+  const tkpDist = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0, 0: 0 };
 
   currentExam.questions.forEach(q => {
     const userAns = currentExam.answers[q.id];
@@ -2651,11 +2652,15 @@ function calculateResultsWithOfficialRules(saveSession = true) {
     } else if (q.category === 'TKP') {
       tkpCount++;
       if (userAns && q.points && q.points[userAns] !== undefined) {
-        const p = q.points[userAns];
+        const p = Number(q.points[userAns]);
         tkpScore += p;
         if (p === 5) tkpTopChoice++;
+        tkpDist[p] = (tkpDist[p] || 0) + 1;
       } else if (userAns) {
         tkpScore += 3;
+        tkpDist[3]++;
+      } else {
+        tkpDist[0]++;
       }
     }
   });
@@ -2841,8 +2846,11 @@ function calculateResultsWithOfficialRules(saveSession = true) {
       }
       setSubtestBadge('tkp-status-badge', tkpPass);
     }
+    renderTkpDistributionChart(tkpDist, tkpCount, tkpScore);
   } else {
     if (tkpCard) tkpCard.classList.add('hidden');
+    const distCard = document.getElementById('tkp-distribution-card');
+    if (distCard) distCard.classList.add('hidden');
   }
 
   // Analitik Khusus Mode Speed Drill (Kuis Kilat: Kecepatan, Fokus, Ketelitian)
@@ -3117,6 +3125,74 @@ function setSubtestBadge(id, isPass) {
     el.className = 'text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1';
     el.innerHTML = '<i class="ph-bold ph-x"></i> Tidak Lolos';
   }
+}
+
+function renderTkpDistributionChart(tkpDist, tkpCount, tkpScore) {
+  const card = document.getElementById('tkp-distribution-card');
+  const listEl = document.getElementById('tkp-distribution-list');
+  const badgeEl = document.getElementById('tkp-dist-summary-badge');
+  if (!card || !listEl) return;
+
+  if (!tkpCount || tkpCount <= 0) {
+    card.classList.add('hidden');
+    return;
+  }
+
+  card.classList.remove('hidden');
+  if (badgeEl) {
+    badgeEl.textContent = `${tkpCount} Soal TKP • Total ${tkpScore} Poin`;
+  }
+
+  const levels = [
+    { pt: 5, label: 'Poin 5 (Optimal)', short: '5', barClass: 'bg-emerald-500', badgeClass: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' },
+    { pt: 4, label: 'Poin 4 (Baik)', short: '4', barClass: 'bg-sky-500', badgeClass: 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300' },
+    { pt: 3, label: 'Poin 3 (Cukup)', short: '3', barClass: 'bg-amber-500', badgeClass: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300' },
+    { pt: 2, label: 'Poin 2 (Kurang)', short: '2', barClass: 'bg-orange-500', badgeClass: 'bg-orange-100 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300' },
+    { pt: 1, label: 'Poin 1 (Rendah)', short: '1', barClass: 'bg-rose-500', badgeClass: 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300' }
+  ];
+
+  if (tkpDist[0] > 0) {
+    levels.push({ pt: 0, label: 'Kosong (0 Poin)', short: '0', barClass: 'bg-slate-400', badgeClass: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' });
+  }
+
+  const maxCount = Math.max(1, ...levels.map(l => tkpDist[l.pt] || 0));
+
+  const verticalChartHtml = `
+    <div class="grid grid-cols-5 gap-2 sm:gap-3 items-end h-28 pt-4 pb-2 px-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/50 mb-3">
+      ${levels.slice(0, 5).map(l => {
+        const cnt = tkpDist[l.pt] || 0;
+        const heightPct = cnt > 0 ? Math.max(12, Math.round((cnt / maxCount) * 100)) : 6;
+        return `
+          <div class="flex flex-col items-center justify-end h-full gap-1">
+            <span class="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">${cnt}</span>
+            <div class="w-full max-w-[36px] rounded-t-lg ${l.barClass} transition-all duration-500" style="height: ${heightPct}%"></div>
+            <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Poin ${l.short}</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  const rowsHtml = levels.map(l => {
+    const cnt = tkpDist[l.pt] || 0;
+    const pct = Math.round((cnt / tkpCount) * 100);
+    const pts = cnt * l.pt;
+    return `
+      <div class="space-y-1">
+        <div class="flex items-center justify-between text-xs gap-2">
+          <span class="px-2 py-0.5 rounded-md font-bold text-[11px] ${l.badgeClass}">${l.label}</span>
+          <span class="text-slate-600 dark:text-slate-300 font-semibold tabular-nums">
+            <strong class="text-slate-900 dark:text-slate-100">${cnt} soal</strong> (${pct}%) • ${pts} poin
+          </span>
+        </div>
+        <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+          <div class="${l.barClass} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  listEl.innerHTML = verticalChartHtml + rowsHtml;
 }
 
 // 15. REVIEW MODE
