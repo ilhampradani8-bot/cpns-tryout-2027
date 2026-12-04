@@ -1313,12 +1313,19 @@ function resetTtsButtonUI() {
 }
 
 function stopTTS() {
-  if ('speechSynthesis' in window) {
-    window._ttsCancelToken = (window._ttsCancelToken || 0) + 1;
-    window.speechSynthesis.cancel();
-    resetTtsButtonUI();
-    resetAllExplanationTtsButtons();
+  window._ttsCancelToken = (window._ttsCancelToken || 0) + 1;
+  if (window._activeTtsAudio) {
+    try {
+      window._activeTtsAudio.pause();
+      window._activeTtsAudio.src = '';
+    } catch (e) { }
+    window._activeTtsAudio = null;
   }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  resetTtsButtonUI();
+  resetAllExplanationTtsButtons();
 }
 
 function resetAllExplanationTtsButtons() {
@@ -1342,20 +1349,82 @@ function cleanTextForSpeech(raw) {
     .trim();
 }
 
-function speakExplanationText(rawText, btnId, defaultLabel = 'Dengarkan') {
+function splitSpeechChunks(text, maxLen = 175) {
+  const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
+  const chunks = [];
+  let buf = '';
+
+  const pushLongPart = (part) => {
+    const words = part.split(/\s+/);
+    let line = '';
+    for (const w of words) {
+      if ((line + ' ' + w).trim().length > maxLen && line) {
+        chunks.push(line.trim());
+        line = w;
+      } else {
+        line = line ? `${line} ${w}` : w;
+      }
+    }
+    if (line.trim()) chunks.push(line.trim());
+  };
+
+  for (const s of sentences) {
+    if (s.length > maxLen) {
+      if (buf.trim()) {
+        chunks.push(buf.trim());
+        buf = '';
+      }
+      pushLongPart(s);
+    } else if ((buf + ' ' + s).length > maxLen && buf) {
+      chunks.push(buf.trim());
+      buf = s;
+    } else {
+      buf = buf ? `${buf} ${s}` : s;
+    }
+  }
+  if (buf.trim()) chunks.push(buf.trim());
+  return chunks;
+}
+
+function speakWithBrowserWebSpeech(chunks, token) {
   if (!('speechSynthesis' in window)) {
-    alert('Browser Anda tidak mendukung Web Speech API Text-to-Speech.');
+    resetAllExplanationTtsButtons();
     return;
   }
+  window.speechSynthesis.cancel();
+  if (!cachedVoices || cachedVoices.length === 0) {
+    cachedVoices = window.speechSynthesis.getVoices();
+  }
+  const idVoice = cachedVoices.find(v => v.lang === 'id-ID' || v.lang === 'id_ID' || v.lang.startsWith('id'));
+  let i = 0;
 
-  const wasSameButtonActive = (window._activeExplTtsBtnId === btnId) && window.speechSynthesis.speaking;
+  function nextWeb() {
+    if (window._ttsCancelToken !== token) return;
+    if (i >= chunks.length) {
+      resetAllExplanationTtsButtons();
+      return;
+    }
+    const utt = new SpeechSynthesisUtterance(chunks[i++]);
+    utt.lang = 'id-ID';
+    utt.rate = 1.0;
+    utt.pitch = 1.0;
+    if (idVoice) utt.voice = idVoice;
+    window._currentExplUtterance = utt;
+    utt.onend = () => nextWeb();
+    utt.onerror = () => resetAllExplanationTtsButtons();
+    window.speechSynthesis.speak(utt);
+  }
+  setTimeout(nextWeb, 80);
+}
+
+function speakExplanationText(rawText, btnId, defaultLabel = 'Dengarkan') {
+  const wasSameButtonActive = (window._activeExplTtsBtnId === btnId) && (!!window._activeTtsAudio || ('speechSynthesis' in window && window.speechSynthesis.speaking));
   stopTTS();
   if (wasSameButtonActive) return;
 
   const cleaned = cleanTextForSpeech(rawText);
   if (!cleaned) return;
 
-  window.speechSynthesis.resume();
   const token = (window._ttsCancelToken = (window._ttsCancelToken || 0) + 1);
   window._activeExplTtsBtnId = btnId;
 
@@ -1366,42 +1435,47 @@ function speakExplanationText(rawText, btnId, defaultLabel = 'Dengarkan') {
     btn.innerHTML = `<i class="ph-bold ph-stop-circle animate-pulse"></i> <span>Stop Suara</span>`;
   }
 
-  if (!cachedVoices || cachedVoices.length === 0) {
-    cachedVoices = window.speechSynthesis.getVoices();
-  }
-  const idVoice = cachedVoices.find(v => v.lang === 'id-ID' || v.lang === 'id_ID' || v.lang.startsWith('id'));
-
-  // Split into sentence chunks so long AI explanations never cut off mid-way in Chrome
-  const sentences = cleaned.split(/(?<=[.!?])\s+/).filter(Boolean);
-  const chunks = [];
-  let buf = '';
-  for (const s of sentences) {
-    if ((buf + ' ' + s).length > 180 && buf) {
-      chunks.push(buf.trim());
-      buf = s;
-    } else {
-      buf = buf ? `${buf} ${s}` : s;
-    }
-  }
-  if (buf.trim()) chunks.push(buf.trim());
-
+  const chunks = splitSpeechChunks(cleaned, 175);
   let idx = 0;
-  function speakNext() {
+
+  function playNextChunk() {
     if (window._ttsCancelToken !== token) return;
     if (idx >= chunks.length) {
+      window._activeTtsAudio = null;
       resetAllExplanationTtsButtons();
       return;
     }
-    const utt = new SpeechSynthesisUtterance(chunks[idx++]);
-    utt.lang = 'id-ID';
-    utt.rate = 1.0;
-    utt.pitch = 1.0;
-    if (idVoice) utt.voice = idVoice;
-    utt.onend = () => speakNext();
-    utt.onerror = () => resetAllExplanationTtsButtons();
-    window.speechSynthesis.speak(utt);
+
+    const chunkText = chunks[idx++];
+    const audioUrl = `/api/cpns?action=tts&q=${encodeURIComponent(chunkText)}`;
+    const audio = new Audio(audioUrl);
+    window._activeTtsAudio = audio;
+
+    // Preload next chunk in background for seamless playback
+    if (idx < chunks.length) {
+      const nextPreload = new Audio(`/api/cpns?action=tts&q=${encodeURIComponent(chunks[idx])}`);
+      nextPreload.preload = 'auto';
+    }
+
+    audio.onended = () => playNextChunk();
+    audio.onerror = () => {
+      if (window._ttsCancelToken !== token) return;
+      // Fallback to browser Web Speech API if edge audio fails
+      window._activeTtsAudio = null;
+      speakWithBrowserWebSpeech(chunks.slice(idx - 1), token);
+    };
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        if (window._ttsCancelToken !== token) return;
+        window._activeTtsAudio = null;
+        speakWithBrowserWebSpeech(chunks.slice(idx - 1), token);
+      });
+    }
   }
-  speakNext();
+
+  playNextChunk();
 }
 
 function speakReviewExplanation(idx) {

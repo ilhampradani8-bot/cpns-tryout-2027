@@ -131,6 +131,33 @@ export async function onRequestGet(context) {
   const action = url.searchParams.get("action") || "meta";
 
   try {
+    // 0. Open-Source / Edge Audio TTS Proxy (audio/mpeg Bahasa Indonesia tanpa ketergantungan OS voice)
+    if (action === "tts") {
+      const qText = (url.searchParams.get("q") || "").trim().slice(0, 200);
+      if (!qText) {
+        return jsonResponse({ success: false, error: "Missing q parameter" }, 400);
+      }
+      const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=id&q=${encodeURIComponent(qText)}`;
+      const ttsRes = await fetch(ttsUrl, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          "Referer": "https://translate.google.com/"
+        }
+      });
+      if (!ttsRes.ok) {
+        return jsonResponse({ success: false, error: `TTS upstream ${ttsRes.status}` }, 502);
+      }
+      const audioBuf = await ttsRes.arrayBuffer();
+      return new Response(audioBuf, {
+        status: 200,
+        headers: {
+          "Content-Type": "audio/mpeg",
+          "Cache-Control": "public, max-age=86400",
+          "Access-Control-Allow-Origin": "*"
+        }
+      });
+    }
+
     // 1. Metadata stats
     if (action === "meta") {
       const countRes = await executeD1(
